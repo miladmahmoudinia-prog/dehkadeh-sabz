@@ -30,8 +30,8 @@ jobs:
 
       - name: Ensure Android platform files
         run: |
-          flutter create --platforms=android --org ir.mashrajab --project-name mashrajab_kababi .
-          sed -i 's/android:label="[^"]*"/android:label="کبابی مش رجب"/g' android/app/src/main/AndroidManifest.xml
+          flutter create --platforms=android --org ir.dehkadehsabz --project-name dehkadeh_sabz .
+          sed -i 's/android:label="[^"]*"/android:label="دهکده سبز"/g' android/app/src/main/AndroidManifest.xml
 
       - name: Install dependencies
         run: flutter pub get
@@ -45,6 +45,6 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mashrajab-kababi-release-apk
+          name: dehkadeh-sabz-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 30

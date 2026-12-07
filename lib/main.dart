@@ -1,25 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
-import 'screens/game_screen.dart';
+import 'screens/village_screen.dart';
+import 'state/farm_controller.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const MashRajabApp());
+  runApp(const DehkadehSabzApp());
 }
 
-class MashRajabApp extends StatelessWidget {
-  const MashRajabApp({super.key});
+class DehkadehSabzApp extends StatefulWidget {
+  const DehkadehSabzApp({super.key});
+
+  @override
+  State<DehkadehSabzApp> createState() => _DehkadehSabzAppState();
+}
+
+class _DehkadehSabzAppState extends State<DehkadehSabzApp> {
+  final FarmController _controller = FarmController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'کبابی مَش‌رجب',
+      title: 'دهکده سبز',
       debugShowCheckedModeBanner: false,
       locale: const Locale('fa', 'IR'),
-      supportedLocales: const [
-        Locale('fa', 'IR'),
-      ],
+      supportedLocales: const [Locale('fa', 'IR')],
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
@@ -29,13 +41,11 @@ class MashRajabApp extends StatelessWidget {
         useMaterial3: true,
         fontFamily: 'Vazirmatn',
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF1B6B4A),
-          primary: const Color(0xFF1B6B4A),
-          secondary: const Color(0xFFC83E2B),
-          surface: const Color(0xFFFDF6E9),
+          seedColor: const Color(0xFF2E7D32),
+          surface: const Color(0xFFF9F6EC),
         ),
       ),
-      home: const GameScreen(),
+      home: VillageScreen(controller: _controller),
     );
   }
 }

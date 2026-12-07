@@ -5,11 +5,13 @@ import '../state/game_controller.dart';
 class TopHud extends StatelessWidget {
   final GameController controller;
   final VoidCallback onShopTap;
+  final VoidCallback onBookTap;
 
   const TopHud({
     super.key,
     required this.controller,
     required this.onShopTap,
+    required this.onBookTap,
   });
 
   @override
@@ -18,7 +20,7 @@ class TopHud extends StatelessWidget {
         (controller.xp / controller.xpToNextLevel).clamp(0.0, 1.0);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: const BoxDecoration(
         color: Color(0xFF1B6B4A),
         boxShadow: [
@@ -33,7 +35,7 @@ class TopHud extends StatelessWidget {
         children: [
           // Level & XP
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             decoration: BoxDecoration(
               color: const Color(0xFF145238),
               borderRadius: BorderRadius.circular(14),
@@ -42,7 +44,7 @@ class TopHud extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('⭐', style: TextStyle(fontSize: 16)),
+                const Text('⭐', style: TextStyle(fontSize: 15)),
                 const SizedBox(width: 4),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -53,12 +55,12 @@ class TopHud extends StatelessWidget {
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
-                        fontSize: 12,
+                        fontSize: 11,
                       ),
                     ),
                     const SizedBox(height: 2),
                     SizedBox(
-                      width: 48,
+                      width: 42,
                       height: 5,
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(4),
@@ -76,7 +78,7 @@ class TopHud extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           // Energy
           Expanded(
             child: _StatPill(
@@ -88,7 +90,7 @@ class TopHud extends StatelessWidget {
               accentColor: const Color(0xFF38BDF8),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           // Coins
           Expanded(
             child: _StatPill(
@@ -98,22 +100,56 @@ class TopHud extends StatelessWidget {
               accentColor: const Color(0xFFF4A226),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
+          // Discovery Book button
+          _HudIconButton(
+            icon: Icons.menu_book_rounded,
+            color: const Color(0xFFF4A226),
+            tooltip: 'کتابچهٔ دستورپخت',
+            onTap: onBookTap,
+          ),
+          const SizedBox(width: 5),
           // Shop button
-          Material(
+          _HudIconButton(
+            icon: Icons.storefront_rounded,
             color: const Color(0xFFC83E2B),
-            borderRadius: BorderRadius.circular(12),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: onShopTap,
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                child: Icon(Icons.storefront_rounded,
-                    color: Colors.white, size: 22),
-              ),
-            ),
+            tooltip: 'فروشگاه',
+            onTap: onShopTap,
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _HudIconButton extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  const _HudIconButton({
+    required this.icon,
+    required this.color,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: color,
+        borderRadius: BorderRadius.circular(11),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(11),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            child: Icon(icon, color: Colors.white, size: 20),
+          ),
+        ),
       ),
     );
   }
@@ -135,16 +171,19 @@ class _StatPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
       decoration: BoxDecoration(
         color: const Color(0xFF145238),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: accentColor.withValues(alpha: 0.7), width: 1.2),
+        border: Border.all(
+          color: accentColor.withValues(alpha: 0.7),
+          width: 1.2,
+        ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(icon, style: const TextStyle(fontSize: 16)),
+          Text(icon, style: const TextStyle(fontSize: 15)),
           const SizedBox(width: 4),
           Flexible(
             child: Column(
@@ -158,14 +197,14 @@ class _StatPill extends StatelessWidget {
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
-                    fontSize: 12,
+                    fontSize: 11,
                   ),
                 ),
                 Text(
                   subtext,
                   style: TextStyle(
                     color: accentColor,
-                    fontSize: 10,
+                    fontSize: 9.5,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

@@ -27,20 +27,29 @@ class MashRajabBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFFC83E2B), width: 2),
-              color: const Color(0xFFFFE8C8),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Image.asset(
-              'assets/images/mash_rajab.webp',
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const Center(
-                child: Text('👨🏻‍🍳', style: TextStyle(fontSize: 28)),
+          TweenAnimationBuilder<double>(
+            key: ValueKey(quote),
+            tween: Tween<double>(begin: 0.88, end: 1.0),
+            duration: const Duration(milliseconds: 360),
+            curve: Curves.elasticOut,
+            builder: (context, scale, child) {
+              return Transform.scale(scale: scale, child: child);
+            },
+            child: Container(
+              width: 54,
+              height: 54,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0xFFC83E2B), width: 2),
+                color: const Color(0xFFFFE8C8),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Image.asset(
+                'assets/images/mash_rajab.webp',
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const Center(
+                  child: Text('👨🏻‍🍳', style: TextStyle(fontSize: 28)),
+                ),
               ),
             ),
           ),
@@ -58,14 +67,21 @@ class MashRajabBanner extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  quote,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF3E2723),
-                    height: 1.3,
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  child: Align(
+                    key: ValueKey(quote),
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      quote,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF3E2723),
+                        height: 1.3,
+                      ),
+                    ),
                   ),
                 ),
               ],

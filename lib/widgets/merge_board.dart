@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/merge_item.dart';
 import '../state/game_controller.dart';
+import 'merge_effects.dart';
 
 class MergeBoard extends StatelessWidget {
   final GameController controller;
@@ -38,6 +39,8 @@ class MergeBoard extends StatelessWidget {
           final item = controller.board[index];
           final isSelected = controller.selectedIndex == index;
           final isMerged = controller.lastMergedIndex == index;
+          final isNeeded =
+              item != null && controller.isItemNeededForOrders(item);
           final isDarkTile = ((index ~/ GameController.cols) +
                   (index % GameController.cols)) %
               2 ==
@@ -55,51 +58,93 @@ class MergeBoard extends StatelessWidget {
 
               return GestureDetector(
                 onTap: () => controller.onCellTap(index),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 160),
-                  decoration: BoxDecoration(
-                    color: canMergeHere
-                        ? const Color(0xFFB7F4C8)
-                        : isHovering
-                            ? const Color(0xFFFFECB3)
-                            : isDarkTile
-                                ? const Color(0xFFF6E7CE)
-                                : const Color(0xFFFAF0DE),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: isSelected
-                          ? const Color(0xFFC83E2B)
-                          : canMergeHere
-                              ? const Color(0xFF1B6B4A)
-                              : const Color(0xFFD6BE9A),
-                      width: isSelected || canMergeHere ? 2.4 : 1,
-                    ),
-                  ),
-                  child: item == null
-                      ? null
-                      : Draggable<int>(
-                          data: index,
-                          feedback: Material(
-                            color: Colors.transparent,
-                            child: SizedBox(
-                              width: 60,
-                              height: 60,
-                              child: _BoardItemTile(
-                                item: item,
-                                highlighted: true,
-                              ),
-                            ),
-                          ),
-                          childWhenDragging: Opacity(
-                            opacity: 0.3,
-                            child: _BoardItemTile(item: item),
-                          ),
-                          child: AnimatedScale(
-                            scale: isMerged ? 1.06 : 1.0,
-                            duration: const Duration(milliseconds: 180),
-                            child: _BoardItemTile(item: item),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned.fill(
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 160),
+                        decoration: BoxDecoration(
+                          color: canMergeHere
+                              ? const Color(0xFFB7F4C8)
+                              : isHovering
+                                  ? const Color(0xFFFFECB3)
+                                  : isDarkTile
+                                      ? const Color(0xFFF6E7CE)
+                                      : const Color(0xFFFAF0DE),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: isSelected
+                                ? const Color(0xFFC83E2B)
+                                : canMergeHere
+                                    ? const Color(0xFF1B6B4A)
+                                    : const Color(0xFFD6BE9A),
+                            width: isSelected || canMergeHere ? 2.4 : 1,
                           ),
                         ),
+                        child: item == null
+                            ? null
+                            : Draggable<int>(
+                                data: index,
+                                feedback: Material(
+                                  color: Colors.transparent,
+                                  child: SizedBox(
+                                    width: 62,
+                                    height: 62,
+                                    child: _BoardItemTile(
+                                      item: item,
+                                      highlighted: true,
+                                      neededForOrder: isNeeded,
+                                    ),
+                                  ),
+                                ),
+                                childWhenDragging: Opacity(
+                                  opacity: 0.3,
+                                  child: _BoardItemTile(
+                                    item: item,
+                                    neededForOrder: isNeeded,
+                                  ),
+                                ),
+                                child: item.isGenerator
+                                    ? GeneratorPulse(
+                                        active: controller.energy > 0,
+                                        child: _BoardItemTile(item: item),
+                                      )
+                                    : TweenAnimationBuilder<double>(
+                                        key: ValueKey(
+                                          '${item.id}_${isMerged ? controller.mergeEffectTick : 0}',
+                                        ),
+                                        tween: Tween<double>(
+                                          begin: isMerged ? 0.65 : 1.0,
+                                          end: 1.0,
+                                        ),
+                                        duration:
+                                            const Duration(milliseconds: 340),
+                                        curve: Curves.elasticOut,
+                                        builder: (context, scale, child) {
+                                          return Transform.scale(
+                                            scale: scale,
+                                            child: child,
+                                          );
+                                        },
+                                        child: _BoardItemTile(
+                                          item: item,
+                                          neededForOrder: isNeeded,
+                                        ),
+                                      ),
+                              ),
+                      ),
+                    ),
+                    if (isMerged &&
+                        item != null &&
+                        controller.mergeEffectTick > 0)
+                      Positioned.fill(
+                        child: SparkleBurst(
+                          color: item.def.borderColor,
+                          triggerKey: controller.mergeEffectTick,
+                        ),
+                      ),
+                  ],
                 ),
               );
             },
@@ -113,10 +158,12 @@ class MergeBoard extends StatelessWidget {
 class _BoardItemTile extends StatelessWidget {
   final BoardItem item;
   final bool highlighted;
+  final bool neededForOrder;
 
   const _BoardItemTile({
     required this.item,
     this.highlighted = false,
+    this.neededForOrder = false,
   });
 
   @override
@@ -128,7 +175,10 @@ class _BoardItemTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: def.bgColor,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: def.borderColor, width: 1.6),
+        border: Border.all(
+          color: neededForOrder ? const Color(0xFF1B6B4A) : def.borderColor,
+          width: neededForOrder ? 2.1 : 1.6,
+        ),
         boxShadow: highlighted
             ? const [
                 BoxShadow(
@@ -164,7 +214,24 @@ class _BoardItemTile extends StatelessWidget {
                 ),
               ),
             )
-          else
+          else ...[
+            if (neededForOrder)
+              Positioned(
+                top: 2,
+                left: 2,
+                child: Container(
+                  padding: const EdgeInsets.all(1.5),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF1B6B4A),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.check_rounded,
+                    size: 10,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
             Positioned(
               bottom: 2,
               right: 3,
@@ -184,6 +251,7 @@ class _BoardItemTile extends StatelessWidget {
                 ),
               ),
             ),
+          ],
         ],
       ),
     );

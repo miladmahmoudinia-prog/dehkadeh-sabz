@@ -277,7 +277,8 @@ class PlacedStructure {
   final StructureType type;
   double x; // 0.0 .. 1.0 on map
   double y; // 0.0 .. 1.0 on map
-  int level;
+  int level; // 1 .. 9
+  int animalCount; // 1 .. 9 for chickenCoop & cowBarn
   FarmItemId? activeItem;
   int? finishAtMs; // epoch ms when crop/production finishes
 
@@ -287,9 +288,13 @@ class PlacedStructure {
     required this.x,
     required this.y,
     this.level = 1,
+    this.animalCount = 1,
     this.activeItem,
     this.finishAtMs,
   });
+
+  bool get isAnimalBuilding =>
+      type == StructureType.chickenCoop || type == StructureType.cowBarn;
 
   bool get isBusy => activeItem != null && finishAtMs != null;
 
@@ -316,6 +321,7 @@ class PlacedStructure {
         'x': x,
         'y': y,
         'level': level,
+        'animalCount': animalCount,
         'activeItem': activeItem?.name,
         'finishAtMs': finishAtMs,
       };
@@ -326,6 +332,7 @@ class PlacedStructure {
         x: (j['x'] as num).toDouble(),
         y: (j['y'] as num).toDouble(),
         level: (j['level'] as num?)?.toInt() ?? 1,
+        animalCount: (j['animalCount'] as num?)?.toInt() ?? 1,
         activeItem: j['activeItem'] != null
             ? FarmItemId.values.firstWhere((e) => e.name == j['activeItem'])
             : null,

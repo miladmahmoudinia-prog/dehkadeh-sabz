@@ -140,23 +140,87 @@ void showProductionSheet(
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    '${def.name} (سطح ${building.level})',
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: Text(
+                      '${def.name} (سطح ${building.level}/9)',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                   FilledButton.tonalIcon(
-                    onPressed: () {
-                      controller.upgradeStructure(building);
-                      Navigator.pop(ctx);
-                    },
+                    onPressed: building.level >= 9
+                        ? null
+                        : () {
+                            controller.upgradeStructure(building);
+                            Navigator.pop(ctx);
+                          },
                     icon: const Icon(Icons.upgrade, size: 18),
-                    label: Text('ارتقا (🪙 ${building.level * 80})'),
+                    label: Text(
+                      building.level >= 9
+                          ? 'سطح ۹ 👑'
+                          : 'ارتقا (🪙 ${controller.upgradeCostFor(building)})',
+                    ),
                   ),
                 ],
               ),
+              if (building.isAnimalBuilding) ...[
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE8F5E9),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFF81C784)),
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        building.type == StructureType.chickenCoop ? '🐔' : '🐄',
+                        style: const TextStyle(fontSize: 26),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              building.type == StructureType.chickenCoop
+                                  ? 'تعداد مرغ‌ها: ${building.animalCount} از ۹'
+                                  : 'تعداد گاوها: ${building.animalCount} از ۹',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13.5,
+                              ),
+                            ),
+                            Text(
+                              'هر نوبت برداشت: ${building.animalCount} عدد محصول!',
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: Colors.black54,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      FilledButton(
+                        onPressed: building.animalCount >= 9
+                            ? null
+                            : () {
+                                controller.buyAnimal(building);
+                                Navigator.pop(ctx);
+                              },
+                        child: Text(
+                          building.animalCount >= 9
+                              ? 'تکمیل'
+                              : '+۱ خرید (🪙 ${controller.nextAnimalCost(building)})',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 12),
               ...recipes.map((item) {
                 final locked = controller.level < item.unlockLevel;
@@ -226,18 +290,18 @@ void showFarmhouseSheet(
             children: [
               _sheetHandle(),
               Text(
-                '🏡 خونهٔ روستایی (سطح ${house.level})',
+                '🏡 خونهٔ روستایی (سطح ${house.level}/9)',
                 style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               Text(
-                'با ارتقای خونهٔ روستایی، سرعت رشد محصولات و پخت غذا توی کل دهکده بیشتر میشه!\nپاداش سرعت فعلی: ${((1 - controller.speedMultiplier) * 100).round()}٪ سریع‌تر',
+                'با ارتقای خونهٔ روستایی تا سطح ۹، سرعت رشد محصولات و پخت غذا توی کل دهکده بیشتر میشه!\nپاداش سرعت فعلی: ${((1 - controller.speedMultiplier) * 100).round()}٪ سریع‌تر',
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 13, color: Colors.black87),
               ),
               const SizedBox(height: 16),
               FilledButton.icon(
-                onPressed: house.level >= 4
+                onPressed: house.level >= 9
                     ? null
                     : () {
                         controller.upgradeStructure(house);
@@ -245,9 +309,9 @@ void showFarmhouseSheet(
                       },
                 icon: const Icon(Icons.home_work),
                 label: Text(
-                  house.level >= 4
-                      ? 'حداکثر سطح'
-                      : 'ارتقا به سطح ${house.level + 1} (🪙 ${house.level * 80})',
+                  house.level >= 9
+                      ? 'حداکثر سطح (۹) 👑'
+                      : 'ارتقا به سطح ${house.level + 1} (🪙 ${controller.upgradeCostFor(house)})',
                 ),
               ),
             ],

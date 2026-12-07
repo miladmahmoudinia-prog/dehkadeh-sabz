@@ -227,11 +227,18 @@ class FarmController extends ChangeNotifier {
     if (!s.isReady(nowMs)) return false;
     final item = s.activeItem!;
     final def = kFarmItems[item]!;
-    final yieldAmount = s.type == StructureType.plot ? 2 : 1;
+    final int yieldAmount;
+    if (s.type == StructureType.plot) {
+      yieldAmount = 2 + (s.level >= 5 ? 1 : 0);
+    } else if (s.isAnimalBuilding) {
+      yieldAmount = s.animalCount;
+    } else {
+      yieldAmount = 1 + (s.level >= 6 ? 1 : 0);
+    }
     barn[item] = countOf(item) + yieldAmount;
     s.activeItem = null;
     s.finishAtMs = null;
-    _addXp(s.type == StructureType.plot ? 6 : 12);
+    _addXp(s.type == StructureType.plot ? 6 : 10 + yieldAmount * 2);
     HapticFeedback.mediumImpact();
     _showToast('+$yieldAmount ${def.emoji} ${def.name} جمع شد!');
     _save();
@@ -239,10 +246,37 @@ class FarmController extends ChangeNotifier {
     return true;
   }
 
+  int upgradeCostFor(PlacedStructure s) => s.level * 70;
+
+  int nextAnimalCost(PlacedStructure s) =>
+      (s.type == StructureType.chickenCoop ? 35 : 65) * s.animalCount;
+
+  bool buyAnimal(PlacedStructure s) {
+    if (!s.isAnimalBuilding) return false;
+    if (s.animalCount >= 9) {
+      _showToast('ظرفیت کامل شده! (۹ عدد)');
+      return false;
+    }
+    final cost = nextAnimalCost(s);
+    if (coins < cost) {
+      _showToast('برای خرید حیوان جدید $cost سکه لازمه!');
+      return false;
+    }
+    coins -= cost;
+    s.animalCount += 1;
+    _addXp(15);
+    HapticFeedback.mediumImpact();
+    final animalName = s.type == StructureType.chickenCoop ? 'مرغ محلی 🐔' : 'گاو محلی 🐄';
+    _showToast('$animalName جدید اضافه شد! (تعداد: ${s.animalCount}/9)');
+    _save();
+    notifyListeners();
+    return true;
+  }
+
   bool upgradeStructure(PlacedStructure s) {
-    final cost = s.level * 80;
-    if (s.level >= 4) {
-      _showToast('به بالاترین سطح رسیده!');
+    final cost = upgradeCostFor(s);
+    if (s.level >= 9) {
+      _showToast('به بالاترین سطح (۹) رسیده! 👑');
       return false;
     }
     if (coins < cost) {
@@ -253,7 +287,7 @@ class FarmController extends ChangeNotifier {
     s.level += 1;
     _addXp(25);
     HapticFeedback.heavyImpact();
-    _showToast('${kStructures[s.type]!.name} به سطح ${s.level} ارتقا یافت! ⭐');
+    _showToast('${kStructures[s.type]!.name} به سطح ${s.level}/9 ارتقا یافت! ⭐');
     _save();
     notifyListeners();
     return true;

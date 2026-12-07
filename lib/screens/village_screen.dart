@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/farm_models.dart';
 import '../state/farm_controller.dart';
+import '../widgets/living_effects.dart';
 import '../widgets/village_sheets.dart';
 
 class VillageScreen extends StatefulWidget {
@@ -107,6 +108,7 @@ class _VillageScreenState extends State<VillageScreen> {
                           ),
                         ),
                         ...sorted.map((s) => _buildStructureOnMap(s, c)),
+                        const DriftingCloudsLayer(mapSize: _mapSize),
                       ],
                     ),
                   ),
@@ -200,7 +202,7 @@ class _VillageScreenState extends State<VillageScreen> {
     if (s.type == StructureType.plot) {
       visual = _PlotTileWidget(structure: s, nowMs: c.nowMs);
     } else if (s.type == StructureType.orangeTree) {
-      visual = _OrangeTreeWidget();
+      visual = GentleSwayWidget(child: _OrangeTreeWidget());
     } else {
       visual = Image.asset(
         def.assetPath!,
@@ -222,36 +224,82 @@ class _VillageScreenState extends State<VillageScreen> {
           alignment: Alignment.center,
           children: [
             visual,
+            // Live chimney smoke for active kitchen or farmhouse
+            if (s.type == StructureType.kitchen && busy ||
+                s.type == StructureType.farmhouse)
+              const Positioned(
+                top: -22,
+                right: 26,
+                child: ChimneySmokeWidget(),
+              ),
+            // Live roaming chickens / cows around their yard (1..9)
+            if (s.isAnimalBuilding)
+              Positioned(
+                left: -10,
+                top: 0,
+                child: RoamingAnimalsLayer(
+                  count: s.animalCount,
+                  emoji: s.type == StructureType.chickenCoop ? '🐔' : '🐄',
+                  areaWidth: def.mapWidth + 20,
+                  areaHeight: def.mapHeight + 16,
+                ),
+              ),
+            // Level badge on upgraded buildings
+            if (s.type != StructureType.plot &&
+                s.type != StructureType.orangeTree &&
+                s.level > 1)
+              Positioned(
+                bottom: 4,
+                right: 6,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: const Color(0xEE1B4332),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0xFFFFD54F), width: 1.2),
+                  ),
+                  child: Text(
+                    '⭐${s.level}',
+                    style: const TextStyle(
+                      color: Color(0xFFFFE082),
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
             if (ready)
               Positioned(
-                top: -18,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFD54F),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0xFF5D4037), width: 1.5),
-                    boxShadow: const [
-                      BoxShadow(color: Colors.black26, blurRadius: 6),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        kFarmItems[s.activeItem!]!.emoji,
-                        style: const TextStyle(fontSize: 16),
-                      ),
-                      const SizedBox(width: 4),
-                      const Text(
-                        'برداشت!',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF3E2723),
+                top: -22,
+                child: BouncingBadge(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFD54F),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: const Color(0xFF5D4037), width: 1.5),
+                      boxShadow: const [
+                        BoxShadow(color: Colors.black26, blurRadius: 6),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          kFarmItems[s.activeItem!]!.emoji,
+                          style: const TextStyle(fontSize: 16),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 4),
+                        const Text(
+                          'برداشت!',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF3E2723),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               )

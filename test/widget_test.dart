@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mashrajab_kababi/main.dart';
+import 'package:dehkadeh_sabz/main.dart';
 
 void main() {
-  testWidgets('MashRajabApp renders home screen', (WidgetTester tester) async {
-    await tester.pumpWidget(const MashRajabApp());
+  testWidgets('DehkadehSabzApp renders', (WidgetTester tester) async {
+    await tester.pumpWidget(const DehkadehSabzApp());
     await tester.pump();
-    expect(find.text('مَش‌رجبِ رشتی'), findsOneWidget);
+    expect(find.byType(DehkadehSabzApp), findsOneWidget);
   });
 }

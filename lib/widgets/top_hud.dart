@@ -139,7 +139,7 @@ class _StatPill extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFF145238),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: accentColor.withOpacity(0.7), width: 1.2),
+        border: Border.all(color: accentColor.withValues(alpha: 0.7), width: 1.2),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,

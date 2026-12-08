@@ -160,17 +160,19 @@ class _ChimneySmokeWidgetState extends State<ChimneySmokeWidget>
   }
 }
 
-/// Live roaming chickens or cows around their coop/barn (1..9 animals)
+/// Live roaming chickens or cows strictly inside their fenced coop/barn yard (0..5 animals)
 class RoamingAnimalsLayer extends StatefulWidget {
   final int count;
-  final String emoji;
+  final String assetPath;
+  final double animalSize;
   final double areaWidth;
   final double areaHeight;
 
   const RoamingAnimalsLayer({
     super.key,
     required this.count,
-    required this.emoji,
+    required this.assetPath,
+    required this.animalSize,
     required this.areaWidth,
     required this.areaHeight,
   });
@@ -188,7 +190,112 @@ class _RoamingAnimalsLayerState extends State<RoamingAnimalsLayer>
     super.initState();
     _ctrl = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 6),
+      duration: const Duration(seconds: 7),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  // 5 fixed anchor points strictly inside the isometric fenced yard
+  static const List<Offset> _yardSlots = [
+    Offset(0.30, 0.62),
+    Offset(0.52, 0.66),
+    Offset(0.41, 0.73),
+    Offset(0.24, 0.71),
+    Offset(0.58, 0.58),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.count <= 0) return const SizedBox.shrink();
+    final n = widget.count.clamp(0, 5);
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _ctrl,
+        builder: (_, __) {
+          final t = _ctrl.value * 2 * pi;
+          return SizedBox(
+            width: widget.areaWidth,
+            height: widget.areaHeight,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: List.generate(n, (i) {
+                final slot = _yardSlots[i];
+                final phase = i * 1.35;
+                final baseX = widget.areaWidth * slot.dx - widget.animalSize / 2;
+                final baseY = widget.areaHeight * slot.dy - widget.animalSize / 2;
+                final walkX = sin(t + phase) * 7.0;
+                final hopY = -sin((t * 2 + phase).abs()).abs() * 2.5;
+                final facingRight = cos(t + phase) >= 0;
+
+                return Positioned(
+                  left: baseX + walkX,
+                  top: baseY + hopY,
+                  child: Transform(
+                    alignment: Alignment.center,
+                    transform: Matrix4.identity()
+                      ..scale(facingRight ? -1.0 : 1.0, 1.0, 1.0),
+                    child: Image.asset(
+                      widget.assetPath,
+                      width: widget.animalSize,
+                      height: widget.animalSize,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                );
+              }),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Micro-scale diverse villagers strolling around the village paths
+class MicroVillagersLayer extends StatefulWidget {
+  final double mapSize;
+
+  const MicroVillagersLayer({super.key, required this.mapSize});
+
+  @override
+  State<MicroVillagersLayer> createState() => _MicroVillagersLayerState();
+}
+
+class _MicroVillagersLayerState extends State<MicroVillagersLayer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+
+  static const List<({
+    double x1,
+    double y1,
+    double x2,
+    double y2,
+    int sprite,
+    double size,
+    double phase,
+    Color tint,
+  })> _walkers = [
+    (x1: 0.34, y1: 0.48, x2: 0.66, y2: 0.50, sprite: 1, size: 36, phase: 0.0, tint: Colors.transparent),
+    (x1: 0.64, y1: 0.34, x2: 0.36, y2: 0.36, sprite: 2, size: 34, phase: 0.18, tint: Color(0x22FFB74D)),
+    (x1: 0.42, y1: 0.64, x2: 0.58, y2: 0.62, sprite: 3, size: 38, phase: 0.35, tint: Colors.transparent),
+    (x1: 0.22, y1: 0.44, x2: 0.26, y2: 0.62, sprite: 1, size: 33, phase: 0.52, tint: Color(0x2264B5F6)),
+    (x1: 0.76, y1: 0.42, x2: 0.72, y2: 0.64, sprite: 2, size: 35, phase: 0.68, tint: Color(0x2281C784)),
+    (x1: 0.36, y1: 0.22, x2: 0.62, y2: 0.24, sprite: 3, size: 34, phase: 0.81, tint: Color(0x22E57373)),
+    (x1: 0.30, y1: 0.76, x2: 0.68, y2: 0.78, sprite: 1, size: 36, phase: 0.44, tint: Color(0x22BA68C8)),
+    (x1: 0.48, y1: 0.46, x2: 0.52, y2: 0.68, sprite: 2, size: 35, phase: 0.92, tint: Colors.transparent),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 26),
     )..repeat();
   }
 
@@ -204,46 +311,53 @@ class _RoamingAnimalsLayerState extends State<RoamingAnimalsLayer>
       child: AnimatedBuilder(
         animation: _ctrl,
         builder: (_, __) {
-          final t = _ctrl.value * 2 * pi;
-          return SizedBox(
-            width: widget.areaWidth,
-            height: widget.areaHeight,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: List.generate(widget.count.clamp(1, 9), (i) {
-                final phase = i * 1.15;
-                final baseX = (widget.areaWidth * 0.12) +
-                    ((i % 3) * (widget.areaWidth * 0.30));
-                final baseY = widget.areaHeight * 0.62 +
-                    ((i ~/ 3) * 14.0);
-                final walkX = sin(t + phase) * 16.0;
-                final hopY = -sin((t * 3 + phase).abs()).abs() * 4.0;
-                final facingRight = cos(t + phase) >= 0;
+          return Stack(
+            children: _walkers.map((w) {
+              final rawT = (_ctrl.value + w.phase) % 1.0;
+              final forward = rawT < 0.5;
+              final u = forward ? rawT * 2.0 : (1.0 - rawT) * 2.0;
+              final x = (w.x1 + (w.x2 - w.x1) * u) * widget.mapSize;
+              final y = (w.y1 + (w.y2 - w.y1) * u) * widget.mapSize;
+              final stepBob = -sin(rawT * pi * 36).abs() * 2.2;
+              final facingRight = (w.x2 - w.x1) * (forward ? 1 : -1) >= 0;
 
-                return Positioned(
-                  left: baseX + walkX,
-                  top: baseY + hopY,
-                  child: Transform(
-                    alignment: Alignment.center,
-                    transform: Matrix4.identity()
-                      ..scale(facingRight ? -1.0 : 1.0, 1.0, 1.0),
-                    child: Text(
-                      widget.emoji,
-                      style: const TextStyle(
-                        fontSize: 19,
-                        shadows: [
-                          Shadow(
-                            color: Colors.black38,
-                            blurRadius: 3,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
+              Widget sprite = Image.asset(
+                'assets/images/villager_${w.sprite}.png',
+                width: w.size,
+                height: w.size * 1.15,
+                fit: BoxFit.contain,
+              );
+              if (w.tint != Colors.transparent) {
+                sprite = ColorFiltered(
+                  colorFilter: ColorFilter.mode(w.tint, BlendMode.srcATop),
+                  child: sprite,
+                );
+              }
+
+              return Positioned(
+                left: x - w.size / 2,
+                top: y - w.size + stepBob,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.identity()
+                        ..scale(facingRight ? -1.0 : 1.0, 1.0, 1.0),
+                      child: sprite,
+                    ),
+                    Container(
+                      width: w.size * 0.55,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: Colors.black26,
+                        borderRadius: BorderRadius.circular(6),
                       ),
                     ),
-                  ),
-                );
-              }),
-            ),
+                  ],
+                ),
+              );
+            }).toList(),
           );
         },
       ),

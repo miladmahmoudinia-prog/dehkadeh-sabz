@@ -9,24 +9,34 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/farm_models.dart';
 
 class FarmController extends ChangeNotifier {
-  static const String _storageKey = 'dehkadeh_sabz_state_v1';
+  static const String _storageKey = 'dehkadeh_sabz_state_v3';
 
   final Random _rng = Random();
   Timer? _ticker;
 
-  int coins = 120;
+  int coins = 100;
   int level = 1;
   int xp = 0;
   int ordersCompleted = 0;
 
+  int siloLevel = 1;
+  int barnLevel = 1;
+  int siloCapacity = 30;
+  int barnCapacity = 30;
+
+  final Set<String> unlockedZones = {};
+
   final Map<FarmItemId, int> barn = {
     FarmItemId.rice: 4,
     FarmItemId.tomato: 2,
-    FarmItemId.tea: 2,
   };
+
+  static const int maxOrderSlots = 6;
+  static const int roadsideSlotCount = 6;
 
   final List<PlacedStructure> structures = [];
   final List<VillageOrder> orders = [];
+  final List<RoadsideSlot> roadsideShop = [];
 
   StructureType? placingType;
   String? toastMessage;
@@ -37,6 +47,12 @@ class FarmController extends ChangeNotifier {
     _loadOrInit();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       nowMs = DateTime.now().millisecondsSinceEpoch;
+      final qChanged = _advanceProductionQueues();
+      final oChanged = _advanceOrderCooldowns();
+      final rChanged = _advanceRoadsideSales();
+      if (qChanged || oChanged || rChanged) {
+        _save();
+      }
       notifyListeners();
     });
   }
@@ -62,7 +78,120 @@ class FarmController extends ChangeNotifier {
 
   int get readyOrdersCount => orders.where(canDeliverOrder).length;
 
-  int get totalBarnItems => barn.values.fold(0, (a, b) => a + b);
+  int get roadsideSoldCount =>
+      roadsideShop.where((s) => !s.isEmpty && s.sold).length;
+
+  int get siloUsed => barn.entries
+      .where((e) => kFarmItems[e.key]!.category == ItemCategory.crop)
+      .fold(0, (a, b) => a + b.value);
+
+  int get barnUsed => barn.entries
+      .where((e) => kFarmItems[e.key]!.category != ItemCategory.crop)
+      .fold(0, (a, b) => a + b.value);
+
+  int get totalBarnItems => siloUsed + barnUsed;
+
+  int get siloUpgradeCost => siloLevel * 80;
+  int get barnUpgradeCost => barnLevel * 80;
+
+  bool hasSpaceFor(FarmItemId id, int amount) {
+    final isCrop = kFarmItems[id]!.category == ItemCategory.crop;
+    return isCrop
+        ? (siloUsed + amount <= siloCapacity)
+        : (barnUsed + amount <= barnCapacity);
+  }
+
+  bool isZoneUnlocked(String zoneId) => unlockedZones.contains(zoneId);
+
+  bool isPointUnlocked(double nx, double ny) {
+    final pt = Offset(nx, ny);
+    if (kStarterZoneRect.contains(pt)) return true;
+    for (final z in kLandZones) {
+      if (unlockedZones.contains(z.id) && z.rect.contains(pt)) return true;
+    }
+    return false;
+  }
+
+  bool unlockZone(LandZoneDef zone) {
+    if (unlockedZones.contains(zone.id)) return false;
+    if (level < zone.unlockLevel) {
+      _showToast('برای باز کردن «${zone.name}» باید به سطح ${zone.unlockLevel} برسی!');
+      return false;
+    }
+    if (coins < zone.cost) {
+      _showToast('سکه کافی نداری! (${zone.cost} سکه لازمه)');
+      return false;
+    }
+    coins -= zone.cost;
+    unlockedZones.add(zone.id);
+    _addXp(30);
+    HapticFeedback.heavyImpact();
+    _showToast('🎉 زمین «${zone.name}» باز شد! حالا می‌تونی توش ساخت‌وساز کنی.');
+    _save();
+    notifyListeners();
+    return true;
+  }
+
+  bool upgradeSilo() {
+    final cost = siloUpgradeCost;
+    if (coins < cost) {
+      _showToast('برای ارتقای سیلو $cost سکه لازمه!');
+      return false;
+    }
+    coins -= cost;
+    siloLevel += 1;
+    siloCapacity += 15;
+    _addXp(20);
+    HapticFeedback.mediumImpact();
+    _showToast('🌾 سیلو ارتقا یافت! ظرفیت جدید: $siloCapacity');
+    _save();
+    notifyListeners();
+    return true;
+  }
+
+  bool upgradeBarn() {
+    final cost = barnUpgradeCost;
+    if (coins < cost) {
+      _showToast('برای ارتقای انبار $cost سکه لازمه!');
+      return false;
+    }
+    coins -= cost;
+    barnLevel += 1;
+    barnCapacity += 15;
+    _addXp(20);
+    HapticFeedback.mediumImpact();
+    _showToast('🧺 انبار ارتقا یافت! ظرفیت جدید: $barnCapacity');
+    _save();
+    notifyListeners();
+    return true;
+  }
+
+  bool _advanceProductionQueues() {
+    bool changed = false;
+    for (final s in structures) {
+      if (s.hasProductionQueue && s.isBusy && nowMs >= s.finishAtMs!) {
+        final finishedItem = s.activeItem!;
+        final qty = s.isAnimalBuilding
+            ? s.animalCount.clamp(1, PlacedStructure.maxAnimals)
+            : (1 + (s.level >= 6 ? 1 : 0));
+        for (int i = 0; i < qty; i++) {
+          s.readyItems.add(finishedItem);
+        }
+        if (s.queue.isNotEmpty) {
+          final next = s.queue.removeAt(0);
+          final def = kFarmItems[next]!;
+          final durationMs = (def.growSeconds * 1000 * speedMultiplier).round();
+          s.activeItem = next;
+          s.finishAtMs = nowMs + durationMs;
+        } else {
+          s.activeItem = null;
+          s.finishAtMs = null;
+        }
+        changed = true;
+      }
+    }
+    return changed;
+  }
 
   String get tutorialHint {
     final hasBusyPlot = structures.any((s) => s.type == StructureType.plot && s.isBusy);
@@ -70,10 +199,10 @@ class FarmController extends ChangeNotifier {
     if (hasReadyPlot) return '🌾 محصول آماده است! روی زمین بزن تا برداشت کنی.';
     if (readyOrdersCount > 0) return '📦 سفارش روستا آماده است! روی دکمه «سفارش‌ها» بزن.';
     if (!hasBusyPlot && ordersCompleted == 0) {
-      return '🌱 روی یکی از زمین‌های خالی بزن و برنج هاشمی بکار!';
+      return '🌱 دهکده تازه شروع شده! روی یکی از زمین‌های خالی بزن و برنج بکار.';
     }
-    if (ordersCompleted < 2) {
-      return '🏡 با سکه می‌تونی از «ساخت‌وساز» زمین، مرغداری و آشپزخانه بخری!';
+    if (structures.length <= 3) {
+      return '🏡 با سکه از «ساخت‌وساز» مرغداری، آشپزخانه و زمین جدید بساز!';
     }
     return '';
   }
@@ -84,10 +213,19 @@ class FarmController extends ChangeNotifier {
     if (raw != null) {
       try {
         final data = jsonDecode(raw) as Map<String, dynamic>;
-        coins = (data['coins'] as num?)?.toInt() ?? 120;
+        coins = (data['coins'] as num?)?.toInt() ?? 100;
         level = (data['level'] as num?)?.toInt() ?? 1;
         xp = (data['xp'] as num?)?.toInt() ?? 0;
         ordersCompleted = (data['ordersCompleted'] as num?)?.toInt() ?? 0;
+        siloLevel = (data['siloLevel'] as num?)?.toInt() ?? 1;
+        barnLevel = (data['barnLevel'] as num?)?.toInt() ?? 1;
+        siloCapacity = (data['siloCapacity'] as num?)?.toInt() ?? 30;
+        barnCapacity = (data['barnCapacity'] as num?)?.toInt() ?? 30;
+
+        unlockedZones.clear();
+        for (final z in (data['unlockedZones'] as List<dynamic>? ?? [])) {
+          unlockedZones.add(z as String);
+        }
 
         barn.clear();
         final rawBarn = data['barn'] as Map<String, dynamic>? ?? {};
@@ -106,8 +244,19 @@ class FarmController extends ChangeNotifier {
           orders.add(VillageOrder.fromJson(o as Map<String, dynamic>));
         }
 
+        roadsideShop.clear();
+        for (final r in (data['roadsideShop'] as List<dynamic>? ?? [])) {
+          roadsideShop.add(RoadsideSlot.fromJson(r as Map<String, dynamic>));
+        }
+        while (roadsideShop.length < roadsideSlotCount) {
+          roadsideShop.add(RoadsideSlot(index: roadsideShop.length));
+        }
+
         if (structures.isNotEmpty) {
-          while (orders.length < 3) {
+          _advanceProductionQueues();
+          _advanceOrderCooldowns();
+          _advanceRoadsideSales();
+          while (orders.length < maxOrderSlots) {
             orders.add(_generateOrder());
           }
           notifyListeners();
@@ -122,19 +271,35 @@ class FarmController extends ChangeNotifier {
   }
 
   void _initStarterVillage() {
+    coins = 100;
+    level = 1;
+    xp = 0;
+    ordersCompleted = 0;
+    siloLevel = 1;
+    barnLevel = 1;
+    siloCapacity = 30;
+    barnCapacity = 30;
+    unlockedZones.clear();
+    barn
+      ..clear()
+      ..addAll({
+        FarmItemId.rice: 4,
+        FarmItemId.tomato: 2,
+      });
     structures.clear();
+    // Start from scratch: only farmhouse + 2 starter plots in central unlocked zone
     structures.addAll([
-      PlacedStructure(id: 'house_1', type: StructureType.farmhouse, x: 0.48, y: 0.27),
-      PlacedStructure(id: 'plot_1', type: StructureType.plot, x: 0.34, y: 0.50),
-      PlacedStructure(id: 'plot_2', type: StructureType.plot, x: 0.48, y: 0.54),
-      PlacedStructure(id: 'plot_3', type: StructureType.plot, x: 0.62, y: 0.50),
-      PlacedStructure(id: 'coop_1', type: StructureType.chickenCoop, x: 0.26, y: 0.36),
-      PlacedStructure(id: 'kitchen_1', type: StructureType.kitchen, x: 0.72, y: 0.37),
-      PlacedStructure(id: 'tree_1', type: StructureType.orangeTree, x: 0.22, y: 0.58),
+      PlacedStructure(id: 'house_1', type: StructureType.farmhouse, x: 0.50, y: 0.40),
+      PlacedStructure(id: 'plot_1', type: StructureType.plot, x: 0.42, y: 0.56),
+      PlacedStructure(id: 'plot_2', type: StructureType.plot, x: 0.58, y: 0.56),
     ]);
     orders.clear();
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < maxOrderSlots; i++) {
       orders.add(_generateOrder());
+    }
+    roadsideShop.clear();
+    for (int i = 0; i < roadsideSlotCount; i++) {
+      roadsideShop.add(RoadsideSlot(index: i));
     }
   }
 
@@ -145,9 +310,15 @@ class FarmController extends ChangeNotifier {
       'level': level,
       'xp': xp,
       'ordersCompleted': ordersCompleted,
+      'siloLevel': siloLevel,
+      'barnLevel': barnLevel,
+      'siloCapacity': siloCapacity,
+      'barnCapacity': barnCapacity,
+      'unlockedZones': unlockedZones.toList(),
       'barn': barn.map((k, v) => MapEntry(k.name, v)),
       'structures': structures.map((s) => s.toJson()).toList(),
       'orders': orders.map((o) => o.toJson()).toList(),
+      'roadsideShop': roadsideShop.map((r) => r.toJson()).toList(),
     };
     await prefs.setString(_storageKey, jsonEncode(payload));
   }
@@ -184,39 +355,63 @@ class FarmController extends ChangeNotifier {
   bool plantCrop(PlacedStructure plot, FarmItemId cropId) {
     if (plot.isBusy) return false;
     final def = kFarmItems[cropId]!;
-    if (coins < def.seedCost) {
-      _showToast('سکه کافی نداری! (${def.seedCost} سکه لازمه)');
-      return false;
+    final inSilo = countOf(cropId);
+    if (inSilo >= 1) {
+      // Hay Day 1-to-2 planting: use 1 unit from Silo
+      barn[cropId] = inSilo - 1;
+    } else {
+      // Emergency seed purchase if Silo has 0 of this crop
+      if (coins < def.seedCost) {
+        _showToast('توی سیلو نداری و برای خرید بذر ${def.seedCost} سکه لازمه!');
+        return false;
+      }
+      coins -= def.seedCost;
     }
-    coins -= def.seedCost;
     final durationMs = (def.growSeconds * 1000 * speedMultiplier).round();
     plot.activeItem = cropId;
     plot.finishAtMs = DateTime.now().millisecondsSinceEpoch + durationMs;
     HapticFeedback.lightImpact();
-    _showToast('${def.emoji} ${def.name} کاشته شد!');
+    _showToast(
+      inSilo >= 1
+          ? '${def.emoji} ${def.name} از سیلو کاشته شد!'
+          : '${def.emoji} بذر ${def.name} خریداری و کاشته شد!',
+    );
     _save();
     notifyListeners();
     return true;
   }
 
   bool startProduction(PlacedStructure building, FarmItemId itemId) {
-    if (building.isBusy) return false;
+    if (building.isAnimalBuilding && building.animalCount <= 0) {
+      final name = building.type == StructureType.chickenCoop ? 'مرغ' : 'گاو';
+      _showToast('اینجا خالیه! اول باید حداقل یک $name بخری.');
+      return false;
+    }
+    if (building.isBusy && !building.canEnqueue) {
+      _showToast('صف تولید پر شده! (${building.maxQueueSlots} اسلات)');
+      return false;
+    }
     final def = kFarmItems[itemId]!;
     for (final entry in def.recipe.entries) {
       if (countOf(entry.key) < entry.value) {
         final missing = kFarmItems[entry.key]!;
-        _showToast('${missing.name} کافی توی انبار نداری!');
+        _showToast('${missing.name} کافی توی سیلو/انبار نداری!');
         return false;
       }
     }
     for (final entry in def.recipe.entries) {
       barn[entry.key] = countOf(entry.key) - entry.value;
     }
-    final durationMs = (def.growSeconds * 1000 * speedMultiplier).round();
-    building.activeItem = itemId;
-    building.finishAtMs = DateTime.now().millisecondsSinceEpoch + durationMs;
+    if (!building.isBusy) {
+      final durationMs = (def.growSeconds * 1000 * speedMultiplier).round();
+      building.activeItem = itemId;
+      building.finishAtMs = DateTime.now().millisecondsSinceEpoch + durationMs;
+      _showToast('در حال آماده‌سازی ${def.name}...');
+    } else {
+      building.queue.add(itemId);
+      _showToast('${def.emoji} ${def.name} به صف تولید اضافه شد!');
+    }
     HapticFeedback.lightImpact();
-    _showToast('در حال آماده‌سازی ${def.name}...');
     _save();
     notifyListeners();
     return true;
@@ -224,23 +419,50 @@ class FarmController extends ChangeNotifier {
 
   bool harvestOrCollect(PlacedStructure s) {
     nowMs = DateTime.now().millisecondsSinceEpoch;
+    _advanceProductionQueues();
     if (!s.isReady(nowMs)) return false;
-    final item = s.activeItem!;
-    final def = kFarmItems[item]!;
-    final int yieldAmount;
+
     if (s.type == StructureType.plot) {
-      yieldAmount = 2 + (s.level >= 5 ? 1 : 0);
-    } else if (s.isAnimalBuilding) {
-      yieldAmount = s.animalCount;
-    } else {
-      yieldAmount = 1 + (s.level >= 6 ? 1 : 0);
+      final item = s.activeItem!;
+      final def = kFarmItems[item]!;
+      final yieldAmount = 2 + (s.level >= 5 ? 1 : 0);
+      if (!hasSpaceFor(item, yieldAmount)) {
+        _showToast('🌾 سیلو پر شده! ($siloUsed/$siloCapacity) ارتقاش بده یا بفروش.');
+        return false;
+      }
+      barn[item] = countOf(item) + yieldAmount;
+      s.activeItem = null;
+      s.finishAtMs = null;
+      _addXp(6);
+      HapticFeedback.mediumImpact();
+      _showToast('+$yieldAmount ${def.emoji} ${def.name} برداشت شد!');
+      _save();
+      notifyListeners();
+      return true;
     }
-    barn[item] = countOf(item) + yieldAmount;
-    s.activeItem = null;
-    s.finishAtMs = null;
-    _addXp(s.type == StructureType.plot ? 6 : 10 + yieldAmount * 2);
+
+    // Collect readyItems from production queue buildings
+    if (s.readyItems.isEmpty) return false;
+    int collected = 0;
+    FarmItemId? lastItem;
+    while (s.readyItems.isNotEmpty) {
+      final next = s.readyItems.first;
+      if (!hasSpaceFor(next, 1)) {
+        if (collected == 0) {
+          _showToast('🧺 انبار پر شده! ($barnUsed/$barnCapacity) ارتقاش بده یا بفروش.');
+          return false;
+        }
+        break;
+      }
+      s.readyItems.removeAt(0);
+      barn[next] = countOf(next) + 1;
+      lastItem = next;
+      collected += 1;
+    }
+    _addXp(10 + collected * 2);
     HapticFeedback.mediumImpact();
-    _showToast('+$yieldAmount ${def.emoji} ${def.name} جمع شد!');
+    final def = kFarmItems[lastItem!]!;
+    _showToast('+$collected ${def.emoji} ${def.name} جمع شد!');
     _save();
     notifyListeners();
     return true;
@@ -249,12 +471,12 @@ class FarmController extends ChangeNotifier {
   int upgradeCostFor(PlacedStructure s) => s.level * 70;
 
   int nextAnimalCost(PlacedStructure s) =>
-      (s.type == StructureType.chickenCoop ? 35 : 65) * s.animalCount;
+      (s.type == StructureType.chickenCoop ? 30 : 60) * (s.animalCount + 1);
 
   bool buyAnimal(PlacedStructure s) {
     if (!s.isAnimalBuilding) return false;
-    if (s.animalCount >= 9) {
-      _showToast('ظرفیت کامل شده! (۹ عدد)');
+    if (s.animalCount >= PlacedStructure.maxAnimals) {
+      _showToast('ظرفیت کامل شده! (${PlacedStructure.maxAnimals} عدد)');
       return false;
     }
     final cost = nextAnimalCost(s);
@@ -266,8 +488,8 @@ class FarmController extends ChangeNotifier {
     s.animalCount += 1;
     _addXp(15);
     HapticFeedback.mediumImpact();
-    final animalName = s.type == StructureType.chickenCoop ? 'مرغ محلی 🐔' : 'گاو محلی 🐄';
-    _showToast('$animalName جدید اضافه شد! (تعداد: ${s.animalCount}/9)');
+    final animalName = s.type == StructureType.chickenCoop ? 'مرغ محلی' : 'گاو محلی';
+    _showToast('$animalName جدید به حیاط اضافه شد! (${s.animalCount}/${PlacedStructure.maxAnimals})');
     _save();
     notifyListeners();
     return true;
@@ -314,6 +536,12 @@ class FarmController extends ChangeNotifier {
 
   void confirmPlaceAt(double normX, double normY) {
     if (placingType == null) return;
+    final clampedX = normX.clamp(0.08, 0.92);
+    final clampedY = normY.clamp(0.08, 0.92);
+    if (!isPointUnlocked(clampedX, clampedY)) {
+      _showToast('🔒 این زمین هنوز قفله! اول بازش کن یا توی محدودهٔ باز بساز.');
+      return;
+    }
     final type = placingType!;
     final def = kStructures[type]!;
     if (coins < def.cost) {
@@ -327,8 +555,8 @@ class FarmController extends ChangeNotifier {
       PlacedStructure(
         id: '${type.name}_${DateTime.now().millisecondsSinceEpoch}',
         type: type,
-        x: normX.clamp(0.16, 0.84),
-        y: normY.clamp(0.22, 0.78),
+        x: clampedX,
+        y: clampedY,
       ),
     );
     placingType = null;
@@ -340,9 +568,130 @@ class FarmController extends ChangeNotifier {
   }
 
   bool canDeliverOrder(VillageOrder order) {
+    if (order.isCoolingDown(nowMs) || order.requirements.isEmpty) return false;
     for (final entry in order.requirements.entries) {
       if (countOf(entry.key) < entry.value) return false;
     }
+    return true;
+  }
+
+  bool _advanceOrderCooldowns() {
+    bool changed = false;
+    for (int i = 0; i < orders.length; i++) {
+      final o = orders[i];
+      if (o.cooldownUntilMs != null && nowMs >= o.cooldownUntilMs!) {
+        orders[i] = _generateOrder();
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  bool discardOrder(VillageOrder order) {
+    final idx = orders.indexWhere((o) => o.id == order.id);
+    if (idx < 0 || orders[idx].isCoolingDown(nowMs)) return false;
+    orders[idx] = VillageOrder(
+      id: 'cool_${DateTime.now().microsecondsSinceEpoch}_$idx',
+      customerName: 'در انتظار مشتری جدید...',
+      customerEmoji: '⏳',
+      avatarIndex: idx % 3,
+      requirements: const {},
+      rewardCoins: 0,
+      rewardXp: 0,
+      cooldownUntilMs: DateTime.now().millisecondsSinceEpoch + 30000,
+    );
+    HapticFeedback.lightImpact();
+    _showToast('🗑️ سفارش حذف شد؛ مشتری جدید تا ۳۰ ثانیه دیگه میاد.');
+    _save();
+    notifyListeners();
+    return true;
+  }
+
+  bool _advanceRoadsideSales() {
+    bool changed = false;
+    for (final slot in roadsideShop) {
+      if (!slot.isEmpty && !slot.sold && slot.soldAtMs != null && nowMs >= slot.soldAtMs!) {
+        slot.sold = true;
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  bool listInRoadsideShop(
+    int slotIndex,
+    FarmItemId itemId,
+    int quantity,
+    int totalPrice,
+  ) {
+    if (slotIndex < 0 || slotIndex >= roadsideShop.length) return false;
+    final slot = roadsideShop[slotIndex];
+    if (!slot.isEmpty) return false;
+    if (quantity <= 0 || countOf(itemId) < quantity) {
+      _showToast('موجودی کافی برای فروش نداری!');
+      return false;
+    }
+    final def = kFarmItems[itemId]!;
+    final baseValue = (def.sellPrice * quantity).clamp(1, 999999);
+    final minPrice = (baseValue * 0.5).round().clamp(1, baseValue);
+    final maxPrice = (baseValue * 2.0).round();
+    final clampedPrice = totalPrice.clamp(minPrice, maxPrice);
+
+    barn[itemId] = countOf(itemId) - quantity;
+    final ratio = clampedPrice / baseValue;
+    int delaySec;
+    if (ratio <= 1.0) {
+      delaySec = 12 + _rng.nextInt(14); // 12-25s (fast sale)
+    } else if (ratio <= 1.5) {
+      delaySec = 25 + _rng.nextInt(21); // 25-45s (fair)
+    } else {
+      delaySec = 45 + _rng.nextInt(31); // 45-75s (premium)
+    }
+    final now = DateTime.now().millisecondsSinceEpoch;
+    slot.itemId = itemId;
+    slot.quantity = quantity;
+    slot.price = clampedPrice;
+    slot.listedAtMs = now;
+    slot.soldAtMs = now + delaySec * 1000;
+    slot.sold = false;
+
+    HapticFeedback.mediumImpact();
+    _showToast('🏪 $quantity ${def.emoji} ${def.name} با قیمت $clampedPrice سکه توی دکه گذاشته شد!');
+    _save();
+    notifyListeners();
+    return true;
+  }
+
+  bool collectRoadsideSlot(int slotIndex) {
+    if (slotIndex < 0 || slotIndex >= roadsideShop.length) return false;
+    final slot = roadsideShop[slotIndex];
+    if (slot.isEmpty || !slot.sold) return false;
+    final earned = slot.price;
+    coins += earned;
+    _addXp(5);
+    slot.clear();
+    HapticFeedback.heavyImpact();
+    _showToast('🪙 +$earned سکه از دکهٔ کنار جاده جمع شد!');
+    _save();
+    notifyListeners();
+    return true;
+  }
+
+  bool cancelRoadsideSlot(int slotIndex) {
+    if (slotIndex < 0 || slotIndex >= roadsideShop.length) return false;
+    final slot = roadsideShop[slotIndex];
+    if (slot.isEmpty || slot.sold) return false;
+    final itemId = slot.itemId!;
+    if (!hasSpaceFor(itemId, slot.quantity)) {
+      _showToast('فضای کافی در سیلو/انبار برای برگرداندن کالا نداری!');
+      return false;
+    }
+    barn[itemId] = countOf(itemId) + slot.quantity;
+    slot.clear();
+    HapticFeedback.selectionClick();
+    _showToast('کالا از دکه برداشته شد و به انبار برگشت.');
+    _save();
+    notifyListeners();
     return true;
   }
 
@@ -382,11 +731,12 @@ class FarmController extends ChangeNotifier {
 
   VillageOrder _generateOrder() {
     const customers = [
-      ('مَش‌رجب کبابی', '👨‍🍳'),
-      ('خاله ربابه', '👵'),
-      ('عمو کریم باغدار', '👨‍🌾'),
-      ('مغازه‌دار رشت', '🧑‍💼'),
-      ('مسافر جاده چالوس', '🚗'),
+      ('عمو کریم باغدار', '👨‍🌾', 0),
+      ('خاله ربابه', '👵', 1),
+      ('مَش‌رجب آشپز', '👨‍🍳', 2),
+      ('آقا یوسف چای‌کار', '🧔', 0),
+      ('ننه گل‌نسا', '🧕', 1),
+      ('استاد بهرام نجار', '👷', 2),
     ];
     final customer = customers[_rng.nextInt(customers.length)];
     final available = kFarmItems.values.where((i) => i.unlockLevel <= level).toList();
@@ -405,6 +755,7 @@ class FarmController extends ChangeNotifier {
       id: 'ord_${DateTime.now().microsecondsSinceEpoch}_${_rng.nextInt(999)}',
       customerName: customer.$1,
       customerEmoji: customer.$2,
+      avatarIndex: customer.$3,
       requirements: reqs,
       rewardCoins: (baseValue * 1.35).round(),
       rewardXp: 15 + (baseValue ~/ 10),

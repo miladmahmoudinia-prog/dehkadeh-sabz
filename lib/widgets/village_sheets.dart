@@ -39,6 +39,7 @@ void showPlantSheet(
                 alignment: WrapAlignment.center,
                 children: crops.map((crop) {
                   final locked = controller.level < crop.unlockLevel;
+                  final inSilo = controller.countOf(crop.id);
                   return InkWell(
                     borderRadius: BorderRadius.circular(16),
                     onTap: locked
@@ -49,7 +50,7 @@ void showPlantSheet(
                             }
                           },
                     child: Container(
-                      width: 104,
+                      width: 108,
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: locked ? Colors.grey.shade200 : Colors.white,
@@ -82,13 +83,18 @@ void showPlantSheet(
                           Text(
                             locked
                                 ? 'سطح ${crop.unlockLevel}'
-                                : '🪙 ${crop.seedCost} • ${crop.growSeconds}ث',
+                                : inSilo > 0
+                                    ? 'سیلو: $inSilo • ⏱ ${formatDuration(crop.growSeconds)}'
+                                    : 'بذر 🪙${crop.seedCost} • ⏱ ${formatDuration(crop.growSeconds)}',
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 10.5,
                               color: locked
                                   ? Colors.grey.shade600
-                                  : const Color(0xFF2E7D32),
+                                  : inSilo > 0
+                                      ? const Color(0xFF2E7D32)
+                                      : const Color(0xFFE65100),
                             ),
+                            textAlign: TextAlign.center,
                           ),
                         ],
                       ),
@@ -176,9 +182,13 @@ void showProductionSheet(
                   ),
                   child: Row(
                     children: [
-                      Text(
-                        building.type == StructureType.chickenCoop ? '🐔' : '🐄',
-                        style: const TextStyle(fontSize: 26),
+                      Image.asset(
+                        building.type == StructureType.chickenCoop
+                            ? 'assets/images/chicken.png'
+                            : 'assets/images/cow.png',
+                        width: 36,
+                        height: 36,
+                        fit: BoxFit.contain,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -187,15 +197,17 @@ void showProductionSheet(
                           children: [
                             Text(
                               building.type == StructureType.chickenCoop
-                                  ? 'تعداد مرغ‌ها: ${building.animalCount} از ۹'
-                                  : 'تعداد گاوها: ${building.animalCount} از ۹',
+                                  ? 'تعداد مرغ‌ها: ${building.animalCount} از ${PlacedStructure.maxAnimals}'
+                                  : 'تعداد گاوها: ${building.animalCount} از ${PlacedStructure.maxAnimals}',
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13.5,
                               ),
                             ),
                             Text(
-                              'هر نوبت برداشت: ${building.animalCount} عدد محصول!',
+                              building.animalCount == 0
+                                  ? 'لونه خالیه! اول حیوان بخر تا تولید شروع بشه.'
+                                  : 'هر نوبت برداشت: ${building.animalCount} عدد محصول!',
                               style: const TextStyle(
                                 fontSize: 11.5,
                                 color: Colors.black54,
@@ -205,14 +217,14 @@ void showProductionSheet(
                         ),
                       ),
                       FilledButton(
-                        onPressed: building.animalCount >= 9
+                        onPressed: building.animalCount >= PlacedStructure.maxAnimals
                             ? null
                             : () {
                                 controller.buyAnimal(building);
                                 Navigator.pop(ctx);
                               },
                         child: Text(
-                          building.animalCount >= 9
+                          building.animalCount >= PlacedStructure.maxAnimals
                               ? 'تکمیل'
                               : '+۱ خرید (🪙 ${controller.nextAnimalCost(building)})',
                         ),
@@ -221,10 +233,73 @@ void showProductionSheet(
                   ),
                 ),
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
+              // Production Queue slots preview
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF8E1),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFFFFCA28)),
+                ),
+                child: Row(
+                  children: [
+                    Text(
+                      'صف تولید (${building.usedQueueSlots}/${building.maxQueueSlots}):',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Wrap(
+                        spacing: 6,
+                        children: List.generate(building.maxQueueSlots, (idx) {
+                          FarmItemId? slotItem;
+                          if (idx == 0 && building.isBusy) {
+                            slotItem = building.activeItem;
+                          } else if (idx > 0 && idx - 1 < building.queue.length) {
+                            slotItem = building.queue[idx - 1];
+                          }
+                          return Container(
+                            width: 30,
+                            height: 30,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: slotItem != null
+                                  ? Colors.white
+                                  : Colors.black.withOpacity(0.06),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: idx == 0 && building.isBusy
+                                    ? const Color(0xFF2E7D32)
+                                    : Colors.black26,
+                              ),
+                            ),
+                            child: Text(
+                              slotItem != null
+                                  ? kFarmItems[slotItem]!.emoji
+                                  : '+',
+                              style: TextStyle(
+                                fontSize: slotItem != null ? 16 : 14,
+                                color: Colors.black45,
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
               ...recipes.map((item) {
                 final locked = controller.level < item.unlockLevel;
+                final noAnimals = building.isAnimalBuilding && building.animalCount <= 0;
                 final canMake = !locked &&
+                    !noAnimals &&
+                    (!building.isBusy || building.canEnqueue) &&
                     item.recipe.entries.every(
                       (e) => controller.countOf(e.key) >= e.value,
                     );
@@ -237,8 +312,8 @@ void showProductionSheet(
                       style: const TextStyle(fontSize: 30),
                     ),
                     title: Text(
-                      item.name,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                      '${item.name}  (⏱ ${formatDuration(item.growSeconds)})',
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                     ),
                     subtitle: Text(
                       locked
@@ -411,6 +486,205 @@ void showOrdersSheet(BuildContext context, FarmController controller) {
         animation: controller,
         builder: (_, __) {
           return SafeArea(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(ctx).size.height * 0.80,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _sheetHandle(),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text(
+                          '📋 تابلوی سفارش‌های دهکده',
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFE0B2),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            '${controller.orders.length} سفارش',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFFE65100),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Flexible(
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: controller.orders.length,
+                        itemBuilder: (_, idx) {
+                          final order = controller.orders[idx];
+                          final cooling = order.isCoolingDown(controller.nowMs);
+                          if (cooling) {
+                            final rem = order.cooldownRemainingSeconds(controller.nowMs);
+                            return Card(
+                              margin: const EdgeInsets.only(bottom: 10),
+                              color: const Color(0xFFF3EFE6),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                                side: BorderSide(color: Colors.brown.shade200),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 16,
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Text('⏳', style: TextStyle(fontSize: 24)),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        'مشتری جدید تا ${formatDuration(rem)} دیگه میاد...',
+                                        style: const TextStyle(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: Color(0xFF6D4C41),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }
+
+                          final ready = controller.canDeliverOrder(order);
+                          return Card(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            color: ready ? const Color(0xFFE8F5E9) : Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              side: BorderSide(
+                                color: ready
+                                    ? const Color(0xFF43A047)
+                                    : Colors.grey.shade300,
+                                width: ready ? 1.8 : 1,
+                              ),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Text(order.customerEmoji,
+                                          style: const TextStyle(fontSize: 24)),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          order.customerName,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 15,
+                                          ),
+                                        ),
+                                      ),
+                                      Text(
+                                        '🪙 ${(order.rewardCoins * controller.treeCoinBonus).round()}  •  ⭐ ${order.rewardXp}',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color: Color(0xFF2E7D32),
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 6,
+                                    children: order.requirements.entries.map((e) {
+                                      final item = kFarmItems[e.key]!;
+                                      final have = controller.countOf(e.key);
+                                      final ok = have >= e.value;
+                                      return Chip(
+                                        avatar: Text(item.emoji),
+                                        backgroundColor: ok
+                                            ? const Color(0xFFC8E6C9)
+                                            : Colors.grey.shade100,
+                                        label: Text(
+                                          '${item.name} ($have/${e.value})',
+                                          style: const TextStyle(fontSize: 12),
+                                        ),
+                                      );
+                                    }).toList(),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      OutlinedButton.icon(
+                                        onPressed: () => controller.discardOrder(order),
+                                        style: OutlinedButton.styleFrom(
+                                          foregroundColor: const Color(0xFFC62828),
+                                          side: const BorderSide(color: Color(0xFFEF9A9A)),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 6,
+                                          ),
+                                        ),
+                                        icon: const Icon(Icons.delete_outline, size: 17),
+                                        label: const Text(
+                                          'حذف (۳۰ث)',
+                                          style: TextStyle(fontSize: 12),
+                                        ),
+                                      ),
+                                      FilledButton.icon(
+                                        onPressed: ready
+                                            ? () => controller.deliverOrder(order)
+                                            : null,
+                                        icon: const Icon(Icons.local_shipping, size: 18),
+                                        label: const Text('تحویل سفارش'),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      );
+    },
+  );
+}
+
+void showRoadsideShopSheet(BuildContext context, FarmController controller) {
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: const Color(0xFFFDF8EC),
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    builder: (ctx) {
+      return AnimatedBuilder(
+        animation: controller,
+        builder: (_, __) {
+          return SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
               child: Column(
@@ -418,94 +692,425 @@ void showOrdersSheet(BuildContext context, FarmController controller) {
                 children: [
                   _sheetHandle(),
                   const Text(
-                    '📋 تابلوی سفارش‌های دهکده',
+                    '🏪 دکهٔ کنار جاده',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
-                  const SizedBox(height: 12),
-                  ...controller.orders.map((order) {
-                    final ready = controller.canDeliverOrder(order);
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      color: ready ? const Color(0xFFE8F5E9) : Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        side: BorderSide(
-                          color: ready
-                              ? const Color(0xFF43A047)
-                              : Colors.grey.shade300,
-                          width: ready ? 1.8 : 1,
-                        ),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
+                  const SizedBox(height: 4),
+                  Text(
+                    'محصولاتت رو با قیمت دلخواه بذار؛ رهگذرها می‌خرن!',
+                    style: TextStyle(fontSize: 12.5, color: Colors.grey.shade700),
+                  ),
+                  const SizedBox(height: 14),
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 10,
+                      crossAxisSpacing: 10,
+                      childAspectRatio: 1.25,
+                    ),
+                    itemCount: controller.roadsideShop.length,
+                    itemBuilder: (_, idx) {
+                      final slot = controller.roadsideShop[idx];
+                      if (slot.isEmpty) {
+                        return InkWell(
+                          onTap: () => _showListRoadsideItemDialog(
+                            ctx,
+                            controller,
+                            slot.index,
+                          ),
+                          borderRadius: BorderRadius.circular(16),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: Colors.brown.shade200,
+                                width: 1.4,
+                              ),
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text(order.customerEmoji,
-                                    style: const TextStyle(fontSize: 24)),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    order.customerName,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15,
-                                    ),
-                                  ),
+                                Icon(
+                                  Icons.add_circle_outline,
+                                  size: 30,
+                                  color: Colors.teal.shade700,
                                 ),
-                                Text(
-                                  '🪙 ${(order.rewardCoins * controller.treeCoinBonus).round()}  •  ⭐ ${order.rewardXp}',
-                                  style: const TextStyle(
+                                const SizedBox(height: 6),
+                                const Text(
+                                  'گذاشتن کالا',
+                                  style: TextStyle(
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFF2E7D32),
                                     fontSize: 13,
+                                    color: Color(0xFF00695C),
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 8),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 6,
-                              children: order.requirements.entries.map((e) {
-                                final item = kFarmItems[e.key]!;
-                                final have = controller.countOf(e.key);
-                                final ok = have >= e.value;
-                                return Chip(
-                                  avatar: Text(item.emoji),
-                                  backgroundColor: ok
-                                      ? const Color(0xFFC8E6C9)
-                                      : Colors.grey.shade100,
-                                  label: Text(
-                                    '${item.name} ($have/${e.value})',
-                                    style: const TextStyle(fontSize: 12),
-                                  ),
-                                );
-                              }).toList(),
+                          ),
+                        );
+                      }
+
+                      final def = kFarmItems[slot.itemId!]!;
+                      if (slot.sold) {
+                        return InkWell(
+                          onTap: () => controller.collectRoadsideSlot(slot.index),
+                          borderRadius: BorderRadius.circular(16),
+                          child: Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFF8E1),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: const Color(0xFFFFB300),
+                                width: 2,
+                              ),
                             ),
-                            const SizedBox(height: 8),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: FilledButton.icon(
-                                onPressed: ready
-                                    ? () => controller.deliverOrder(order)
-                                    : null,
-                                icon: const Icon(Icons.local_shipping, size: 18),
-                                label: const Text('تحویل سفارش'),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Text('🪙', style: TextStyle(fontSize: 28)),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'فروخته شد!',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.green.shade800,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                                Text(
+                                  'برداشت +${slot.price} سکه',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFFE65100),
+                                    fontSize: 12.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }
+
+                      return Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: const Color(0xFF80CBC4),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  '${def.emoji} ×${slot.quantity}',
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                InkWell(
+                                  onTap: () =>
+                                      controller.cancelRoadsideSlot(slot.index),
+                                  child: const Icon(
+                                    Icons.close,
+                                    size: 18,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Text(
+                              def.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12.5,
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFE0F2F1),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                '🪙 ${slot.price}  •  در انتظار...',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF00695C),
+                                ),
                               ),
                             ),
                           ],
                         ),
-                      ),
-                    );
-                  }),
+                      );
+                    },
+                  ),
                 ],
               ),
             ),
           );
         },
+      );
+    },
+  );
+}
+
+void _showListRoadsideItemDialog(
+  BuildContext context,
+  FarmController controller,
+  int slotIndex,
+) {
+  final availableItems = kFarmItems.values
+      .where((i) => controller.countOf(i.id) > 0)
+      .toList();
+
+  if (availableItems.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('هیچ محصولی توی سیلو یا انبار برای فروش نداری!')),
+    );
+    return;
+  }
+
+  FarmItemDef selected = availableItems.first;
+  int quantity = 1;
+  int price = selected.sellPrice;
+
+  showDialog<void>(
+    context: context,
+    builder: (dialogCtx) {
+      return StatefulBuilder(
+        builder: (ctx, setState) {
+          final maxQty = controller.countOf(selected.id).clamp(1, 10);
+          if (quantity > maxQty) quantity = maxQty;
+          final baseValue = (selected.sellPrice * quantity).clamp(1, 999999);
+          final minPrice = (baseValue * 0.5).round().clamp(1, baseValue);
+          final maxPrice = (baseValue * 2.0).round();
+          if (price < minPrice || price > maxPrice) {
+            price = baseValue;
+          }
+          final ratio = price / baseValue;
+          final speedHint = ratio <= 1.0
+              ? '⚡ فروش سریع (قیمت مناسب)'
+              : ratio <= 1.5
+                  ? '👍 فروش عادی (قیمت منصفانه)'
+                  : '🐢 فروش آهسته (قیمت بالا)';
+
+          return AlertDialog(
+            backgroundColor: const Color(0xFFFDF8EC),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            title: const Text(
+              '🏪 گذاشتن کالا در دکه',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+            ),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'انتخاب محصول:',
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: availableItems.map((item) {
+                      final isSel = item.id == selected.id;
+                      final have = controller.countOf(item.id);
+                      return ChoiceChip(
+                        selected: isSel,
+                        label: Text('${item.emoji} ${item.name} ($have)'),
+                        onSelected: (_) {
+                          setState(() {
+                            selected = item;
+                            quantity = 1;
+                            price = item.sellPrice;
+                          });
+                        },
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'تعداد:',
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                      ),
+                      Row(
+                        children: [
+                          IconButton(
+                            onPressed: quantity > 1
+                                ? () => setState(() {
+                                      quantity -= 1;
+                                      price = selected.sellPrice * quantity;
+                                    })
+                                : null,
+                            icon: const Icon(Icons.remove_circle_outline),
+                          ),
+                          Text(
+                            '$quantity',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: quantity < maxQty
+                                ? () => setState(() {
+                                      quantity += 1;
+                                      price = selected.sellPrice * quantity;
+                                    })
+                                : null,
+                            icon: const Icon(Icons.add_circle_outline),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'قیمت کل:',
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        '🪙 $price سکه',
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFFE65100),
+                        ),
+                      ),
+                    ],
+                  ),
+                  Slider(
+                    value: price.toDouble().clamp(minPrice.toDouble(), maxPrice.toDouble()),
+                    min: minPrice.toDouble(),
+                    max: maxPrice.toDouble(),
+                    divisions: (maxPrice - minPrice).clamp(1, 100),
+                    activeColor: const Color(0xFF00695C),
+                    onChanged: (v) => setState(() => price = v.round()),
+                  ),
+                  Center(
+                    child: Text(
+                      speedHint,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade700,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogCtx),
+                child: const Text('انصراف'),
+              ),
+              FilledButton(
+                onPressed: () {
+                  final ok = controller.listInRoadsideShop(
+                    slotIndex,
+                    selected.id,
+                    quantity,
+                    price,
+                  );
+                  if (ok) Navigator.pop(dialogCtx);
+                },
+                child: const Text('ثبت در دکه'),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  );
+}
+
+void showUnlockZoneSheet(
+  BuildContext context,
+  FarmController controller,
+  LandZoneDef zone,
+) {
+  final levelOk = controller.level >= zone.unlockLevel;
+  final coinsOk = controller.coins >= zone.cost;
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: const Color(0xFFFDF8EC),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    builder: (ctx) {
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _sheetHandle(),
+              Text(
+                '🗺️ باز کردن «${zone.name}»',
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'با آزادسازی این زمین اطراف دهکده، فضای بیشتری برای ساخت زمین کشاورزی، مرغداری، گاوداری و باغ نارنج به دست میاری!',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 13, color: Colors.black87),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'سطح مورد نیاز: ${zone.unlockLevel}   •   هزینه: 🪙 ${zone.cost}',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13.5,
+                  color: Color(0xFF1B5E20),
+                ),
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: (levelOk && coinsOk)
+                    ? () {
+                        if (controller.unlockZone(zone)) {
+                          Navigator.pop(ctx);
+                        }
+                      }
+                    : null,
+                icon: const Icon(Icons.lock_open),
+                label: Text(
+                  !levelOk
+                      ? 'نیاز به سطح ${zone.unlockLevel}'
+                      : 'باز کردن زمین (🪙 ${zone.cost})',
+                ),
+              ),
+            ],
+          ),
+        ),
       );
     },
   );
@@ -533,12 +1138,37 @@ void showBarnSheet(BuildContext context, FarmController controller) {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _sheetHandle(),
-                  Text(
-                    '🧺 انبار دهکده (${controller.totalBarnItems} محصول)',
-                    style: const TextStyle(
+                  const Text(
+                    '🌾 سیلو و 🧺 انبار دهکده',
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
+                  ),
+                  const SizedBox(height: 10),
+                  // Silo & Barn capacity cards with upgrade buttons
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _storageCard(
+                          title: '🌾 سیلو (محصول)',
+                          used: controller.siloUsed,
+                          cap: controller.siloCapacity,
+                          cost: controller.siloUpgradeCost,
+                          onUpgrade: controller.upgradeSilo,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _storageCard(
+                          title: '🧺 انبار (پخت/دام)',
+                          used: controller.barnUsed,
+                          cap: controller.barnCapacity,
+                          cost: controller.barnUpgradeCost,
+                          onUpgrade: controller.upgradeBarn,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   if (entries.isEmpty)
@@ -548,7 +1178,7 @@ void showBarnSheet(BuildContext context, FarmController controller) {
                     )
                   else
                     ConstrainedBox(
-                      constraints: const BoxConstraints(maxHeight: 340),
+                      constraints: const BoxConstraints(maxHeight: 300),
                       child: ListView.builder(
                         shrinkWrap: true,
                         itemCount: entries.length,
@@ -578,6 +1208,60 @@ void showBarnSheet(BuildContext context, FarmController controller) {
         },
       );
     },
+  );
+}
+
+Widget _storageCard({
+  required String title,
+  required int used,
+  required int cap,
+  required int cost,
+  required VoidCallback onUpgrade,
+}) {
+  final ratio = (used / cap).clamp(0.0, 1.0);
+  return Container(
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: Colors.black12),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          '$used / $cap',
+          style: TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.bold,
+            color: ratio >= 0.9 ? Colors.red.shade700 : const Color(0xFF2E7D32),
+          ),
+        ),
+        const SizedBox(height: 4),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LinearProgressIndicator(
+            value: ratio,
+            minHeight: 6,
+            backgroundColor: Colors.grey.shade200,
+          ),
+        ),
+        const SizedBox(height: 6),
+        FilledButton.tonal(
+          onPressed: onUpgrade,
+          style: FilledButton.styleFrom(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+          ),
+          child: Text('+۱۵ ظرفیت (🪙 $cost)'),
+        ),
+      ],
+    ),
   );
 }
 

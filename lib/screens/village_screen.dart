@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../models/farm_models.dart';
@@ -15,7 +17,7 @@ class VillageScreen extends StatefulWidget {
 }
 
 class _VillageScreenState extends State<VillageScreen> {
-  static const double _mapSize = 1100;
+  static const double _mapSize = 1400;
   final TransformationController _transformCtrl = TransformationController();
   bool _centered = false;
 
@@ -25,12 +27,21 @@ class _VillageScreenState extends State<VillageScreen> {
     super.dispose();
   }
 
+  double _computeMinScale(Size viewport) {
+    return max(viewport.width / _mapSize, viewport.height / _mapSize)
+        .clamp(0.75, 2.0);
+  }
+
   void _centerMapOnce(Size viewport) {
     if (_centered) return;
     _centered = true;
-    final dx = -( _mapSize - viewport.width) / 2;
-    final dy = -(_mapSize - viewport.height) / 2;
-    _transformCtrl.value = Matrix4.identity()..translate(dx, dy);
+    final initialScale = max(1.0, _computeMinScale(viewport));
+    final scaledSize = _mapSize * initialScale;
+    final dx = -(scaledSize - viewport.width) / 2;
+    final dy = -(scaledSize - viewport.height) / 2;
+    _transformCtrl.value = Matrix4.identity()
+      ..translate(dx, dy)
+      ..scale(initialScale);
   }
 
   void _onStructureTap(PlacedStructure s) {
@@ -51,9 +62,7 @@ class _VillageScreenState extends State<VillageScreen> {
       case StructureType.chickenCoop:
       case StructureType.cowBarn:
       case StructureType.kitchen:
-        if (!s.isBusy) {
-          showProductionSheet(context, c, s);
-        }
+        showProductionSheet(context, c, s);
         break;
       case StructureType.farmhouse:
         showFarmhouseSheet(context, c, s);
@@ -70,6 +79,7 @@ class _VillageScreenState extends State<VillageScreen> {
       animation: c,
       builder: (context, _) {
         final viewport = MediaQuery.of(context).size;
+        final minScale = _computeMinScale(viewport);
         _centerMapOnce(viewport);
 
         final sorted = [...c.structures]..sort((a, b) => a.y.compareTo(b.y));
@@ -82,9 +92,9 @@ class _VillageScreenState extends State<VillageScreen> {
               InteractiveViewer(
                 transformationController: _transformCtrl,
                 constrained: false,
-                minScale: 0.65,
-                maxScale: 2.2,
-                boundaryMargin: const EdgeInsets.all(80),
+                minScale: minScale,
+                maxScale: max(2.2, minScale + 1.0),
+                boundaryMargin: EdgeInsets.zero,
                 child: GestureDetector(
                   onTapUp: c.placingType == null
                       ? null
@@ -107,7 +117,24 @@ class _VillageScreenState extends State<VillageScreen> {
                             fit: BoxFit.cover,
                           ),
                         ),
+                        // Locked surrounding land zones
+                        ...kLandZones
+                            .where((z) => !c.isZoneUnlocked(z.id))
+                            .map((z) => _buildLockedZoneOverlay(z, c)),
+                        // Micro-scale diverse villagers strolling around the village
+                        const MicroVillagersLayer(mapSize: _mapSize),
                         ...sorted.map((s) => _buildStructureOnMap(s, c)),
+                        // Customer villagers with order speech bubbles (up to 3 active orders)
+                        ...() {
+                          final active = c.orders
+                              .where((o) => !o.isCoolingDown(c.nowMs))
+                              .take(3)
+                              .toList();
+                          return List.generate(
+                            active.length,
+                            (i) => _buildVillagerOnMap(active[i], i, c),
+                          );
+                        }(),
                         const DriftingCloudsLayer(mapSize: _mapSize),
                       ],
                     ),
@@ -202,7 +229,15 @@ class _VillageScreenState extends State<VillageScreen> {
     if (s.type == StructureType.plot) {
       visual = _PlotTileWidget(structure: s, nowMs: c.nowMs);
     } else if (s.type == StructureType.orangeTree) {
-      visual = GentleSwayWidget(child: _OrangeTreeWidget());
+      visual = GentleSwayWidget(
+        maxAngle: 0.035,
+        child: Image.asset(
+          def.assetPath!,
+          width: def.mapWidth,
+          height: def.mapHeight,
+          fit: BoxFit.contain,
+        ),
+      );
     } else {
       visual = Image.asset(
         def.assetPath!,
@@ -232,16 +267,17 @@ class _VillageScreenState extends State<VillageScreen> {
                 right: 26,
                 child: ChimneySmokeWidget(),
               ),
-            // Live roaming chickens / cows around their yard (1..9)
-            if (s.isAnimalBuilding)
-              Positioned(
-                left: -10,
-                top: 0,
+            // Live roaming chickens / cows strictly inside their fenced yard (0..5)
+            if (s.isAnimalBuilding && s.animalCount > 0)
+              Positioned.fill(
                 child: RoamingAnimalsLayer(
                   count: s.animalCount,
-                  emoji: s.type == StructureType.chickenCoop ? '🐔' : '🐄',
-                  areaWidth: def.mapWidth + 20,
-                  areaHeight: def.mapHeight + 16,
+                  assetPath: s.type == StructureType.chickenCoop
+                      ? 'assets/images/chicken.png'
+                      : 'assets/images/cow.png',
+                  animalSize: s.type == StructureType.chickenCoop ? 28 : 38,
+                  areaWidth: def.mapWidth,
+                  areaHeight: def.mapHeight,
                 ),
               ),
             // Level badge on upgraded buildings
@@ -286,13 +322,18 @@ class _VillageScreenState extends State<VillageScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          kFarmItems[s.activeItem!]!.emoji,
+                          kFarmItems[s.readyItems.isNotEmpty
+                                  ? s.readyItems.first
+                                  : s.activeItem!]!
+                              .emoji,
                           style: const TextStyle(fontSize: 16),
                         ),
                         const SizedBox(width: 4),
-                        const Text(
-                          'برداشت!',
-                          style: TextStyle(
+                        Text(
+                          s.readyItems.length > 1
+                              ? 'برداشت (×${s.readyItems.length})'
+                              : 'برداشت!',
+                          style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF3E2723),
@@ -313,7 +354,7 @@ class _VillageScreenState extends State<VillageScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    '${kFarmItems[s.activeItem!]!.emoji} ${s.remainingSeconds(c.nowMs)}ث',
+                    '${kFarmItems[s.activeItem!]!.emoji} ${formatDuration(s.remainingSeconds(c.nowMs))}${s.queue.isNotEmpty ? ' (+${s.queue.length})' : ''}',
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 11,
@@ -322,6 +363,198 @@ class _VillageScreenState extends State<VillageScreen> {
                   ),
                 ),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLockedZoneOverlay(LandZoneDef zone, FarmController c) {
+    final left = zone.rect.left * _mapSize;
+    final top = zone.rect.top * _mapSize;
+    final width = zone.rect.width * _mapSize;
+    final height = zone.rect.height * _mapSize;
+    final canAfford = c.level >= zone.unlockLevel && c.coins >= zone.cost;
+
+    return Positioned(
+      left: left,
+      top: top,
+      width: width,
+      height: height,
+      child: GestureDetector(
+        onTap: c.placingType != null
+            ? null
+            : () => showUnlockZoneSheet(context, c, zone),
+        child: Container(
+          decoration: BoxDecoration(
+            color: const Color(0x551B4332),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: canAfford
+                  ? const Color(0xFFFFD54F)
+                  : const Color(0x99FFF8E1),
+              width: canAfford ? 2.2 : 1.4,
+            ),
+          ),
+          alignment: Alignment.center,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xDD1B4332),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFFFFD54F), width: 1.2),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '🔒 ${zone.name}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  c.level < zone.unlockLevel
+                      ? 'سطح ${zone.unlockLevel} • 🪙 ${zone.cost}'
+                      : '🪙 ${zone.cost} باز کردن',
+                  style: TextStyle(
+                    color: canAfford
+                        ? const Color(0xFFFFE082)
+                        : Colors.white70,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static const List<Offset> _villagerSpots = [
+    Offset(0.38, 0.66),
+    Offset(0.50, 0.68),
+    Offset(0.62, 0.66),
+  ];
+
+  Widget _buildVillagerOnMap(VillageOrder order, int slotIndex, FarmController c) {
+    final spot = _villagerSpots[slotIndex % _villagerSpots.length];
+    final ready = c.canDeliverOrder(order);
+    const double charW = 48;
+    const double charH = 54;
+    final left = spot.dx * _mapSize - charW / 2;
+    final top = spot.dy * _mapSize - charH / 2;
+
+    return Positioned(
+      left: left,
+      top: top,
+      width: charW,
+      height: charH,
+      child: GestureDetector(
+        onTap: () {
+          if (ready) {
+            c.deliverOrder(order);
+          } else {
+            showOrdersSheet(context, c);
+          }
+        },
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.bottomCenter,
+          children: [
+            // Soft ground shadow
+            Positioned(
+              bottom: 2,
+              child: Container(
+                width: 44,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: Colors.black26,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+            // Villager sprite with subtle idle sway
+            GentleSwayWidget(
+              maxAngle: 0.025,
+              durationMs: 2200 + slotIndex * 350,
+              child: Image.asset(
+                order.avatarAsset,
+                width: charW,
+                height: charH,
+                fit: BoxFit.contain,
+              ),
+            ),
+            // Speech bubble above villager head showing requested items & counts
+            Positioned(
+              top: -42,
+              child: BouncingBadge(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: ready ? const Color(0xFFE8F5E9) : const Color(0xFFFFFDF5),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: ready
+                          ? const Color(0xFF2E7D32)
+                          : const Color(0xFF8D6E63),
+                      width: ready ? 2.0 : 1.4,
+                    ),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Colors.black26,
+                        blurRadius: 6,
+                        offset: Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ...order.requirements.entries.map((e) {
+                        final item = kFarmItems[e.key]!;
+                        final have = c.countOf(e.key);
+                        final ok = have >= e.value;
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 3),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(item.emoji, style: const TextStyle(fontSize: 14)),
+                              Text(
+                                '×${e.value}',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: ok
+                                      ? const Color(0xFF1B5E20)
+                                      : const Color(0xFFB71C1C),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+                      if (ready)
+                        const Padding(
+                          padding: EdgeInsets.only(right: 3),
+                          child: Icon(
+                            Icons.check_circle,
+                            color: Color(0xFF2E7D32),
+                            size: 14,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -485,6 +718,13 @@ class _VillageScreenState extends State<VillageScreen> {
             onTap: () => showOrdersSheet(context, c),
           ),
           _ActionPill(
+            emoji: '🏪',
+            label: 'دکه',
+            color: const Color(0xFF00695C),
+            badge: c.roadsideSoldCount > 0 ? '${c.roadsideSoldCount}' : null,
+            onTap: () => showRoadsideShopSheet(context, c),
+          ),
+          _ActionPill(
             emoji: '🧺',
             label: 'انبار (${c.totalBarnItems})',
             color: const Color(0xFF5D4037),
@@ -625,96 +865,63 @@ class _PlotTileWidget extends StatelessWidget {
     final item = structure.activeItem != null
         ? kFarmItems[structure.activeItem!]
         : null;
+    final prog = structure.progress(nowMs);
 
-    return CustomPaint(
-      painter: _IsometricSoilPainter(
-        isReady: ready,
-        isGrowing: busy && !ready,
-        cropColor: item?.color ?? const Color(0xFF795548),
-      ),
-      child: Center(
-        child: busy
-            ? Text(
-                ready ? item!.emoji : '🌱',
-                style: TextStyle(fontSize: ready ? 26 : 20),
-              )
-            : const Icon(Icons.add, color: Color(0xAAFFF8E1), size: 22),
-      ),
-    );
-  }
-}
-
-class _IsometricSoilPainter extends CustomPainter {
-  final bool isReady;
-  final bool isGrowing;
-  final Color cropColor;
-
-  _IsometricSoilPainter({
-    required this.isReady,
-    required this.isGrowing,
-    required this.cropColor,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = Path()
-      ..moveTo(size.width / 2, 4)
-      ..lineTo(size.width - 4, size.height / 2)
-      ..lineTo(size.width / 2, size.height - 4)
-      ..lineTo(4, size.height / 2)
-      ..close();
-
-    final fill = Paint()
-      ..color = isReady
-          ? cropColor.withOpacity(0.85)
-          : isGrowing
-              ? const Color(0xFF6D4C41)
-              : const Color(0xFF8D6E63);
-
-    final border = Paint()
-      ..color = const Color(0xFF4E342E)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5;
-
-    canvas.drawPath(path, fill);
-    canvas.drawPath(path, border);
-  }
-
-  @override
-  bool shouldRepaint(covariant _IsometricSoilPainter oldDelegate) =>
-      oldDelegate.isReady != isReady ||
-      oldDelegate.isGrowing != isGrowing ||
-      oldDelegate.cropColor != cropColor;
-}
-
-class _OrangeTreeWidget extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Stack(
+      alignment: Alignment.center,
       children: [
-        Container(
-          width: 54,
-          height: 54,
-          decoration: BoxDecoration(
-            color: const Color(0xFF2E7D32),
-            shape: BoxShape.circle,
-            border: Border.all(color: const Color(0xFF1B5E20), width: 2),
-            boxShadow: const [
-              BoxShadow(color: Colors.black26, blurRadius: 6, offset: Offset(0, 4)),
+        Image.asset(
+          'assets/images/plot_soil.png',
+          width: 110,
+          height: 82,
+          fit: BoxFit.contain,
+        ),
+        if (!busy)
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: Colors.black26,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.add, color: Color(0xEEFFF8E1), size: 18),
+          )
+        else if (ready)
+          GentleSwayWidget(
+            maxAngle: 0.06,
+            durationMs: 1800,
+            child: Text(
+              item!.emoji,
+              style: const TextStyle(
+                fontSize: 30,
+                shadows: [
+                  Shadow(color: Colors.black38, blurRadius: 4, offset: Offset(0, 2)),
+                ],
+              ),
+            ),
+          )
+        else
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                prog > 0.55 ? item!.emoji : '🌱',
+                style: TextStyle(fontSize: prog > 0.55 ? 22 : 18),
+              ),
+              const SizedBox(height: 2),
+              SizedBox(
+                width: 44,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: prog,
+                    minHeight: 4,
+                    backgroundColor: Colors.black38,
+                    valueColor: const AlwaysStoppedAnimation(Color(0xFFAED581)),
+                  ),
+                ),
+              ),
             ],
           ),
-          alignment: Alignment.center,
-          child: const Text('🍊', style: TextStyle(fontSize: 22)),
-        ),
-        Container(
-          width: 12,
-          height: 18,
-          decoration: BoxDecoration(
-            color: const Color(0xFF6D4C41),
-            borderRadius: BorderRadius.circular(4),
-          ),
-        ),
       ],
     );
   }

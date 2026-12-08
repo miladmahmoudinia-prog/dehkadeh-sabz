@@ -648,3 +648,104 @@ class _RainPainter extends CustomPainter {
   bool shouldRepaint(_RainPainter oldDelegate) =>
       oldDelegate.progress != progress;
 }
+
+/// Day / Sunset / Night ambient tint with glowing fireflies at night
+class DayNightAtmosphereLayer extends StatefulWidget {
+  /// 0 = day, 1 = sunset, 2 = night
+  final int phaseIndex;
+
+  const DayNightAtmosphereLayer({super.key, required this.phaseIndex});
+
+  @override
+  State<DayNightAtmosphereLayer> createState() =>
+      _DayNightAtmosphereLayerState();
+}
+
+class _DayNightAtmosphereLayerState extends State<DayNightAtmosphereLayer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 6),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  Color get _tintColor {
+    switch (widget.phaseIndex) {
+      case 1:
+        return const Color(0x28FF7043); // Warm Caspian sunset
+      case 2:
+        return const Color(0x520D1B3E); // Deep Gilan night
+      default:
+        return Colors.transparent;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 700),
+              color: _tintColor,
+            ),
+          ),
+          if (widget.phaseIndex == 2)
+            Positioned.fill(
+              child: AnimatedBuilder(
+                animation: _ctrl,
+                builder: (_, __) => CustomPaint(
+                  painter: _FireflyPainter(_ctrl.value),
+                  size: Size.infinite,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FireflyPainter extends CustomPainter {
+  final double progress;
+
+  _FireflyPainter(this.progress);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const count = 22;
+    for (int i = 0; i < count; i++) {
+      final baseX = ((i * 53 + 17) % 100) / 100.0 * size.width;
+      final baseY = ((i * 31 + 29) % 100) / 100.0 * size.height;
+      final phase = progress * 2 * pi + i * 1.1;
+      final x = baseX + sin(phase) * 18;
+      final y = baseY + cos(phase * 0.8) * 14;
+      final glow = (0.35 + 0.65 * ((sin(phase * 1.6) + 1) / 2)).clamp(0.0, 1.0);
+
+      final haloPaint = Paint()
+        ..color = const Color(0xFFFFF176).withOpacity(glow * 0.35)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
+      canvas.drawCircle(Offset(x, y), 6.0, haloPaint);
+
+      final corePaint = Paint()
+        ..color = const Color(0xFFFFF9C4).withOpacity(glow);
+      canvas.drawCircle(Offset(x, y), 2.1, corePaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FireflyPainter oldDelegate) =>
+      oldDelegate.progress != progress;
+}

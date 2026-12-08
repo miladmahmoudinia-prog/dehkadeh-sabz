@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+enum DayTimePhase { auto, day, sunset, night }
+
 enum FarmItemId {
   rice,
   tea,

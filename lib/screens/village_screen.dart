@@ -6,6 +6,7 @@ import '../models/farm_models.dart';
 import '../state/farm_controller.dart';
 import '../widgets/golden_pass_sheet.dart';
 import '../widgets/living_effects.dart';
+import '../widgets/village_extras_sheets.dart';
 import '../widgets/village_sheets.dart';
 
 class VillageScreen extends StatefulWidget {
@@ -58,6 +59,8 @@ class _VillageScreenState extends State<VillageScreen> {
       case StructureType.plot:
         if (!s.isBusy) {
           showPlantSheet(context, c, s);
+        } else {
+          showBusyPlotSheet(context, c, s);
         }
         break;
       case StructureType.chickenCoop:
@@ -166,6 +169,13 @@ class _VillageScreenState extends State<VillageScreen> {
               if (c.isRaining)
                 const Positioned.fill(child: GilanRainLayer()),
 
+              // Day / Sunset / Night ambient tint & night fireflies
+              Positioned.fill(
+                child: DayNightAtmosphereLayer(
+                  phaseIndex: c.effectiveDayPhaseIndex,
+                ),
+              ),
+
               // Top HUD
               SafeArea(
                 child: Padding(
@@ -174,6 +184,8 @@ class _VillageScreenState extends State<VillageScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       _buildTopHud(c),
+                      const SizedBox(height: 6),
+                      _buildQuickToolsRow(c),
                       if (c.placingType != null) ...[
                         const SizedBox(height: 8),
                         _buildPlacingBanner(c),
@@ -804,6 +816,91 @@ class _VillageScreenState extends State<VillageScreen> {
                   ),
                 ),
             ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildQuickToolsRow(FarmController c) {
+    final phaseEmoji = switch (c.effectiveDayPhaseIndex) {
+      1 => '🌅',
+      2 => '🌙',
+      _ => '☀️',
+    };
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        // Daily Reward Gift button
+        GestureDetector(
+          onTap: () => showDailyRewardSheet(context, c),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: c.canClaimDailyReward
+                      ? const Color(0xEEE65100)
+                      : const Color(0xCC1B4332),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: const Color(0xFFFFD54F),
+                    width: 1.3,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('🎁', style: TextStyle(fontSize: 14)),
+                    const SizedBox(width: 4),
+                    Text(
+                      c.canClaimDailyReward ? 'جایزه روزانه' : 'روز ${c.dailyStreak}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (c.canClaimDailyReward)
+                Positioned(
+                  top: -4,
+                  left: -4,
+                  child: Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: Colors.redAccent,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 1.4),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 6),
+        // Settings & Day/Night cycle button
+        GestureDetector(
+          onTap: () => showSettingsAndGuideSheet(context, c),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xCC1B4332),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.white54, width: 1.2),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(phaseEmoji, style: const TextStyle(fontSize: 13)),
+                const SizedBox(width: 4),
+                const Text('⚙️', style: TextStyle(fontSize: 13)),
+              ],
+            ),
           ),
         ),
       ],

@@ -65,7 +65,144 @@ class FarmController extends ChangeNotifier {
   String? toastMessage;
   int? levelUpBannerLevel;
   bool isRaining = false;
+  DayTimePhase dayTimePreference = DayTimePhase.auto;
+  int dailyStreak = 0;
+  String lastDailyClaimDate = '';
   int nowMs = DateTime.now().millisecondsSinceEpoch;
+
+  /// 0 = day, 1 = sunset, 2 = night
+  int get effectiveDayPhaseIndex {
+    switch (dayTimePreference) {
+      case DayTimePhase.day:
+        return 0;
+      case DayTimePhase.sunset:
+        return 1;
+      case DayTimePhase.night:
+        return 2;
+      case DayTimePhase.auto:
+        final hour = DateTime.now().hour;
+        if (hour >= 6 && hour < 17) return 0;
+        if (hour >= 17 && hour < 20) return 1;
+        return 2;
+    }
+  }
+
+  void setDayTime(DayTimePhase phase) {
+    dayTimePreference = phase;
+    HapticFeedback.selectionClick();
+    _save();
+    notifyListeners();
+  }
+
+  String get _todayDateKey {
+    final now = DateTime.now();
+    final m = now.month.toString().padLeft(2, '0');
+    final d = now.day.toString().padLeft(2, '0');
+    return '${now.year}-$m-$d';
+  }
+
+  bool get canClaimDailyReward => lastDailyClaimDate != _todayDateKey;
+
+  int get nextDailyDay => (dailyStreak % 7) + 1;
+
+  bool claimDailyReward() {
+    if (!canClaimDailyReward) return false;
+    final day = nextDailyDay;
+    switch (day) {
+      case 1:
+        coins += 60;
+        break;
+      case 2:
+        gems += 2;
+        tools[UpgradeToolId.axe] = toolCount(UpgradeToolId.axe) + 1;
+        break;
+      case 3:
+        coins += 110;
+        tools[UpgradeToolId.nail] = toolCount(UpgradeToolId.nail) + 1;
+        break;
+      case 4:
+        gems += 3;
+        tools[UpgradeToolId.plank] = toolCount(UpgradeToolId.plank) + 1;
+        break;
+      case 5:
+        coins += 180;
+        gems += 2;
+        break;
+      case 6:
+        coins += 120;
+        for (final t in UpgradeToolId.values) {
+          tools[t] = toolCount(t) + 1;
+        }
+        break;
+      default:
+        coins += 300;
+        gems += 6;
+        for (final t in UpgradeToolId.values) {
+          tools[t] = toolCount(t) + 2;
+        }
+        break;
+    }
+    dailyStreak += 1;
+    lastDailyClaimDate = _todayDateKey;
+    HapticFeedback.mediumImpact();
+    _showToast('🎁 جایزه روز $day دریافت شد!');
+    _save();
+    notifyListeners();
+    return true;
+  }
+
+  int speedUpGemCost(PlacedStructure s) {
+    final rem = s.remainingSeconds(nowMs);
+    if (rem <= 0) return 0;
+    return (rem / 60).ceil().clamp(1, 5);
+  }
+
+  bool speedUpStructure(PlacedStructure s) {
+    if (!s.isBusy || s.activeItem == null) return false;
+    final cost = speedUpGemCost(s);
+    if (cost <= 0) return false;
+    if (gems < cost) {
+      _showToast('💎 الماس کافی نیست! ($cost الماس لازم است)');
+      return false;
+    }
+    gems -= cost;
+    s.finishAtMs = nowMs;
+    _advanceProductionQueues();
+    HapticFeedback.mediumImpact();
+    _showToast('⚡ محصول فوراً آماده برداشت شد!');
+    _save();
+    notifyListeners();
+    return true;
+  }
+
+  Future<void> resetVillage() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_storageKey);
+    coins = 120;
+    gems = 15;
+    level = 1;
+    xp = 0;
+    ordersCompleted = 0;
+    hasGoldenTicket = false;
+    passPoints = 0;
+    claimedFreeTiers.clear();
+    claimedGoldTiers.clear();
+    siloLevel = 1;
+    barnLevel = 1;
+    siloCapacity = 35;
+    barnCapacity = 35;
+    isRaining = false;
+    dayTimePreference = DayTimePhase.auto;
+    dailyStreak = 0;
+    lastDailyClaimDate = '';
+    placingType = null;
+    movingStructure = null;
+    levelUpBannerLevel = null;
+    _initStarterVillage();
+    await _save();
+    _showToast('🌱 دهکده سبز از نو ساخته شد!');
+    notifyListeners();
+  }
 
   void toggleWeather() {
     isRaining = !isRaining;
@@ -75,6 +212,7 @@ class FarmController extends ChangeNotifier {
           ? '🌧️ باران بهاری گیلان شروع شد! سرعت رشد و تولید ۱۵٪ بیشتر شد.'
           : '☀️ هوای آفتابی ساحل خزر برگشت!',
     );
+    _save();
     notifyListeners();
   }
 
@@ -343,6 +481,14 @@ class FarmController extends ChangeNotifier {
         barnLevel = (data['barnLevel'] as num?)?.toInt() ?? 1;
         siloCapacity = (data['siloCapacity'] as num?)?.toInt() ?? 35;
         barnCapacity = (data['barnCapacity'] as num?)?.toInt() ?? 35;
+        isRaining = (data['isRaining'] as bool?) ?? false;
+        dailyStreak = (data['dailyStreak'] as num?)?.toInt() ?? 0;
+        lastDailyClaimDate = (data['lastDailyClaimDate'] as String?) ?? '';
+        final rawPhase = data['dayTimePreference'] as String?;
+        dayTimePreference = DayTimePhase.values
+                .where((e) => e.name == rawPhase)
+                .firstOrNull ??
+            DayTimePhase.auto;
 
         unlockedZones.clear();
         for (final z in (data['unlockedZones'] as List<dynamic>? ?? [])) {
@@ -505,6 +651,10 @@ class FarmController extends ChangeNotifier {
       'barnLevel': barnLevel,
       'siloCapacity': siloCapacity,
       'barnCapacity': barnCapacity,
+      'isRaining': isRaining,
+      'dayTimePreference': dayTimePreference.name,
+      'dailyStreak': dailyStreak,
+      'lastDailyClaimDate': lastDailyClaimDate,
       'unlockedZones': unlockedZones.toList(),
       'barn': barn.map((k, v) => MapEntry(k.name, v)),
       'tools': tools.map((k, v) => MapEntry(k.name, v)),

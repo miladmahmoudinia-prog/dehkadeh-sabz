@@ -79,6 +79,7 @@ class _VillageScreenState extends State<VillageScreen> {
         break;
       case StructureType.chickenCoop:
       case StructureType.cowBarn:
+      case StructureType.goatPen:
       case StructureType.kitchen:
       case StructureType.basketWorkshop:
       case StructureType.fishPond:
@@ -1256,6 +1257,316 @@ class _ActionPill extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildGardenEditBottomBar(FarmController c) {
+    final s = c.movingStructure;
+    if (s == null) return const SizedBox.shrink();
+    final def = kStructures[s.type]!;
+    return Positioned(
+      left: 16,
+      right: 16,
+      bottom: 14,
+      child: SafeArea(
+        top: false,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: const Color(0xF02B1D12),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFFFD54F), width: 1.5),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black45,
+                blurRadius: 12,
+                offset: Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.open_with, color: Color(0xFFFFD54F), size: 22),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'جابه‌جایی ${def.nameFa}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                    const Text(
+                      'روی محل جدید در نقشه بزنید',
+                      style: TextStyle(color: Colors.white70, fontSize: 11),
+                    ),
+                  ],
+                ),
+              ),
+              TextButton.icon(
+                onPressed: c.cancelMoving,
+                style: TextButton.styleFrom(
+                  backgroundColor: const Color(0xFFC62828),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                icon: const Icon(Icons.close, size: 16),
+                label: const Text('انصراف', style: TextStyle(fontSize: 12)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCustomerOrderOverlay(FarmController c) {
+    final orderIndex = c.orders.indexWhere((o) => o.id == _selectedOrderId);
+    if (orderIndex < 0) return const SizedBox.shrink();
+    final order = c.orders[orderIndex];
+    final canDeliver = c.canDeliverOrder(order);
+
+    return Positioned(
+      left: 14,
+      right: 14,
+      bottom: 14,
+      child: SafeArea(
+        top: false,
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: const Color(0xF5261A10),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFFFFCA28), width: 1.5),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black54,
+                blurRadius: 14,
+                offset: Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    order.customerEmoji,
+                    style: const TextStyle(fontSize: 24),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'سفارش ${order.customerName}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0x33FFD54F),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      '🪙 ${order.rewardCoins}  •  ⭐ ${order.rewardXp}',
+                      style: const TextStyle(
+                        color: Color(0xFFFFE082),
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  IconButton(
+                    onPressed: () => setState(() => _selectedOrderId = null),
+                    icon: const Icon(Icons.close, color: Colors.white70),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: order.requirements.entries.map((entry) {
+                  final item = kFarmItems[entry.key]!;
+                  final have = c.countOf(entry.key);
+                  final ok = have >= entry.value;
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: ok
+                          ? const Color(0x334CAF50)
+                          : const Color(0x33E53935),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: ok
+                            ? const Color(0xFF66BB6A)
+                            : const Color(0xFFEF5350),
+                      ),
+                    ),
+                    child: Text(
+                      '${item.emoji} ${item.nameFa}: $have/${entry.value}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  OutlinedButton(
+                    onPressed: () {
+                      c.discardOrder(order);
+                      setState(() => _selectedOrderId = null);
+                    },
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.redAccent.shade100,
+                      side: BorderSide(color: Colors.redAccent.shade100),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text('رد کردن'),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: canDeliver
+                          ? () {
+                              c.deliverOrder(order);
+                              setState(() => _selectedOrderId = null);
+                            }
+                          : null,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF43A047),
+                        disabledBackgroundColor: Colors.white24,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: Text(
+                        canDeliver ? 'تحویل سفارش' : 'موجودی کافی نیست',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAnimalHarvestToolBar(FarmController c) {
+    final idx = c.structures.indexWhere((s) => s.id == _harvestToolStructureId);
+    if (idx < 0) return const SizedBox.shrink();
+    final s = c.structures[idx];
+    final def = kStructures[s.type]!;
+    final readyCount = s.readyItems.length;
+
+    return Positioned(
+      left: 16,
+      right: 16,
+      bottom: 14,
+      child: SafeArea(
+        top: false,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: const Color(0xF02B1D12),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFF81C784), width: 1.5),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black45,
+                blurRadius: 12,
+                offset: Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              const Text('🧺', style: TextStyle(fontSize: 24)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      def.nameFa,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                    Text(
+                      readyCount > 0
+                          ? '$readyCount محصول آماده برداشت'
+                          : 'محصول آماده برداشت',
+                      style: const TextStyle(
+                        color: Color(0xFFA5D6A7),
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  c.harvestOrCollect(s);
+                  if (s.readyItems.isEmpty && !s.isReady(c.nowMs)) {
+                    setState(() => _harvestToolStructureId = null);
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF43A047),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text('برداشت'),
+              ),
+              const SizedBox(width: 6),
+              IconButton(
+                onPressed: () =>
+                    setState(() => _harvestToolStructureId = null),
+                icon: const Icon(Icons.close, color: Colors.white70),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

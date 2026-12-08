@@ -133,6 +133,7 @@ class _VillageScreenState extends State<VillageScreen> {
                             fit: BoxFit.cover,
                           ),
                         ),
+                        const CaspianCoastLayer(mapSize: _mapSize),
                         // Locked surrounding land zones
                         ...kLandZones
                             .where((z) => !c.isZoneUnlocked(z.id))
@@ -160,6 +161,10 @@ class _VillageScreenState extends State<VillageScreen> {
                   ),
                 ),
               ),
+
+              // Gilan spring rain overlay
+              if (c.isRaining)
+                const Positioned.fill(child: GilanRainLayer()),
 
               // Top HUD
               SafeArea(
@@ -670,6 +675,30 @@ class _VillageScreenState extends State<VillageScreen> {
                   ),
                 ),
               ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 6),
+        // Gilan Weather Toggle pill
+        GestureDetector(
+          onTap: c.toggleWeather,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 9),
+            decoration: BoxDecoration(
+              color: c.isRaining
+                  ? const Color(0xEE1A3A5C)
+                  : const Color(0xEE1B4332),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: c.isRaining
+                    ? const Color(0xFF81D4FA)
+                    : const Color(0xFFFFD54F),
+                width: 1.4,
+              ),
+            ),
+            child: Text(
+              c.isRaining ? '🌧️' : '☀️',
+              style: const TextStyle(fontSize: 15),
             ),
           ),
         ),

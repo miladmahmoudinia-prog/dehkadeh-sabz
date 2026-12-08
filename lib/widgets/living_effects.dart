@@ -496,3 +496,155 @@ class _DriftingCloudsLayerState extends State<DriftingCloudsLayer>
     );
   }
 }
+
+/// Animated Caspian Sea coastline shimmer & drifting fishing boat
+class CaspianCoastLayer extends StatefulWidget {
+  final double mapSize;
+
+  const CaspianCoastLayer({super.key, required this.mapSize});
+
+  @override
+  State<CaspianCoastLayer> createState() => _CaspianCoastLayerState();
+}
+
+class _CaspianCoastLayerState extends State<CaspianCoastLayer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 28),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _ctrl,
+        builder: (_, __) {
+          final t = _ctrl.value;
+          final boatX = 90 + t * (widget.mapSize - 220);
+          final boatBob = sin(t * pi * 16) * 3.5;
+
+          return SizedBox(
+            width: widget.mapSize,
+            height: 220,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // Subtle shimmering wave crests along the northern Caspian shore
+                ...List.generate(6, (i) {
+                  final phase = (t * 4 + i * 0.19) % 1.0;
+                  final waveX = 110.0 + i * 210.0 + sin(phase * 2 * pi) * 18;
+                  final waveY = 48.0 + (i % 3) * 36.0;
+                  final opacity = (sin(phase * pi) * 0.45).clamp(0.05, 0.45);
+                  return Positioned(
+                    left: waveX,
+                    top: waveY,
+                    child: Container(
+                      width: 68 + (i % 2) * 26,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(opacity),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  );
+                }),
+                // Drifting Gilan wooden sailboat
+                Positioned(
+                  left: boatX,
+                  top: 64 + boatBob,
+                  child: const Opacity(
+                    opacity: 0.92,
+                    child: Text('⛵', style: TextStyle(fontSize: 28)),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Gentle Gilan spring rain overlay
+class GilanRainLayer extends StatefulWidget {
+  const GilanRainLayer({super.key});
+
+  @override
+  State<GilanRainLayer> createState() => _GilanRainLayerState();
+}
+
+class _GilanRainLayerState extends State<GilanRainLayer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _ctrl,
+        builder: (_, __) {
+          return CustomPaint(
+            painter: _RainPainter(_ctrl.value),
+            size: Size.infinite,
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _RainPainter extends CustomPainter {
+  final double progress;
+
+  _RainPainter(this.progress);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0x55CFE8FF)
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round;
+
+    const dropCount = 46;
+    for (int i = 0; i < dropCount; i++) {
+      final seedX = ((i * 73) % 100) / 100.0;
+      final seedY = ((i * 37) % 100) / 100.0;
+      final y = ((seedY + progress) % 1.0) * size.height;
+      final x = (seedX * size.width - progress * 24) % size.width;
+      canvas.drawLine(Offset(x, y), Offset(x - 5, y + 16), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RainPainter oldDelegate) =>
+      oldDelegate.progress != progress;
+}

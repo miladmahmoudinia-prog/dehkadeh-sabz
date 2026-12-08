@@ -64,7 +64,19 @@ class FarmController extends ChangeNotifier {
   PlacedStructure? movingStructure;
   String? toastMessage;
   int? levelUpBannerLevel;
+  bool isRaining = false;
   int nowMs = DateTime.now().millisecondsSinceEpoch;
+
+  void toggleWeather() {
+    isRaining = !isRaining;
+    HapticFeedback.selectionClick();
+    _showToast(
+      isRaining
+          ? '🌧️ باران بهاری گیلان شروع شد! سرعت رشد و تولید ۱۵٪ بیشتر شد.'
+          : '☀️ هوای آفتابی ساحل خزر برگشت!',
+    );
+    notifyListeners();
+  }
 
   FarmController() {
     _loadOrInit();
@@ -129,7 +141,8 @@ class FarmController extends ChangeNotifier {
   double get speedMultiplier {
     final house = structures.where((s) => s.type == StructureType.farmhouse).firstOrNull;
     final houseLvl = house?.level ?? 1;
-    return 1.0 - ((houseLvl - 1) * 0.12).clamp(0.0, 0.45);
+    final base = 1.0 - ((houseLvl - 1) * 0.12).clamp(0.0, 0.45);
+    return isRaining ? base * 0.85 : base;
   }
 
   double get treeCoinBonus {

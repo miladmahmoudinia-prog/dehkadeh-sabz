@@ -543,19 +543,54 @@ class _CategorizedBuildShopState extends State<_CategorizedBuildShop> {
     final c = widget.controller;
     final items = kStructures.values
         .where((s) => s.type != StructureType.farmhouse && s.category == _selected)
-        .toList();
+        .toList()
+      ..sort((a, b) {
+        final aLocked = c.level < a.unlockLevel;
+        final bLocked = c.level < b.unlockLevel;
+        if (aLocked != bLocked) return aLocked ? 1 : -1;
+        final aCapped = !aLocked && c.countOfStructure(a.type) >= c.maxCountFor(a.type);
+        final bCapped = !bLocked && c.countOfStructure(b.type) >= c.maxCountFor(b.type);
+        if (aCapped != bCapped) return aCapped ? 1 : -1;
+        return a.unlockLevel.compareTo(b.unlockLevel);
+      });
 
     return SafeArea(
       child: SizedBox(
-        height: MediaQuery.of(context).size.height * 0.68,
+        height: MediaQuery.of(context).size.height * 0.72,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
           child: Column(
             children: [
               _sheetHandle(),
-              const Text(
-                '🔨 فروشگاه ساخت‌وساز دهکده سبز',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text(
+                    '🔨 فروشگاه ساخت‌وساز دهکده سبز',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF3E2723),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF3CD),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFFFB300)),
+                    ),
+                    child: Text(
+                      '⭐ سطح ${c.level}',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF5D4037),
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 10),
               SizedBox(
@@ -595,65 +630,170 @@ class _CategorizedBuildShopState extends State<_CategorizedBuildShop> {
                     final cap = c.maxCountFor(def.type);
                     final capped = !locked && built >= cap;
                     final canBuy = !locked && !capped && c.coins >= def.cost;
+                    final nextLv = def.nextUnlockLevel(c.level);
 
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      color: Colors.white,
-                      child: ListTile(
-                        leading: def.assetPath != null
-                            ? Image.asset(def.assetPath!, width: 44, height: 44)
-                            : Container(
-                                width: 44,
-                                height: 44,
-                                decoration: BoxDecoration(
-                                  color: def.accentColor.withOpacity(0.15),
-                                  borderRadius: BorderRadius.circular(12),
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: locked
+                            ? const Color(0xFFEDE7DC)
+                            : const Color(0xFFFFFBF2),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: locked
+                              ? const Color(0xFFBCAAA4)
+                              : (capped
+                                  ? const Color(0xFFFFB74D)
+                                  : const Color(0xFF8D6E63)),
+                          width: 1.5,
+                        ),
+                        boxShadow: locked
+                            ? null
+                            : const [
+                                BoxShadow(
+                                  color: Color(0x18000000),
+                                  blurRadius: 6,
+                                  offset: Offset(0, 3),
                                 ),
-                                alignment: Alignment.center,
-                                child: Text(def.emoji, style: const TextStyle(fontSize: 24)),
+                              ],
+                      ),
+                      child: Row(
+                        children: [
+                          Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Opacity(
+                                opacity: locked ? 0.45 : 1.0,
+                                child: def.assetPath != null
+                                    ? Image.asset(def.assetPath!, width: 52, height: 52)
+                                    : Container(
+                                        width: 52,
+                                        height: 52,
+                                        decoration: BoxDecoration(
+                                          color: def.accentColor.withOpacity(0.15),
+                                          borderRadius: BorderRadius.circular(14),
+                                        ),
+                                        alignment: Alignment.center,
+                                        child: Text(def.emoji, style: const TextStyle(fontSize: 28)),
+                                      ),
                               ),
-                        title: Row(
-                          children: [
-                            Expanded(
+                              if (locked)
+                                Container(
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: const BoxDecoration(
+                                    color: Color(0xCC3E2723),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(Icons.lock, size: 16, color: Color(0xFFFFD54F)),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        def.name,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 14,
+                                          color: locked
+                                              ? const Color(0xFF6D4C41)
+                                              : const Color(0xFF3E2723),
+                                        ),
+                                      ),
+                                    ),
+                                    if (!locked)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: capped
+                                              ? const Color(0xFFFFEBEE)
+                                              : const Color(0xFFE8F5E9),
+                                          borderRadius: BorderRadius.circular(10),
+                                        ),
+                                        child: Text(
+                                          '$built / $cap',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.bold,
+                                            color: capped
+                                                ? const Color(0xFFC62828)
+                                                : const Color(0xFF2E7D32),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  locked
+                                      ? '🔒 بعدی در سطح ${def.unlockLevel}'
+                                      : (capped
+                                          ? (nextLv != null
+                                              ? 'سقف این سطح پر شده • بعدی در سطح $nextLv'
+                                              : 'حداکثر تعداد مجاز ساخته شده')
+                                          : def.description),
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    color: locked || capped
+                                        ? const Color(0xFF8D6E63)
+                                        : const Color(0xFF5D4037),
+                                    fontWeight: locked || capped ? FontWeight.w600 : FontWeight.normal,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          if (locked || capped)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFD7CCC8),
+                                borderRadius: BorderRadius.circular(14),
+                              ),
                               child: Text(
-                                def.name,
+                                locked
+                                    ? 'سطح ${def.unlockLevel}'
+                                    : (nextLv != null ? 'سطح $nextLv' : 'تکمیل'),
                                 style: const TextStyle(
+                                  fontSize: 11.5,
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 13.5,
+                                  color: Color(0xFF4E342E),
+                                ),
+                              ),
+                            )
+                          else
+                            FilledButton(
+                              onPressed: canBuy
+                                  ? () {
+                                      Navigator.pop(context);
+                                      c.startPlacing(def.type);
+                                    }
+                                  : null,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: const Color(0xFF2E7D32),
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                              ),
+                              child: Text(
+                                '🪙 ${def.cost}',
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
                             ),
-                            if (!locked)
-                              Text(
-                                '$built/$cap',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: capped ? Colors.red : const Color(0xFF2E7D32),
-                                ),
-                              ),
-                          ],
-                        ),
-                        subtitle: Text(
-                          locked
-                              ? '🔒 در سطح ${def.unlockLevel} باز میشه'
-                              : (capped
-                                  ? 'سقف این سطح پر شده — برای ساخت بیشتر سطحت رو بالا ببر'
-                                  : def.description),
-                          style: const TextStyle(fontSize: 11),
-                        ),
-                        trailing: FilledButton(
-                          onPressed: canBuy
-                              ? () {
-                                  Navigator.pop(context);
-                                  c.startPlacing(def.type);
-                                }
-                              : null,
-                          child: Text(
-                            locked ? '🔒' : '🪙 ${def.cost}',
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                        ),
+                        ],
                       ),
                     );
                   },
@@ -1253,6 +1393,9 @@ void showUnlockZoneSheet(
 ) {
   final levelOk = controller.level >= zone.unlockLevel;
   final coinsOk = controller.coins >= zone.cost;
+  final toolsOk = zone.requiredTools.entries.every(
+    (e) => controller.toolCount(e.key) >= e.value,
+  );
   showModalBottomSheet<void>(
     context: context,
     backgroundColor: const Color(0xFFFDF8EC),
@@ -1268,14 +1411,18 @@ void showUnlockZoneSheet(
             children: [
               _sheetHandle(),
               Text(
-                '🗺️ باز کردن «${zone.name}»',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                '🪓 پاکسازی منطقه «${zone.name}»',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF3E2723),
+                ),
               ),
               const SizedBox(height: 8),
-              Text(
-                'با آزادسازی این زمین اطراف دهکده، فضای بیشتری برای ساخت زمین کشاورزی، مرغداری، گاوداری و باغ نارنج به دست میاری!',
+              const Text(
+                'با پاکسازی این زمین، فضای بیشتری برای ساخت مزرعه، دامداری و کارگاه‌های جدید در دهکده باز می‌شه!',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 13, color: Colors.black87),
+                style: TextStyle(fontSize: 13, color: Colors.black87),
               ),
               const SizedBox(height: 12),
               Text(
@@ -1286,20 +1433,57 @@ void showUnlockZoneSheet(
                   color: Color(0xFF1B5E20),
                 ),
               ),
+              if (zone.requiredTools.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.center,
+                  children: zone.requiredTools.entries.map((entry) {
+                    final def = kUpgradeTools[entry.key]!;
+                    final have = controller.toolCount(entry.key);
+                    final ok = have >= entry.value;
+                    return Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: ok ? const Color(0xFFE8F5E9) : const Color(0xFFFFEBEE),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: ok ? const Color(0xFF43A047) : const Color(0xFFE53935),
+                        ),
+                      ),
+                      child: Text(
+                        '${def.emoji} ${def.name}: $have / ${entry.value}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: ok ? const Color(0xFF1B5E20) : const Color(0xFFB71C1C),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ],
               const SizedBox(height: 16),
               FilledButton.icon(
-                onPressed: (levelOk && coinsOk)
+                onPressed: (levelOk && coinsOk && toolsOk)
                     ? () {
                         if (controller.unlockZone(zone)) {
                           Navigator.pop(ctx);
                         }
                       }
                     : null,
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF2E7D32),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                ),
                 icon: const Icon(Icons.lock_open),
                 label: Text(
                   !levelOk
                       ? 'نیاز به سطح ${zone.unlockLevel}'
-                      : 'باز کردن زمین (🪙 ${zone.cost})',
+                      : (!toolsOk
+                          ? 'ابزار پاکسازی کافی نیست'
+                          : 'پاکسازی منطقه (🪙 ${zone.cost})'),
                 ),
               ),
             ],
@@ -1307,6 +1491,282 @@ void showUnlockZoneSheet(
         ),
       );
     },
+  );
+}
+
+void showLevelInfoSheet(BuildContext context, FarmController controller) {
+  final nextLevel = controller.level + 1;
+  final xpRatio = (controller.xp / controller.xpToNextLevel).clamp(0.0, 1.0);
+
+  final newStructures = kStructures.values
+      .where((s) => s.type != StructureType.farmhouse && s.unlockLevel == nextLevel)
+      .toList();
+  final extraCapStructures = kStructures.values
+      .where((s) =>
+          s.type != StructureType.farmhouse &&
+          s.unlockLevel < nextLevel &&
+          s.nextUnlockLevel(controller.level) == nextLevel)
+      .toList();
+  final newItems = kFarmItems.values
+      .where((item) => item.unlockLevel == nextLevel)
+      .toList();
+  final newZones = kLandZones
+      .where((z) => z.unlockLevel == nextLevel)
+      .toList();
+
+  final upcomingStructures = kStructures.values
+      .where((s) =>
+          s.type != StructureType.farmhouse &&
+          s.unlockLevel > nextLevel &&
+          s.unlockLevel <= nextLevel + 3)
+      .toList()
+    ..sort((a, b) => a.unlockLevel.compareTo(b.unlockLevel));
+
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: const Color(0xFFFDF8EC),
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+    ),
+    builder: (ctx) {
+      return SafeArea(
+        child: SizedBox(
+          height: MediaQuery.of(ctx).size.height * 0.72,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            child: Column(
+              children: [
+                _sheetHandle(),
+                // Header card
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF1B4332), Color(0xFF2D6A4F)],
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: const Color(0xFFFFD54F), width: 1.8),
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFB300),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              '${controller.level}',
+                              style: const TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF3E2723),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'سطح ${controller.level} • اطلاعات سطح بعدی',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'تجربه: ${controller.xp} / ${controller.xpToNextLevel} XP',
+                                  style: const TextStyle(
+                                    color: Color(0xFFFFE082),
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: LinearProgressIndicator(
+                          value: xpRatio,
+                          minHeight: 10,
+                          backgroundColor: Colors.white24,
+                          valueColor: const AlwaysStoppedAnimation(Color(0xFFFFD54F)),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'پاداش رسیدن به سطح $nextLevel:  +${nextLevel * 45} سکه 🪙  و  +2 الماس 💎',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Expanded(
+                  child: ListView(
+                    children: [
+                      Text(
+                        '✨ در سطح $nextLevel باز می‌شوند:',
+                        style: const TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF1B5E20),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      if (newStructures.isEmpty &&
+                          extraCapStructures.isEmpty &&
+                          newItems.isEmpty &&
+                          newZones.isEmpty)
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: const Color(0xFFD7CCC8)),
+                          ),
+                          child: const Text(
+                            'افزایش پاداش سفارش‌ها، سکه و الماس ارتقا!',
+                            style: TextStyle(fontSize: 12.5, color: Color(0xFF5D4037)),
+                          ),
+                        )
+                      else
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            ...newStructures.map((s) => _unlockChip(
+                                  '${s.emoji} ${s.name}',
+                                  'ساختمان جدید',
+                                  const Color(0xFFE8F5E9),
+                                  const Color(0xFF2E7D32),
+                                )),
+                            ...extraCapStructures.map((s) => _unlockChip(
+                                  '${s.emoji} ${s.name}',
+                                  '+۱ ظرفیت بیشتر',
+                                  const Color(0xFFFFF8E1),
+                                  const Color(0xFFEF6C00),
+                                )),
+                            ...newItems.map((item) => _unlockChip(
+                                  '${item.emoji} ${item.name}',
+                                  'محصول جدید',
+                                  const Color(0xFFE3F2FD),
+                                  const Color(0xFF1565C0),
+                                )),
+                            ...newZones.map((z) => _unlockChip(
+                                  '🗺️ ${z.name}',
+                                  'زمین جدید',
+                                  const Color(0xFFF3E5F5),
+                                  const Color(0xFF6A1B9A),
+                                )),
+                          ],
+                        ),
+                      if (upcomingStructures.isNotEmpty) ...[
+                        const SizedBox(height: 18),
+                        const Text(
+                          '🔮 در سطح‌های بعدی:',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF5D4037),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        ...upcomingStructures.map((s) => Container(
+                              margin: const EdgeInsets.only(bottom: 6),
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: const Color(0xFFE0D6C8)),
+                              ),
+                              child: Row(
+                                children: [
+                                  Text(s.emoji, style: const TextStyle(fontSize: 22)),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      s.name,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13,
+                                        color: Color(0xFF3E2723),
+                                      ),
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFEDE7DC),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Text(
+                                      'سطح ${s.unlockLevel}',
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF5D4037),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+Widget _unlockChip(String title, String tag, Color bg, Color fg) {
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+    decoration: BoxDecoration(
+      color: bg,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: fg.withOpacity(0.4)),
+    ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 12.5,
+            color: fg,
+          ),
+        ),
+        Text(
+          tag,
+          style: TextStyle(fontSize: 10, color: fg.withOpacity(0.85)),
+        ),
+      ],
+    ),
   );
 }
 

@@ -22,6 +22,8 @@ class _VillageScreenState extends State<VillageScreen> {
   static const double _mapSize = 1400;
   final TransformationController _transformCtrl = TransformationController();
   bool _centered = false;
+  String? _selectedOrderId;
+  String? _harvestToolStructureId;
 
   @override
   void dispose() {
@@ -49,10 +51,22 @@ class _VillageScreenState extends State<VillageScreen> {
   void _onStructureTap(PlacedStructure s) {
     final c = widget.controller;
     if (c.placingType != null || c.movingStructure != null) return;
+    if (_selectedOrderId != null) {
+      setState(() => _selectedOrderId = null);
+    }
 
     if (s.isReady(c.nowMs)) {
+      if (s.isAnimalBuilding) {
+        // Show bottom harvest tool bar (Egg Basket / Milk Jug)
+        setState(() => _harvestToolStructureId = s.id);
+        return;
+      }
       c.harvestOrCollect(s);
       return;
+    }
+
+    if (_harvestToolStructureId != null) {
+      setState(() => _harvestToolStructureId = null);
     }
 
     switch (s.type) {
@@ -237,16 +251,29 @@ class _VillageScreenState extends State<VillageScreen> {
                   ),
                 ),
 
-              // Bottom Action Bar
-              Positioned(
-                left: 12,
-                right: 12,
-                bottom: 14,
-                child: SafeArea(
-                  top: false,
-                  child: _buildBottomBar(c),
+              // Bottom Action Bar (hidden when customer/edit/harvest bar is active)
+              if (c.movingStructure == null &&
+                  _selectedOrderId == null &&
+                  _harvestToolStructureId == null)
+                Positioned(
+                  left: 12,
+                  right: 12,
+                  bottom: 10,
+                  child: SafeArea(
+                    top: false,
+                    child: _buildBottomBar(c),
+                  ),
                 ),
-              ),
+
+              // Garden Edit Mode ("تغییرات باغ") bottom bar
+              if (c.movingStructure != null) _buildGardenEditBottomBar(c),
+
+              // Customer Order Spotlight & Dark Bottom Bar
+              if (_selectedOrderId != null) _buildCustomerOrderOverlay(c),
+
+              // Animal Harvest Tool Bar (Egg Basket / Milk Jug)
+              if (_harvestToolStructureId != null)
+                _buildAnimalHarvestToolBar(c),
 
               // Level Up overlay
               if (c.levelUpBannerLevel != null) _buildLevelUpOverlay(c),
@@ -327,6 +354,7 @@ class _VillageScreenState extends State<VillageScreen> {
       );
     }
 
+    final isMovingThis = c.movingStructure?.id == s.id;
     return Positioned(
       left: left,
       top: top,
@@ -334,11 +362,40 @@ class _VillageScreenState extends State<VillageScreen> {
       height: def.mapHeight,
       child: GestureDetector(
         onTap: () => _onStructureTap(s),
+        onLongPress: () {
+          setState(() {
+            _selectedOrderId = null;
+            _harvestToolStructureId = null;
+          });
+          c.startMoving(s);
+        },
         child: Stack(
           clipBehavior: Clip.none,
           alignment: Alignment.center,
           children: [
             visual,
+            if (isMovingThis) ...[
+              const Positioned(
+                top: -14,
+                child: Icon(Icons.arrow_upward_rounded,
+                    color: Color(0xFF76FF03), size: 24),
+              ),
+              const Positioned(
+                bottom: -14,
+                child: Icon(Icons.arrow_downward_rounded,
+                    color: Color(0xFF76FF03), size: 24),
+              ),
+              const Positioned(
+                left: -14,
+                child: Icon(Icons.arrow_back_rounded,
+                    color: Color(0xFF76FF03), size: 24),
+              ),
+              const Positioned(
+                right: -14,
+                child: Icon(Icons.arrow_forward_rounded,
+                    color: Color(0xFF76FF03), size: 24),
+              ),
+            ],
             // Live chimney smoke for active kitchen or farmhouse
             if (s.type == StructureType.kitchen && busy ||
                 s.type == StructureType.farmhouse)
@@ -538,11 +595,10 @@ class _VillageScreenState extends State<VillageScreen> {
       height: charH,
       child: GestureDetector(
         onTap: () {
-          if (ready) {
-            c.deliverOrder(order);
-          } else {
-            showOrdersSheet(context, c);
-          }
+          setState(() {
+            _harvestToolStructureId = null;
+            _selectedOrderId = order.id;
+          });
         },
         child: Stack(
           clipBehavior: Clip.none,
@@ -645,48 +701,51 @@ class _VillageScreenState extends State<VillageScreen> {
     final xpRatio = (c.xp / c.xpToNextLevel).clamp(0.0, 1.0);
     return Row(
       children: [
-        // Level & XP pill
+        // Level & XP pill (tappable for Level Info)
         Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: const Color(0xEE1B4332),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFFFD54F), width: 1.5),
-            ),
-            child: Row(
-              children: [
-                const Text('⭐', style: TextStyle(fontSize: 18)),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'سطح ${c.level} • دهکده سبز',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
+          child: GestureDetector(
+            onTap: () => showLevelInfoSheet(context, c),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xEE1B4332),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFFFFD54F), width: 1.5),
+              ),
+              child: Row(
+                children: [
+                  const Text('⭐', style: TextStyle(fontSize: 18)),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'سطح ${c.level} • دهکده سبز',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 4),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
-                        child: LinearProgressIndicator(
-                          value: xpRatio,
-                          minHeight: 6,
-                          backgroundColor: Colors.white24,
-                          valueColor: const AlwaysStoppedAnimation(
-                            Color(0xFFFFD54F),
+                        const SizedBox(height: 4),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: LinearProgressIndicator(
+                            value: xpRatio,
+                            minHeight: 6,
+                            backgroundColor: Colors.white24,
+                            valueColor: const AlwaysStoppedAnimation(
+                              Color(0xFFFFD54F),
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -1035,17 +1094,27 @@ class _VillageScreenState extends State<VillageScreen> {
   }
 
   Widget _buildLevelUpOverlay(FarmController c) {
+    final unlockedStructures = kStructures.values
+        .where((s) => s.type != StructureType.farmhouse && s.unlockLevel == c.level)
+        .toList();
+    final unlockedItems = kFarmItems.values
+        .where((item) => item.unlockLevel == c.level)
+        .toList();
+
     return Positioned.fill(
       child: Container(
         color: Colors.black54,
         alignment: Alignment.center,
         child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 32),
-          padding: const EdgeInsets.all(24),
+          margin: const EdgeInsets.symmetric(horizontal: 28),
+          padding: const EdgeInsets.all(22),
           decoration: BoxDecoration(
             color: const Color(0xFFFFF8E7),
             borderRadius: BorderRadius.circular(28),
             border: Border.all(color: const Color(0xFFFFB300), width: 3),
+            boxShadow: const [
+              BoxShadow(color: Colors.black38, blurRadius: 16, offset: Offset(0, 8)),
+            ],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1062,14 +1131,55 @@ class _VillageScreenState extends State<VillageScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'پاداش ارتقا: +${c.level * 45} سکه 🪙 و +2 الماس 💎\nمحصولات و ساختمون‌های جدید رو توی فروشگاه چک کن!',
+                'پاداش ارتقا: +${c.level * 45} سکه 🪙 و +2 الماس 💎',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 13.5),
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF5D4037),
+                ),
               ),
+              if (unlockedStructures.isNotEmpty || unlockedItems.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                const Text(
+                  'موارد جدید باز شده:',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF2E7D32),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    ...unlockedStructures.map((s) => Chip(
+                          backgroundColor: const Color(0xFFE8F5E9),
+                          label: Text(
+                            '${s.emoji} ${s.name}',
+                            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
+                          ),
+                        )),
+                    ...unlockedItems.map((item) => Chip(
+                          backgroundColor: const Color(0xFFE3F2FD),
+                          label: Text(
+                            '${item.emoji} ${item.name}',
+                            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
+                          ),
+                        )),
+                  ],
+                ),
+              ],
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: c.dismissLevelUp,
-                child: const Text('ادامه بازی'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF2E7D32),
+                  padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
+                ),
+                child: const Text('ادامه بازی', style: TextStyle(fontWeight: FontWeight.bold)),
               ),
             ],
           ),

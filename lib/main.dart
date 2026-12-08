@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
-import 'screens/village_screen.dart';
+import 'screens/loading_screen.dart';
 import 'state/farm_controller.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.landscapeLeft,
+    DeviceOrientation.landscapeRight,
+  ]);
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   runApp(const DehkadehSabzApp());
 }
 
@@ -45,7 +51,7 @@ class _DehkadehSabzAppState extends State<DehkadehSabzApp> {
           surface: const Color(0xFFF9F6EC),
         ),
       ),
-      home: VillageScreen(controller: _controller),
+      home: LoadingScreen(controller: _controller),
     );
   }
 }

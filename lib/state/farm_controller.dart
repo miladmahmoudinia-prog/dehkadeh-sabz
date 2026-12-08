@@ -327,18 +327,28 @@ class FarmController extends ChangeNotifier {
   bool unlockZone(LandZoneDef zone) {
     if (unlockedZones.contains(zone.id)) return false;
     if (level < zone.unlockLevel) {
-      _showToast('برای باز کردن «${zone.name}» باید به سطح ${zone.unlockLevel} برسی!');
+      _showToast('برای پاکسازی «${zone.name}» باید به سطح ${zone.unlockLevel} برسی!');
       return false;
     }
     if (coins < zone.cost) {
       _showToast('سکه کافی نداری! (${zone.cost} سکه لازمه)');
       return false;
     }
+    for (final entry in zone.requiredTools.entries) {
+      if (toolCount(entry.key) < entry.value) {
+        final td = kUpgradeTools[entry.key]!;
+        _showToast('${td.emoji} ${td.name} کافی نداری! (${toolCount(entry.key)}/${entry.value})');
+        return false;
+      }
+    }
     coins -= zone.cost;
+    for (final entry in zone.requiredTools.entries) {
+      tools[entry.key] = toolCount(entry.key) - entry.value;
+    }
     unlockedZones.add(zone.id);
     _addXp(30);
     HapticFeedback.heavyImpact();
-    _showToast('🎉 زمین «${zone.name}» باز شد! حالا می‌تونی توش ساخت‌وساز کنی.');
+    _showToast('🎉 منطقه «${zone.name}» پاکسازی شد! حالا می‌تونی توش ساخت‌وساز کنی.');
     _save();
     notifyListeners();
     return true;
@@ -729,6 +739,9 @@ class FarmController extends ChangeNotifier {
       claimedGoldTiers.add(tierIndex);
       coins += tier.goldCoins;
       gems += tier.goldGems;
+      if (tier.goldTool != null && tier.goldToolCount > 0) {
+        tools[tier.goldTool!] = toolCount(tier.goldTool!) + tier.goldToolCount;
+      }
       if (tier.goldXp > 0) _addXp(tier.goldXp);
       HapticFeedback.heavyImpact();
       _showToast('🎁 جایزهٔ بلیط طلایی (${tier.goldLabel}) دریافت شد!');
@@ -739,6 +752,9 @@ class FarmController extends ChangeNotifier {
       claimedFreeTiers.add(tierIndex);
       coins += tier.freeCoins;
       gems += tier.freeGems;
+      if (tier.freeTool != null && tier.freeToolCount > 0) {
+        tools[tier.freeTool!] = toolCount(tier.freeTool!) + tier.freeToolCount;
+      }
       if (tier.freeXp > 0) _addXp(tier.freeXp);
       HapticFeedback.mediumImpact();
       _showToast('🎁 جایزهٔ رایگان (${tier.freeLabel}) دریافت شد!');
@@ -748,11 +764,11 @@ class FarmController extends ChangeNotifier {
     return true;
   }
 
-  int nextQueueSlotGemCost(PlacedStructure s) => 5 + s.extraQueueSlots * 5;
+  int nextQueueSlotGemCost(PlacedStructure s) => 14 + s.extraQueueSlots * 6;
 
   bool unlockExtraQueueSlot(PlacedStructure s) {
-    if (!s.hasProductionQueue || s.maxQueueSlots >= 5) {
-      _showToast('حداکثر ظرفیت صف تولید (۵ اسلات) باز شده!');
+    if (!s.hasProductionQueue || s.maxQueueSlots >= 6) {
+      _showToast('حداکثر ظرفیت صف تولید (۶ اسلات) باز شده!');
       return false;
     }
     final cost = nextQueueSlotGemCost(s);
@@ -763,10 +779,79 @@ class FarmController extends ChangeNotifier {
     gems -= cost;
     s.extraQueueSlots += 1;
     HapticFeedback.heavyImpact();
-    _showToast('✨ اسلات جدید صف تولید باز شد! (${s.maxQueueSlots}/5)');
+    _showToast('✨ اسلات جدید صف تولید باز شد! (${s.maxQueueSlots}/6)');
     _save();
     notifyListeners();
     return true;
+  }
+
+  int nextOutputSlotGemCost(PlacedStructure s) => 14 + s.extraOutputSlots * 6;
+
+  bool unlockExtraOutputSlot(PlacedStructure s) {
+    if (!s.hasProductionQueue || s.maxOutputSlots >= 6) {
+      _showToast('حداکثر قفسه خروجی (۶ خانه) باز شده!');
+      return false;
+    }
+    final cost = nextOutputSlotGemCost(s);
+    if (gems < cost) {
+      _showToast('الماس کافی نداری! ($cost 💎 لازمه)');
+      return false;
+    }
+    gems -= cost;
+    s.extraOutputSlots += 1;
+    HapticFeedback.heavyImpact();
+    _showToast('✨ قفسه خروجی جدید باز شد! (${s.maxOutputSlots}/6)');
+    _save();
+    notifyListeners();
+    return true;
+  }
+
+  List<FarmItemId> recipesForStructure(StructureType type) {
+    switch (type) {
+      case StructureType.chickenCoop:
+        return [FarmItemId.egg];
+      case StructureType.cowBarn:
+        return [FarmItemId.milk];
+      case StructureType.goatPen:
+        return [FarmItemId.wool];
+      case StructureType.dairy:
+        return [FarmItemId.yogurt, FarmItemId.cheese, FarmItemId.doogh];
+      case StructureType.mill:
+        return [FarmItemId.flour];
+      case StructureType.grocery:
+        return [FarmItemId.vinegar, FarmItemId.tomatoPaste, FarmItemId.zeytoonParvardeh];
+      case StructureType.carpentry:
+        return [FarmItemId.chair];
+      case StructureType.basketWorkshop:
+        return [FarmItemId.wovenBasket, FarmItemId.strawHat];
+      case StructureType.fishPond:
+        return [FarmItemId.trout];
+      case StructureType.caspianPier:
+        return [FarmItemId.whiteFish];
+      case StructureType.kitchen:
+        return [
+          FarmItemId.bread,
+          FarmItemId.kateh,
+          FarmItemId.teaPot,
+          FarmItemId.mirzaGhasemi,
+          FarmItemId.smokedFish,
+        ];
+      default:
+        return const [];
+    }
+  }
+
+  List<StructureDef> nextLevelUnlockedStructures() {
+    final next = level + 1;
+    return kStructures.values.where((s) {
+      return s.unlockLevel == next ||
+          (s.unlockLevel < next && s.maxCountAtLevel(next) > s.maxCountAtLevel(level));
+    }).toList();
+  }
+
+  List<FarmItemDef> nextLevelUnlockedItems() {
+    final next = level + 1;
+    return kFarmItems.values.where((item) => item.unlockLevel == next).toList();
   }
 
   void startMoving(PlacedStructure s) {
@@ -832,7 +917,11 @@ class FarmController extends ChangeNotifier {
 
   bool startProduction(PlacedStructure building, FarmItemId itemId) {
     if (building.isAnimalBuilding && building.animalCount <= 0) {
-      final name = building.type == StructureType.chickenCoop ? 'مرغ' : 'گاو';
+      final name = building.type == StructureType.chickenCoop
+          ? 'مرغ'
+          : building.type == StructureType.goatPen
+              ? 'بز'
+              : 'گاو';
       _showToast('اینجا خالیه! اول باید حداقل یک $name بخری.');
       return false;
     }
@@ -927,8 +1016,18 @@ class FarmController extends ChangeNotifier {
 
   int upgradeCostFor(PlacedStructure s) => s.level * 70;
 
+  Map<UpgradeToolId, int> upgradeToolsFor(PlacedStructure s) => {
+        UpgradeToolId.brick: s.level,
+        UpgradeToolId.trowel: s.level,
+      };
+
   int nextAnimalCost(PlacedStructure s) =>
-      (s.type == StructureType.chickenCoop ? 30 : 60) * (s.animalCount + 1);
+      (s.type == StructureType.chickenCoop
+              ? 30
+              : s.type == StructureType.goatPen
+                  ? 50
+                  : 60) *
+          (s.animalCount + 1);
 
   bool buyAnimal(PlacedStructure s) {
     if (!s.isAnimalBuilding) return false;
@@ -945,7 +1044,11 @@ class FarmController extends ChangeNotifier {
     s.animalCount += 1;
     _addXp(15);
     HapticFeedback.mediumImpact();
-    final animalName = s.type == StructureType.chickenCoop ? 'مرغ محلی' : 'گاو محلی';
+    final animalName = s.type == StructureType.chickenCoop
+        ? 'مرغ محلی'
+        : s.type == StructureType.goatPen
+            ? 'بز محلی'
+            : 'گاو محلی';
     _showToast('$animalName جدید به حیاط اضافه شد! (${s.animalCount}/${PlacedStructure.maxAnimals})');
     _save();
     notifyListeners();
@@ -962,7 +1065,18 @@ class FarmController extends ChangeNotifier {
       _showToast('برای ارتقا $cost سکه لازمه!');
       return false;
     }
+    final reqTools = upgradeToolsFor(s);
+    for (final entry in reqTools.entries) {
+      if (toolCount(entry.key) < entry.value) {
+        final td = kUpgradeTools[entry.key]!;
+        _showToast('${td.emoji} ${td.name} کافی نداری! (${toolCount(entry.key)}/${entry.value})');
+        return false;
+      }
+    }
     coins -= cost;
+    for (final entry in reqTools.entries) {
+      tools[entry.key] = toolCount(entry.key) - entry.value;
+    }
     s.level += 1;
     _addXp(25);
     _recordMissionProgress(MissionType.upgrade, 1);

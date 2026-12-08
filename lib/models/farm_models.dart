@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 enum DayTimePhase { auto, day, sunset, night }
 
 enum FarmItemId {
+  wheat,
+  corn,
+  potato,
   rice,
   tea,
   tomato,
@@ -11,8 +14,16 @@ enum FarmItemId {
   reed,
   egg,
   milk,
+  wool,
   trout,
   whiteFish,
+  vinegar,
+  yogurt,
+  cheese,
+  flour,
+  bread,
+  tomatoPaste,
+  chair,
   kateh,
   teaPot,
   doogh,
@@ -25,7 +36,7 @@ enum FarmItemId {
 
 enum ItemCategory { crop, animal, crafted }
 
-enum UpgradeToolId { axe, nail, plank }
+enum UpgradeToolId { axe, rope, brick, trowel, nail, plank }
 
 class UpgradeToolDef {
   final UpgradeToolId id;
@@ -42,12 +53,27 @@ class UpgradeToolDef {
 const Map<UpgradeToolId, UpgradeToolDef> kUpgradeTools = {
   UpgradeToolId.axe: UpgradeToolDef(
     id: UpgradeToolId.axe,
-    name: 'تبر نجاری',
+    name: 'تبر',
     emoji: '🪓',
+  ),
+  UpgradeToolId.rope: UpgradeToolDef(
+    id: UpgradeToolId.rope,
+    name: 'طناب',
+    emoji: '🪢',
+  ),
+  UpgradeToolId.brick: UpgradeToolDef(
+    id: UpgradeToolId.brick,
+    name: 'آجر',
+    emoji: '🧱',
+  ),
+  UpgradeToolId.trowel: UpgradeToolDef(
+    id: UpgradeToolId.trowel,
+    name: 'ماله',
+    emoji: '⛏️',
   ),
   UpgradeToolId.nail: UpgradeToolDef(
     id: UpgradeToolId.nail,
-    name: 'میخ فولادی',
+    name: 'تیرآهن',
     emoji: '🔩',
   ),
   UpgradeToolId.plank: UpgradeToolDef(
@@ -92,6 +118,39 @@ String formatDuration(int seconds) {
 }
 
 const Map<FarmItemId, FarmItemDef> kFarmItems = {
+  FarmItemId.wheat: FarmItemDef(
+    id: FarmItemId.wheat,
+    name: 'گندم',
+    emoji: '🌾',
+    category: ItemCategory.crop,
+    seedCost: 4,
+    sellPrice: 12,
+    growSeconds: 45,
+    unlockLevel: 1,
+    color: Color(0xFFFBC02D),
+  ),
+  FarmItemId.corn: FarmItemDef(
+    id: FarmItemId.corn,
+    name: 'ذرت',
+    emoji: '🌽',
+    category: ItemCategory.crop,
+    seedCost: 8,
+    sellPrice: 22,
+    growSeconds: 120,
+    unlockLevel: 2,
+    color: Color(0xFFFFCA28),
+  ),
+  FarmItemId.potato: FarmItemDef(
+    id: FarmItemId.potato,
+    name: 'سیب‌زمینی',
+    emoji: '🥔',
+    category: ItemCategory.crop,
+    seedCost: 12,
+    sellPrice: 34,
+    growSeconds: 180,
+    unlockLevel: 3,
+    color: Color(0xFFD7A86E),
+  ),
   FarmItemId.rice: FarmItemDef(
     id: FarmItemId.rice,
     name: 'برنج هاشمی',
@@ -166,7 +225,7 @@ const Map<FarmItemId, FarmItemDef> kFarmItems = {
     sellPrice: 36,
     growSeconds: 240,
     unlockLevel: 1,
-    recipe: {FarmItemId.rice: 1},
+    recipe: {FarmItemId.wheat: 1},
     color: Color(0xFFFFD54F),
   ),
   FarmItemId.milk: FarmItemDef(
@@ -176,9 +235,20 @@ const Map<FarmItemId, FarmItemDef> kFarmItems = {
     category: ItemCategory.animal,
     sellPrice: 62,
     growSeconds: 480,
-    unlockLevel: 4,
-    recipe: {FarmItemId.rice: 1, FarmItemId.tea: 1},
+    unlockLevel: 2,
+    recipe: {FarmItemId.corn: 1},
     color: Color(0xFF64B5F6),
+  ),
+  FarmItemId.wool: FarmItemDef(
+    id: FarmItemId.wool,
+    name: 'پشم بز',
+    emoji: '🧶',
+    category: ItemCategory.animal,
+    sellPrice: 88,
+    growSeconds: 600,
+    unlockLevel: 3,
+    recipe: {FarmItemId.potato: 1},
+    color: Color(0xFFECEFF1),
   ),
   FarmItemId.trout: FarmItemDef(
     id: FarmItemId.trout,
@@ -201,6 +271,83 @@ const Map<FarmItemId, FarmItemDef> kFarmItems = {
     unlockLevel: 7,
     recipe: {FarmItemId.reed: 1},
     color: Color(0xFF0288D1),
+  ),
+  FarmItemId.vinegar: FarmItemDef(
+    id: FarmItemId.vinegar,
+    name: 'سرکه خانگی',
+    emoji: '🍶',
+    category: ItemCategory.crafted,
+    sellPrice: 54,
+    growSeconds: 300,
+    unlockLevel: 2,
+    recipe: {FarmItemId.wheat: 1, FarmItemId.tomato: 1},
+    color: Color(0xFF8D6E63),
+  ),
+  FarmItemId.yogurt: FarmItemDef(
+    id: FarmItemId.yogurt,
+    name: 'ماست محلی',
+    emoji: '🥣',
+    category: ItemCategory.crafted,
+    sellPrice: 120,
+    growSeconds: 1200, // 20 دقیقه
+    unlockLevel: 2,
+    recipe: {FarmItemId.milk: 1},
+    color: Color(0xFFE1F5FE),
+  ),
+  FarmItemId.cheese: FarmItemDef(
+    id: FarmItemId.cheese,
+    name: 'پنیر تبریزی',
+    emoji: '🧀',
+    category: ItemCategory.crafted,
+    sellPrice: 210,
+    growSeconds: 1800, // 30 دقیقه
+    unlockLevel: 3,
+    recipe: {FarmItemId.milk: 1, FarmItemId.vinegar: 1},
+    color: Color(0xFFFFEE58),
+  ),
+  FarmItemId.flour: FarmItemDef(
+    id: FarmItemId.flour,
+    name: 'آرد گندم',
+    emoji: '🥡',
+    category: ItemCategory.crafted,
+    sellPrice: 44,
+    growSeconds: 180,
+    unlockLevel: 1,
+    recipe: {FarmItemId.wheat: 2},
+    color: Color(0xFFF5F5F5),
+  ),
+  FarmItemId.bread: FarmItemDef(
+    id: FarmItemId.bread,
+    name: 'نون تنوری',
+    emoji: '🫓',
+    category: ItemCategory.crafted,
+    sellPrice: 85,
+    growSeconds: 240,
+    unlockLevel: 1,
+    recipe: {FarmItemId.flour: 1},
+    color: Color(0xFFD4A373),
+  ),
+  FarmItemId.tomatoPaste: FarmItemDef(
+    id: FarmItemId.tomatoPaste,
+    name: 'رب گوجه',
+    emoji: '🥫',
+    category: ItemCategory.crafted,
+    sellPrice: 98,
+    growSeconds: 360,
+    unlockLevel: 2,
+    recipe: {FarmItemId.tomato: 2},
+    color: Color(0xFFC62828),
+  ),
+  FarmItemId.chair: FarmItemDef(
+    id: FarmItemId.chair,
+    name: 'صندلی چوبی',
+    emoji: '🪑',
+    category: ItemCategory.crafted,
+    sellPrice: 175,
+    growSeconds: 540,
+    unlockLevel: 4,
+    recipe: {FarmItemId.reed: 2},
+    color: Color(0xFF8D6E63),
   ),
   FarmItemId.kateh: FarmItemDef(
     id: FarmItemId.kateh,
@@ -324,7 +471,12 @@ enum StructureType {
   plot,
   chickenCoop,
   cowBarn,
+  goatPen,
+  dairy,
+  mill,
   kitchen,
+  grocery,
+  carpentry,
   basketWorkshop,
   fishPond,
   caspianPier,
@@ -368,6 +520,15 @@ class StructureDef {
     if (playerLevel < unlockLevel) return 0;
     final steps = ((playerLevel - unlockLevel) ~/ 2);
     return baseMaxCount + steps * extraPerTwoLevels;
+  }
+
+  /// Returns the next level at which an additional unit of this structure unlocks,
+  /// or null if no further units unlock.
+  int? nextUnlockLevel(int playerLevel) {
+    if (playerLevel < unlockLevel) return unlockLevel;
+    if (extraPerTwoLevels <= 0) return null;
+    final currentSteps = ((playerLevel - unlockLevel) ~/ 2);
+    return unlockLevel + (currentSteps + 1) * 2;
   }
 }
 
@@ -483,17 +644,92 @@ const Map<StructureType, StructureDef> kStructures = {
   StructureType.cowBarn: StructureDef(
     type: StructureType.cowBarn,
     category: BuildCategory.food,
-    name: 'گاوداری و لبنیاتی',
+    name: 'گاوداری محلی',
     emoji: '🐄',
-    description: 'طویلهٔ خالی می‌سازی و تا ۵ گاو یکی‌یکی می‌خری.',
+    description: 'تغذیه با ذرت 🌽 و تولید شیر تازه 🥛 (برداشت با کوزه).',
     cost: 160,
-    unlockLevel: 4,
+    unlockLevel: 2,
     baseMaxCount: 1,
     extraPerTwoLevels: 1,
     accentColor: Color(0xFF1976D2),
     assetPath: 'assets/images/cow_barn.png',
     mapWidth: 168,
     mapHeight: 168,
+  ),
+  StructureType.goatPen: StructureDef(
+    type: StructureType.goatPen,
+    category: BuildCategory.food,
+    name: 'آغل بز',
+    emoji: '🐐',
+    description: 'تغذیه با سیب‌زمینی 🥔 و تولید پشم 🧶 (برداشت با قیچی ✂️).',
+    cost: 190,
+    unlockLevel: 3,
+    baseMaxCount: 2,
+    extraPerTwoLevels: 2,
+    accentColor: Color(0xFF795548),
+    assetPath: 'assets/images/cow_barn.png',
+    mapWidth: 152,
+    mapHeight: 152,
+  ),
+  StructureType.dairy: StructureDef(
+    type: StructureType.dairy,
+    category: BuildCategory.food,
+    name: 'لبنیاتی',
+    emoji: '🧀',
+    description: 'تولید ماست محلی (۲۰ دقیقه) و پنیر تبریزی (۳۰ دقیقه با شیر و سرکه).',
+    cost: 220,
+    unlockLevel: 2,
+    baseMaxCount: 1,
+    extraPerTwoLevels: 1,
+    accentColor: Color(0xFF0288D1),
+    assetPath: 'assets/images/kitchen.png',
+    mapWidth: 148,
+    mapHeight: 148,
+  ),
+  StructureType.mill: StructureDef(
+    type: StructureType.mill,
+    category: BuildCategory.craft,
+    name: 'آسیاب گندم',
+    emoji: '🌾',
+    description: 'آسیاب کردن گندم برای تولید آرد تازه.',
+    cost: 110,
+    unlockLevel: 1,
+    baseMaxCount: 1,
+    extraPerTwoLevels: 1,
+    accentColor: Color(0xFF8D6E63),
+    assetPath: 'assets/images/basket_workshop.png',
+    mapWidth: 138,
+    mapHeight: 138,
+  ),
+  StructureType.grocery: StructureDef(
+    type: StructureType.grocery,
+    category: BuildCategory.food,
+    name: 'بقالی و ترشی‌سازی',
+    emoji: '🍶',
+    description: 'تولید سرکه خانگی، رب گوجه و زیتون پرورده.',
+    cost: 170,
+    unlockLevel: 2,
+    baseMaxCount: 1,
+    extraPerTwoLevels: 1,
+    accentColor: Color(0xFF6A1B9A),
+    assetPath: 'assets/images/kitchen.png',
+    mapWidth: 142,
+    mapHeight: 142,
+  ),
+  StructureType.carpentry: StructureDef(
+    type: StructureType.carpentry,
+    category: BuildCategory.craft,
+    name: 'نجاری',
+    emoji: '🪚',
+    description: 'ساخت صندلی چوبی و لوازم روستایی.',
+    cost: 240,
+    unlockLevel: 4,
+    baseMaxCount: 1,
+    extraPerTwoLevels: 1,
+    accentColor: Color(0xFF5D4037),
+    assetPath: 'assets/images/basket_workshop.png',
+    mapWidth: 140,
+    mapHeight: 136,
   ),
   StructureType.kitchen: StructureDef(
     type: StructureType.kitchen,
@@ -548,6 +784,7 @@ class LandZoneDef {
   final Rect rect; // normalized 0.0 .. 1.0 on map
   final int cost;
   final int unlockLevel;
+  final Map<UpgradeToolId, int> requiredTools;
 
   const LandZoneDef({
     required this.id,
@@ -555,6 +792,7 @@ class LandZoneDef {
     required this.rect,
     required this.cost,
     required this.unlockLevel,
+    this.requiredTools = const {},
   });
 }
 
@@ -568,41 +806,47 @@ const List<LandZoneDef> kLandZones = [
     rect: Rect.fromLTRB(0.06, 0.28, 0.27, 0.72),
     cost: 120,
     unlockLevel: 1,
+    requiredTools: {UpgradeToolId.axe: 2, UpgradeToolId.rope: 2},
   ),
   LandZoneDef(
     id: 'zone_east',
     name: 'دشت شرقی',
     rect: Rect.fromLTRB(0.73, 0.28, 0.94, 0.72),
-    cost: 160,
-    unlockLevel: 1,
+    cost: 180,
+    unlockLevel: 2,
+    requiredTools: {UpgradeToolId.axe: 3, UpgradeToolId.rope: 3},
   ),
   LandZoneDef(
     id: 'zone_north',
     name: 'تپهٔ شمالی',
     rect: Rect.fromLTRB(0.28, 0.06, 0.72, 0.27),
-    cost: 240,
-    unlockLevel: 2,
+    cost: 280,
+    unlockLevel: 3,
+    requiredTools: {UpgradeToolId.axe: 5, UpgradeToolId.rope: 5},
   ),
   LandZoneDef(
     id: 'zone_south',
     name: 'حاشیهٔ رودخانه',
     rect: Rect.fromLTRB(0.28, 0.73, 0.72, 0.94),
-    cost: 300,
-    unlockLevel: 2,
+    cost: 360,
+    unlockLevel: 4,
+    requiredTools: {UpgradeToolId.axe: 6, UpgradeToolId.rope: 6},
   ),
   LandZoneDef(
     id: 'zone_nw',
     name: 'شالیزار شمال‌غرب',
     rect: Rect.fromLTRB(0.06, 0.06, 0.27, 0.27),
-    cost: 420,
-    unlockLevel: 3,
+    cost: 520,
+    unlockLevel: 5,
+    requiredTools: {UpgradeToolId.axe: 8, UpgradeToolId.rope: 8},
   ),
   LandZoneDef(
     id: 'zone_ne',
     name: 'باغ چای شمال‌شرق',
     rect: Rect.fromLTRB(0.73, 0.06, 0.94, 0.27),
-    cost: 520,
-    unlockLevel: 3,
+    cost: 680,
+    unlockLevel: 6,
+    requiredTools: {UpgradeToolId.axe: 10, UpgradeToolId.rope: 10},
   ),
 ];
 
@@ -614,8 +858,9 @@ class PlacedStructure {
   double x; // 0.0 .. 1.0 on map
   double y; // 0.0 .. 1.0 on map
   int level; // 1 .. 9
-  int animalCount; // 0 .. 5 for chickenCoop & cowBarn
+  int animalCount; // 0 .. 5 for chickenCoop, cowBarn & goatPen
   int extraQueueSlots; // unlocked with gems
+  int extraOutputSlots; // unlocked with gems (top shelf)
   FarmItemId? activeItem;
   int? finishAtMs; // epoch ms when crop/production finishes
   final List<FarmItemId> queue; // waiting items in production queue
@@ -629,6 +874,7 @@ class PlacedStructure {
     this.level = 1,
     this.animalCount = 0,
     this.extraQueueSlots = 0,
+    this.extraOutputSlots = 0,
     this.activeItem,
     this.finishAtMs,
     List<FarmItemId>? queue,
@@ -637,7 +883,9 @@ class PlacedStructure {
         readyItems = readyItems ?? [];
 
   bool get isAnimalBuilding =>
-      type == StructureType.chickenCoop || type == StructureType.cowBarn;
+      type == StructureType.chickenCoop ||
+      type == StructureType.cowBarn ||
+      type == StructureType.goatPen;
 
   bool get isHousing =>
       type == StructureType.farmhouse ||
@@ -647,18 +895,25 @@ class PlacedStructure {
   bool get isFishery =>
       type == StructureType.fishPond || type == StructureType.caspianPier;
 
-  bool get hasProductionQueue =>
+  bool get isWorkshop =>
       type == StructureType.kitchen ||
-      type == StructureType.basketWorkshop ||
-      isFishery ||
-      isAnimalBuilding;
+      type == StructureType.dairy ||
+      type == StructureType.mill ||
+      type == StructureType.grocery ||
+      type == StructureType.carpentry ||
+      type == StructureType.basketWorkshop;
+
+  bool get hasProductionQueue =>
+      isWorkshop || isFishery || isAnimalBuilding;
 
   int get populationContribution {
     final base = kStructures[type]?.basePopulation ?? 0;
     return base * level;
   }
 
-  int get maxQueueSlots => (2 + ((level - 1) ~/ 3) + extraQueueSlots).clamp(2, 5);
+  int get maxQueueSlots => (2 + ((level - 1) ~/ 3) + extraQueueSlots).clamp(2, 6);
+
+  int get maxOutputSlots => (2 + extraOutputSlots).clamp(2, 6);
 
   int get usedQueueSlots => (isBusy ? 1 : 0) + queue.length;
 
@@ -692,6 +947,7 @@ class PlacedStructure {
         'level': level,
         'animalCount': animalCount,
         'extraQueueSlots': extraQueueSlots,
+        'extraOutputSlots': extraOutputSlots,
         'activeItem': activeItem?.name,
         'finishAtMs': finishAtMs,
         'queue': queue.map((e) => e.name).toList(),
@@ -706,6 +962,7 @@ class PlacedStructure {
         level: (j['level'] as num?)?.toInt() ?? 1,
         animalCount: (j['animalCount'] as num?)?.toInt() ?? 0,
         extraQueueSlots: (j['extraQueueSlots'] as num?)?.toInt() ?? 0,
+        extraOutputSlots: (j['extraOutputSlots'] as num?)?.toInt() ?? 0,
         activeItem: j['activeItem'] != null
             ? FarmItemId.values.firstWhere((e) => e.name == j['activeItem'])
             : null,
@@ -885,10 +1142,14 @@ class PassTier {
   final int freeCoins;
   final int freeGems;
   final int freeXp;
+  final UpgradeToolId? freeTool;
+  final int freeToolCount;
   final String goldLabel;
   final int goldCoins;
   final int goldGems;
   final int goldXp;
+  final UpgradeToolId? goldTool;
+  final int goldToolCount;
 
   const PassTier({
     required this.tierIndex,
@@ -897,10 +1158,14 @@ class PassTier {
     this.freeCoins = 0,
     this.freeGems = 0,
     this.freeXp = 0,
+    this.freeTool,
+    this.freeToolCount = 0,
     required this.goldLabel,
     this.goldCoins = 0,
     this.goldGems = 0,
     this.goldXp = 0,
+    this.goldTool,
+    this.goldToolCount = 0,
   });
 }
 
@@ -908,41 +1173,53 @@ const List<PassTier> kPassTiers = [
   PassTier(
     tierIndex: 0,
     requiredPoints: 8,
-    freeLabel: '🪙 +100',
-    freeCoins: 100,
-    goldLabel: '💎 +7 الماس',
+    freeLabel: '🪙 +1000',
+    freeCoins: 1000,
+    goldLabel: '💎 +7',
     goldGems: 7,
   ),
   PassTier(
     tierIndex: 1,
     requiredPoints: 18,
-    freeLabel: '💎 +2 الماس',
+    freeLabel: '💎 +2',
     freeGems: 2,
-    goldLabel: '🪙 +600 سکه',
-    goldCoins: 600,
+    goldLabel: '🪙 +8000',
+    goldCoins: 8000,
   ),
   PassTier(
     tierIndex: 2,
-    requiredPoints: 28,
-    freeLabel: null, // Empty gap on free track for motivation
-    goldLabel: '💎 +10 الماس',
-    goldGems: 10,
+    requiredPoints: 25,
+    freeLabel: null,
+    goldLabel: '🪓 +4',
+    goldTool: UpgradeToolId.axe,
+    goldToolCount: 4,
   ),
   PassTier(
     tierIndex: 3,
-    requiredPoints: 40,
-    freeLabel: '⭐ +120 XP',
-    freeXp: 120,
-    goldLabel: '🪙 +1200 سکه',
-    goldCoins: 1200,
+    requiredPoints: 35,
+    freeLabel: '⛏️ +1',
+    freeTool: UpgradeToolId.trowel,
+    freeToolCount: 1,
+    goldLabel: '💎 +12',
+    goldGems: 12,
   ),
   PassTier(
     tierIndex: 4,
-    requiredPoints: 55,
-    freeLabel: '🪙 +250',
-    freeCoins: 250,
-    goldLabel: '💎 +15 + 🪙 1000',
-    goldGems: 15,
-    goldCoins: 1000,
+    requiredPoints: 50,
+    freeLabel: '🪙 +2000',
+    freeCoins: 2000,
+    goldLabel: '🪢 +7',
+    goldTool: UpgradeToolId.rope,
+    goldToolCount: 7,
+  ),
+  PassTier(
+    tierIndex: 5,
+    requiredPoints: 70,
+    freeLabel: '🔩 +2',
+    freeTool: UpgradeToolId.nail,
+    freeToolCount: 2,
+    goldLabel: '⛏️ +10',
+    goldTool: UpgradeToolId.trowel,
+    goldToolCount: 10,
   ),
 ];

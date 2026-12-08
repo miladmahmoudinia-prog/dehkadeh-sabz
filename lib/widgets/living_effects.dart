@@ -259,8 +259,13 @@ class _RoamingAnimalsLayerState extends State<RoamingAnimalsLayer>
 /// Micro-scale diverse villagers strolling around the village paths
 class MicroVillagersLayer extends StatefulWidget {
   final double mapSize;
+  final void Function(String villagerName)? onVillagerTap;
 
-  const MicroVillagersLayer({super.key, required this.mapSize});
+  const MicroVillagersLayer({
+    super.key,
+    required this.mapSize,
+    this.onVillagerTap,
+  });
 
   @override
   State<MicroVillagersLayer> createState() => _MicroVillagersLayerState();
@@ -269,6 +274,18 @@ class MicroVillagersLayer extends StatefulWidget {
 class _MicroVillagersLayerState extends State<MicroVillagersLayer>
     with SingleTickerProviderStateMixin {
   late final AnimationController _ctrl;
+  int? _activeBubbleIndex;
+  String _activeBubbleText = '';
+  int _bubbleToken = 0;
+
+  static const List<String> _gilanQuotes = [
+    'چه هوای بارونی و باصفایی! 🌧️',
+    'بوی کباب ترش کل دهکده رو برداشته! 🍢',
+    'چای لاهیجان آماده است؟ ☕',
+    'ماهی سفید تازه صید کردی؟ 🐟',
+    'خسته نباشی کدخدا! 🌿',
+    'عجب دهکده سرسبزی ساختی! 🏡',
+  ];
 
   static const List<({
     double x1,
@@ -279,15 +296,16 @@ class _MicroVillagersLayerState extends State<MicroVillagersLayer>
     double size,
     double phase,
     Color tint,
+    String name,
   })> _walkers = [
-    (x1: 0.34, y1: 0.48, x2: 0.66, y2: 0.50, sprite: 1, size: 36, phase: 0.0, tint: Colors.transparent),
-    (x1: 0.64, y1: 0.34, x2: 0.36, y2: 0.36, sprite: 2, size: 34, phase: 0.18, tint: Color(0x22FFB74D)),
-    (x1: 0.42, y1: 0.64, x2: 0.58, y2: 0.62, sprite: 3, size: 38, phase: 0.35, tint: Colors.transparent),
-    (x1: 0.22, y1: 0.44, x2: 0.26, y2: 0.62, sprite: 1, size: 33, phase: 0.52, tint: Color(0x2264B5F6)),
-    (x1: 0.76, y1: 0.42, x2: 0.72, y2: 0.64, sprite: 2, size: 35, phase: 0.68, tint: Color(0x2281C784)),
-    (x1: 0.36, y1: 0.22, x2: 0.62, y2: 0.24, sprite: 3, size: 34, phase: 0.81, tint: Color(0x22E57373)),
-    (x1: 0.30, y1: 0.76, x2: 0.68, y2: 0.78, sprite: 1, size: 36, phase: 0.44, tint: Color(0x22BA68C8)),
-    (x1: 0.48, y1: 0.46, x2: 0.52, y2: 0.68, sprite: 2, size: 35, phase: 0.92, tint: Colors.transparent),
+    (x1: 0.34, y1: 0.48, x2: 0.66, y2: 0.50, sprite: 1, size: 36, phase: 0.0, tint: Colors.transparent, name: 'عمو رجب'),
+    (x1: 0.64, y1: 0.34, x2: 0.36, y2: 0.36, sprite: 2, size: 34, phase: 0.18, tint: Color(0x22FFB74D), name: 'خاله صغری'),
+    (x1: 0.42, y1: 0.64, x2: 0.58, y2: 0.62, sprite: 3, size: 38, phase: 0.35, tint: Colors.transparent, name: 'مش‌حسن'),
+    (x1: 0.22, y1: 0.44, x2: 0.26, y2: 0.62, sprite: 1, size: 33, phase: 0.52, tint: Color(0x2264B5F6), name: 'داش فرهاد'),
+    (x1: 0.76, y1: 0.42, x2: 0.72, y2: 0.64, sprite: 2, size: 35, phase: 0.68, tint: Color(0x2281C784), name: 'ننه گل‌نسا'),
+    (x1: 0.36, y1: 0.22, x2: 0.62, y2: 0.24, sprite: 3, size: 34, phase: 0.81, tint: Color(0x22E57373), name: 'کربلایی تقی'),
+    (x1: 0.30, y1: 0.76, x2: 0.68, y2: 0.78, sprite: 1, size: 36, phase: 0.44, tint: Color(0x22BA68C8), name: 'آقا جلال'),
+    (x1: 0.48, y1: 0.46, x2: 0.52, y2: 0.68, sprite: 2, size: 35, phase: 0.92, tint: Colors.transparent, name: 'خاله ربابه'),
   ];
 
   @override
@@ -305,62 +323,113 @@ class _MicroVillagersLayerState extends State<MicroVillagersLayer>
     super.dispose();
   }
 
+  void _handleTap(int index, String name) {
+    final token = ++_bubbleToken;
+    setState(() {
+      _activeBubbleIndex = index;
+      _activeBubbleText = _gilanQuotes[(index + token) % _gilanQuotes.length];
+    });
+    widget.onVillagerTap?.call(name);
+    Future.delayed(const Duration(seconds: 3), () {
+      if (mounted && _bubbleToken == token) {
+        setState(() => _activeBubbleIndex = null);
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: AnimatedBuilder(
-        animation: _ctrl,
-        builder: (_, __) {
-          return Stack(
-            children: _walkers.map((w) {
-              final rawT = (_ctrl.value + w.phase) % 1.0;
-              final forward = rawT < 0.5;
-              final u = forward ? rawT * 2.0 : (1.0 - rawT) * 2.0;
-              final x = (w.x1 + (w.x2 - w.x1) * u) * widget.mapSize;
-              final y = (w.y1 + (w.y2 - w.y1) * u) * widget.mapSize;
-              final stepBob = -sin(rawT * pi * 36).abs() * 2.2;
-              final facingRight = (w.x2 - w.x1) * (forward ? 1 : -1) >= 0;
+    return AnimatedBuilder(
+      animation: _ctrl,
+      builder: (_, __) {
+        return Stack(
+          clipBehavior: Clip.none,
+          children: List.generate(_walkers.length, (idx) {
+            final w = _walkers[idx];
+            final rawT = (_ctrl.value + w.phase) % 1.0;
+            final forward = rawT < 0.5;
+            final u = forward ? rawT * 2.0 : (1.0 - rawT) * 2.0;
+            final x = (w.x1 + (w.x2 - w.x1) * u) * widget.mapSize;
+            final y = (w.y1 + (w.y2 - w.y1) * u) * widget.mapSize;
+            final stepBob = -sin(rawT * pi * 36).abs() * 2.2;
+            final facingRight = (w.x2 - w.x1) * (forward ? 1 : -1) >= 0;
 
-              Widget sprite = Image.asset(
-                'assets/images/villager_${w.sprite}.png',
-                width: w.size,
-                height: w.size * 1.15,
-                fit: BoxFit.contain,
+            Widget sprite = Image.asset(
+              'assets/images/villager_${w.sprite}.png',
+              width: w.size,
+              height: w.size * 1.15,
+              fit: BoxFit.contain,
+            );
+            if (w.tint != Colors.transparent) {
+              sprite = ColorFiltered(
+                colorFilter: ColorFilter.mode(w.tint, BlendMode.srcATop),
+                child: sprite,
               );
-              if (w.tint != Colors.transparent) {
-                sprite = ColorFiltered(
-                  colorFilter: ColorFilter.mode(w.tint, BlendMode.srcATop),
-                  child: sprite,
-                );
-              }
+            }
 
-              return Positioned(
-                left: x - w.size / 2,
-                top: y - w.size + stepBob,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+            final showBubble = _activeBubbleIndex == idx;
+
+            return Positioned(
+              left: x - w.size / 2,
+              top: y - w.size + stepBob,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _handleTap(idx, w.name),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.topCenter,
                   children: [
-                    Transform(
-                      alignment: Alignment.center,
-                      transform: Matrix4.identity()
-                        ..scale(facingRight ? -1.0 : 1.0, 1.0, 1.0),
-                      child: sprite,
-                    ),
-                    Container(
-                      width: w.size * 0.55,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: Colors.black26,
-                        borderRadius: BorderRadius.circular(6),
+                    if (showBubble)
+                      Positioned(
+                        bottom: w.size * 1.15 + 8,
+                        child: Container(
+                          constraints: const BoxConstraints(maxWidth: 165),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFFBF0),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: const Color(0xFF8D6E63), width: 1.2),
+                            boxShadow: const [
+                              BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2)),
+                            ],
+                          ),
+                          child: Text(
+                            '${w.name}: $_activeBubbleText',
+                            textDirection: TextDirection.rtl,
+                            style: const TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF3E2723),
+                            ),
+                          ),
+                        ),
                       ),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Transform(
+                          alignment: Alignment.center,
+                          transform: Matrix4.identity()
+                            ..scale(facingRight ? -1.0 : 1.0, 1.0, 1.0),
+                          child: sprite,
+                        ),
+                        Container(
+                          width: w.size * 0.55,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: Colors.black26,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              );
-            }).toList(),
-          );
-        },
-      ),
+              ),
+            );
+          }),
+        );
+      },
     );
   }
 }

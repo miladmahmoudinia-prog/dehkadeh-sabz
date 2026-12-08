@@ -121,10 +121,24 @@ void showProductionSheet(
     recipes = [kFarmItems[FarmItemId.egg]!];
   } else if (building.type == StructureType.cowBarn) {
     recipes = [kFarmItems[FarmItemId.milk]!];
+  } else if (building.type == StructureType.fishPond) {
+    recipes = [kFarmItems[FarmItemId.trout]!];
+  } else if (building.type == StructureType.caspianPier) {
+    recipes = [kFarmItems[FarmItemId.whiteFish]!];
+  } else if (building.type == StructureType.basketWorkshop) {
+    recipes = [
+      kFarmItems[FarmItemId.wovenBasket]!,
+      kFarmItems[FarmItemId.strawHat]!,
+    ];
   } else {
-    recipes = kFarmItems.values
-        .where((i) => i.category == ItemCategory.crafted)
-        .toList();
+    recipes = [
+      kFarmItems[FarmItemId.kateh]!,
+      kFarmItems[FarmItemId.teaPot]!,
+      kFarmItems[FarmItemId.doogh]!,
+      kFarmItems[FarmItemId.mirzaGhasemi]!,
+      kFarmItems[FarmItemId.zeytoonParvardeh]!,
+      kFarmItems[FarmItemId.smokedFish]!,
+    ];
   }
 
   showModalBottomSheet<void>(
@@ -155,6 +169,38 @@ void showProductionSheet(
                       ),
                     ),
                   ),
+                  IconButton(
+                    tooltip: 'جابه‌جایی',
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      controller.startMoving(building);
+                    },
+                    icon: const Icon(Icons.open_with, color: Color(0xFF5D4037)),
+                  ),
+                  if (building.hasProductionQueue && building.maxQueueSlots < 5)
+                    IconButton(
+                      tooltip: 'باز کردن اسلات اضافه با الماس',
+                      onPressed: () {
+                        controller.unlockExtraQueueSlot(building);
+                        Navigator.pop(ctx);
+                      },
+                      icon: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE3F2FD),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFF1E88E5)),
+                        ),
+                        child: Text(
+                          '+💎${controller.nextQueueSlotGemCost(building)}',
+                          style: const TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF0D47A1),
+                          ),
+                        ),
+                      ),
+                    ),
                   FilledButton.tonalIcon(
                     onPressed: building.level >= 9
                         ? null
@@ -397,19 +443,15 @@ void showFarmhouseSheet(
   );
 }
 
-void showBuildShopSheet(BuildContext context, FarmController controller) {
-  final buildables = [
-    StructureType.plot,
-    StructureType.chickenCoop,
-    StructureType.kitchen,
-    StructureType.cowBarn,
-    StructureType.orangeTree,
-  ];
-
+void showHousingSheet(
+  BuildContext context,
+  FarmController controller,
+  PlacedStructure house,
+) {
+  final def = kStructures[house.type]!;
   showModalBottomSheet<void>(
     context: context,
     backgroundColor: const Color(0xFFFDF8EC),
-    isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -421,56 +463,208 @@ void showBuildShopSheet(BuildContext context, FarmController controller) {
             mainAxisSize: MainAxisSize.min,
             children: [
               _sheetHandle(),
-              const Text(
-                '🔨 فروشگاه ساخت‌وساز دهکده',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              Text(
+                '${def.emoji} ${def.name} (سطح ${house.level}/9)',
+                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
               ),
-              const SizedBox(height: 6),
-              const Text(
-                'ساختمون یا زمین مورد نظرت رو انتخاب کن و روی چمن نقشه بذار!',
-                style: TextStyle(fontSize: 12, color: Colors.black54),
+              const SizedBox(height: 8),
+              Text(
+                '👥 ظرفیت فعلی: ${house.populationContribution} نفر\n'
+                '${house.level < 9 ? 'با ارتقا به سطح ${house.level + 1}: ${(house.level + 1) * def.basePopulation} نفر!' : 'به بالاترین سطح رسیده 👑'}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 13, color: Colors.black87),
               ),
-              const SizedBox(height: 12),
-              ...buildables.map((type) {
-                final def = kStructures[type]!;
-                final locked = controller.level < def.unlockLevel;
-                final canAfford = !locked && controller.coins >= def.cost;
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  color: Colors.white,
-                  child: ListTile(
-                    leading: def.assetPath != null
-                        ? Image.asset(def.assetPath!, width: 46, height: 46)
-                        : Text(
-                            type == StructureType.plot ? '🟫' : '🍊',
-                            style: const TextStyle(fontSize: 30),
-                          ),
-                    title: Text(
-                      def.name,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Text(
-                      locked ? 'در سطح ${def.unlockLevel} باز میشه' : def.description,
-                      style: const TextStyle(fontSize: 11.5),
-                    ),
-                    trailing: FilledButton(
-                      onPressed: canAfford
-                          ? () {
-                              Navigator.pop(ctx);
-                              controller.startPlacing(type);
-                            }
-                          : null,
-                      child: Text('🪙 ${def.cost}'),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        controller.startMoving(house);
+                      },
+                      icon: const Icon(Icons.open_with, size: 18),
+                      label: const Text('جابه‌جایی'),
                     ),
                   ),
-                );
-              }),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: house.level >= 9
+                          ? null
+                          : () {
+                              controller.upgradeStructure(house);
+                              Navigator.pop(ctx);
+                            },
+                      icon: const Icon(Icons.upgrade, size: 18),
+                      label: Text(
+                        house.level >= 9
+                            ? 'حداکثر سطح'
+                            : 'ارتقا (🪙 ${controller.upgradeCostFor(house)})',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
       );
     },
   );
+}
+
+void showBuildShopSheet(BuildContext context, FarmController controller) {
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: const Color(0xFFFDF8EC),
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    builder: (ctx) => _CategorizedBuildShop(controller: controller),
+  );
+}
+
+class _CategorizedBuildShop extends StatefulWidget {
+  final FarmController controller;
+
+  const _CategorizedBuildShop({required this.controller});
+
+  @override
+  State<_CategorizedBuildShop> createState() => _CategorizedBuildShopState();
+}
+
+class _CategorizedBuildShopState extends State<_CategorizedBuildShop> {
+  BuildCategory _selected = BuildCategory.housing;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.controller;
+    final items = kStructures.values
+        .where((s) => s.type != StructureType.farmhouse && s.category == _selected)
+        .toList();
+
+    return SafeArea(
+      child: SizedBox(
+        height: MediaQuery.of(context).size.height * 0.68,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          child: Column(
+            children: [
+              _sheetHandle(),
+              const Text(
+                '🔨 فروشگاه ساخت‌وساز دهکده سبز',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 38,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: BuildCategory.values.map((cat) {
+                    final active = cat == _selected;
+                    return Padding(
+                      padding: const EdgeInsets.only(left: 6),
+                      child: ChoiceChip(
+                        label: Text(
+                          cat.label,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.bold,
+                            color: active ? Colors.white : const Color(0xFF3E2723),
+                          ),
+                        ),
+                        selected: active,
+                        selectedColor: const Color(0xFF2E7D32),
+                        backgroundColor: const Color(0xFFEFEBE9),
+                        onSelected: (_) => setState(() => _selected = cat),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: items.length,
+                  itemBuilder: (context, i) {
+                    final def = items[i];
+                    final locked = c.level < def.unlockLevel;
+                    final built = c.countOfStructure(def.type);
+                    final cap = c.maxCountFor(def.type);
+                    final capped = !locked && built >= cap;
+                    final canBuy = !locked && !capped && c.coins >= def.cost;
+
+                    return Card(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      color: Colors.white,
+                      child: ListTile(
+                        leading: def.assetPath != null
+                            ? Image.asset(def.assetPath!, width: 44, height: 44)
+                            : Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: def.accentColor.withOpacity(0.15),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                alignment: Alignment.center,
+                                child: Text(def.emoji, style: const TextStyle(fontSize: 24)),
+                              ),
+                        title: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                def.name,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13.5,
+                                ),
+                              ),
+                            ),
+                            if (!locked)
+                              Text(
+                                '$built/$cap',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: capped ? Colors.red : const Color(0xFF2E7D32),
+                                ),
+                              ),
+                          ],
+                        ),
+                        subtitle: Text(
+                          locked
+                              ? '🔒 در سطح ${def.unlockLevel} باز میشه'
+                              : (capped
+                                  ? 'سقف این سطح پر شده — برای ساخت بیشتر سطحت رو بالا ببر'
+                                  : def.description),
+                          style: const TextStyle(fontSize: 11),
+                        ),
+                        trailing: FilledButton(
+                          onPressed: canBuy
+                              ? () {
+                                  Navigator.pop(context);
+                                  c.startPlacing(def.type);
+                                }
+                              : null,
+                          child: Text(
+                            locked ? '🔒' : '🪙 ${def.cost}',
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 void showOrdersSheet(BuildContext context, FarmController controller) {
@@ -1169,6 +1363,40 @@ void showBarnSheet(BuildContext context, FarmController controller) {
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 10),
+                  // Barn upgrade tools row (Axe, Nail, Plank)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF8E1),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFFFE082)),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: UpgradeToolId.values.map((t) {
+                        final def = kUpgradeTools[t]!;
+                        final have = controller.toolCount(t);
+                        final need = controller.barnToolsRequired;
+                        final ok = have >= need;
+                        return Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(def.emoji, style: const TextStyle(fontSize: 18)),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${def.name}: $have/$need',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.bold,
+                                color: ok ? const Color(0xFF2E7D32) : const Color(0xFF8D6E63),
+                              ),
+                            ),
+                          ],
+                        );
+                      }).toList(),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   if (entries.isEmpty)

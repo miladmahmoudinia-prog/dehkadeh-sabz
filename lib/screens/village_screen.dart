@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../models/farm_models.dart';
 import '../state/farm_controller.dart';
+import '../widgets/golden_pass_sheet.dart';
 import '../widgets/living_effects.dart';
 import '../widgets/village_sheets.dart';
 
@@ -46,7 +47,7 @@ class _VillageScreenState extends State<VillageScreen> {
 
   void _onStructureTap(PlacedStructure s) {
     final c = widget.controller;
-    if (c.placingType != null) return;
+    if (c.placingType != null || c.movingStructure != null) return;
 
     if (s.isReady(c.nowMs)) {
       c.harvestOrCollect(s);
@@ -62,12 +63,20 @@ class _VillageScreenState extends State<VillageScreen> {
       case StructureType.chickenCoop:
       case StructureType.cowBarn:
       case StructureType.kitchen:
+      case StructureType.basketWorkshop:
+      case StructureType.fishPond:
+      case StructureType.caspianPier:
         showProductionSheet(context, c, s);
         break;
       case StructureType.farmhouse:
         showFarmhouseSheet(context, c, s);
         break;
+      case StructureType.cottage:
+      case StructureType.porchHouse:
+        showHousingSheet(context, c, s);
+        break;
       case StructureType.orangeTree:
+        c.startMoving(s);
         break;
     }
   }
@@ -96,14 +105,21 @@ class _VillageScreenState extends State<VillageScreen> {
                 maxScale: max(2.2, minScale + 1.0),
                 boundaryMargin: EdgeInsets.zero,
                 child: GestureDetector(
-                  onTapUp: c.placingType == null
+                  onTapUp: (c.placingType == null && c.movingStructure == null)
                       ? null
                       : (details) {
                           final local = details.localPosition;
-                          c.confirmPlaceAt(
-                            local.dx / _mapSize,
-                            local.dy / _mapSize,
-                          );
+                          if (c.placingType != null) {
+                            c.confirmPlaceAt(
+                              local.dx / _mapSize,
+                              local.dy / _mapSize,
+                            );
+                          } else if (c.movingStructure != null) {
+                            c.confirmMoveAt(
+                              local.dx / _mapSize,
+                              local.dy / _mapSize,
+                            );
+                          }
                         },
                   child: SizedBox(
                     width: _mapSize,
@@ -122,7 +138,10 @@ class _VillageScreenState extends State<VillageScreen> {
                             .where((z) => !c.isZoneUnlocked(z.id))
                             .map((z) => _buildLockedZoneOverlay(z, c)),
                         // Micro-scale diverse villagers strolling around the village
-                        const MicroVillagersLayer(mapSize: _mapSize),
+                        MicroVillagersLayer(
+                          mapSize: _mapSize,
+                          onVillagerTap: (name) => c.chatWithVillager(name),
+                        ),
                         ...sorted.map((s) => _buildStructureOnMap(s, c)),
                         // Customer villagers with order speech bubbles (up to 3 active orders)
                         ...() {
@@ -153,6 +172,9 @@ class _VillageScreenState extends State<VillageScreen> {
                       if (c.placingType != null) ...[
                         const SizedBox(height: 8),
                         _buildPlacingBanner(c),
+                      ] else if (c.movingStructure != null) ...[
+                        const SizedBox(height: 8),
+                        _buildMovingBanner(c),
                       ] else if (c.tutorialHint.isNotEmpty) ...[
                         const SizedBox(height: 8),
                         _buildHintBanner(c.tutorialHint),
@@ -238,12 +260,53 @@ class _VillageScreenState extends State<VillageScreen> {
           fit: BoxFit.contain,
         ),
       );
-    } else {
+    } else if (def.assetPath != null) {
       visual = Image.asset(
         def.assetPath!,
         width: def.mapWidth,
         height: def.mapHeight,
         fit: BoxFit.contain,
+      );
+    } else {
+      visual = Container(
+        width: def.mapWidth * 0.86,
+        height: def.mapHeight * 0.82,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              def.accentColor.withOpacity(0.95),
+              const Color(0xFF1B4332),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: const Color(0xFFFFE082), width: 2),
+          boxShadow: const [
+            BoxShadow(color: Colors.black38, blurRadius: 8, offset: Offset(0, 4)),
+          ],
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(def.emoji, style: const TextStyle(fontSize: 34)),
+            const SizedBox(height: 2),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Text(
+                def.name,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
       );
     }
 
@@ -610,28 +673,107 @@ class _VillageScreenState extends State<VillageScreen> {
             ),
           ),
         ),
-        const SizedBox(width: 8),
-        // Coins pill
+        const SizedBox(width: 6),
+        // Population pill
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
           decoration: BoxDecoration(
             color: const Color(0xEE1B4332),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFFFD54F), width: 1.5),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFF81C784), width: 1.4),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('🪙', style: TextStyle(fontSize: 18)),
-              const SizedBox(width: 6),
+              const Text('👥', style: TextStyle(fontSize: 15)),
+              const SizedBox(width: 4),
+              Text(
+                '${c.population}',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 6),
+        // Coins & Gems pill
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+          decoration: BoxDecoration(
+            color: const Color(0xEE1B4332),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFFFD54F), width: 1.4),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('🪙', style: TextStyle(fontSize: 15)),
+              const SizedBox(width: 3),
               Text(
                 '${c.coins}',
                 style: const TextStyle(
                   color: Color(0xFFFFE082),
                   fontWeight: FontWeight.bold,
-                  fontSize: 15,
+                  fontSize: 13,
                 ),
               ),
+              const SizedBox(width: 8),
+              const Text('💎', style: TextStyle(fontSize: 14)),
+              const SizedBox(width: 2),
+              Text(
+                '${c.gems}',
+                style: const TextStyle(
+                  color: Color(0xFF81D4FA),
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 6),
+        // Golden Ticket / Season Pass button
+        InkWell(
+          onTap: () => showGoldenPassSheet(context, c),
+          borderRadius: BorderRadius.circular(18),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF8E24AA), Color(0xFFD81B60)],
+                  ),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: const Color(0xFFFFD54F), width: 1.5),
+                ),
+                child: const Text('🎫', style: TextStyle(fontSize: 16)),
+              ),
+              if (c.claimablePassRewardsCount > 0)
+                Positioned(
+                  top: -5,
+                  left: -5,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                    decoration: BoxDecoration(
+                      color: Colors.redAccent,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: Colors.white, width: 1.2),
+                    ),
+                    child: Text(
+                      '${c.claimablePassRewardsCount}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
@@ -682,6 +824,37 @@ class _VillageScreenState extends State<VillageScreen> {
           ),
           TextButton(
             onPressed: c.cancelPlacing,
+            style: TextButton.styleFrom(foregroundColor: const Color(0xFFFFE082)),
+            child: const Text('لغو'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMovingBanner(FarmController c) {
+    final name = kStructures[c.movingStructure!.type]!.name;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xF01565C0),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white, width: 1.5),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              '📍 روی زمین باز بزن تا «$name» منتقل بشه!',
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 12.5,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: c.cancelMoving,
             style: TextButton.styleFrom(foregroundColor: const Color(0xFFFFE082)),
             child: const Text('لغو'),
           ),
@@ -763,7 +936,7 @@ class _VillageScreenState extends State<VillageScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'پاداش ارتقا: +${c.level * 35} سکه 🪙\nمحصولات و ساختمون‌های جدید رو توی فروشگاه چک کن!',
+                'پاداش ارتقا: +${c.level * 45} سکه 🪙 و +2 الماس 💎\nمحصولات و ساختمون‌های جدید رو توی فروشگاه چک کن!',
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 13.5),
               ),

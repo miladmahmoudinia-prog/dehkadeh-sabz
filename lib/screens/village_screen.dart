@@ -80,7 +80,11 @@ class _VillageScreenState extends State<VillageScreen> {
       case StructureType.chickenCoop:
       case StructureType.cowBarn:
       case StructureType.goatPen:
+      case StructureType.dairy:
+      case StructureType.mill:
       case StructureType.kitchen:
+      case StructureType.grocery:
+      case StructureType.carpentry:
       case StructureType.basketWorkshop:
       case StructureType.fishPond:
       case StructureType.caspianPier:
@@ -1188,78 +1192,6 @@ class _VillageScreenState extends State<VillageScreen> {
       ),
     );
   }
-}
-
-class _ActionPill extends StatelessWidget {
-  final String emoji;
-  final String label;
-  final Color color;
-  final String? badge;
-  final VoidCallback onTap;
-
-  const _ActionPill({
-    required this.emoji,
-    required this.label,
-    required this.color,
-    this.badge,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(18),
-      onTap: onTap,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(emoji, style: const TextStyle(fontSize: 18)),
-                const SizedBox(width: 6),
-                Text(
-                  label,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (badge != null)
-            Positioned(
-              top: -6,
-              left: -6,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                decoration: BoxDecoration(
-                  color: Colors.redAccent,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white, width: 1.5),
-                ),
-                child: Text(
-                  badge!,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 
   Widget _buildGardenEditBottomBar(FarmController c) {
     final s = c.movingStructure;
@@ -1295,7 +1227,7 @@ class _ActionPill extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'جابه‌جایی ${def.nameFa}',
+                      'جابه‌جایی ${def.name}',
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -1427,7 +1359,7 @@ class _ActionPill extends StatelessWidget {
                       ),
                     ),
                     child: Text(
-                      '${item.emoji} ${item.nameFa}: $have/${entry.value}',
+                      '${item.emoji} ${item.name}: $have/${entry.value}',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 12,
@@ -1523,7 +1455,7 @@ class _ActionPill extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      def.nameFa,
+                      def.name,
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -1570,6 +1502,79 @@ class _ActionPill extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ActionPill extends StatelessWidget {
+  final String emoji;
+  final String label;
+  final Color color;
+  final String? badge;
+  final VoidCallback onTap;
+
+  const _ActionPill({
+    required this.emoji,
+    required this.label,
+    required this.color,
+    this.badge,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: onTap,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(emoji, style: const TextStyle(fontSize: 18)),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (badge != null)
+            Positioned(
+              top: -6,
+              left: -6,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: Colors.redAccent,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.white, width: 1.5),
+                ),
+                child: Text(
+                  badge!,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
 }
 
 class _PlotTileWidget extends StatelessWidget {

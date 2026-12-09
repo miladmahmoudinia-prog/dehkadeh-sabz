@@ -1,0 +1,40 @@
+name: Build Unity Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - rebuild/unity-production-foundation
+    paths:
+      - 'unity-client/**'
+      - '.github/workflows/unity-android.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Build Unity Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build APK with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: unity-client
+          targetPlatform: Android
+          buildMethod: DehkadehSabz.Editor.AndroidBuild.Build
+          customParameters: -logFile -
+          versioning: None
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dehkadeh-sabz-unity-android-apk
+          path: unity-client/Build/Android/dehkadeh-sabz.apk
+          if-no-files-found: error
+          retention-days: 30

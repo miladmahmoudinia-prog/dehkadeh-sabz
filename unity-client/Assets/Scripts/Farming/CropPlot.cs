@@ -21,9 +21,11 @@ namespace DehkadehSabz.Client.Farming
         [SerializeField] private string plotId;
         [SerializeField] private CropDefinition crop;
         [SerializeField] private long plantedAtUnixSeconds;
+        private string lastHarvestCropId;
 
         public string PlotId => plotId;
         public CropDefinition Crop => crop;
+        public string LastHarvestCropId => lastHarvestCropId;
         public bool IsPlanted => crop != null && plantedAtUnixSeconds > 0;
         public float GrowthProgress01
         {
@@ -66,6 +68,7 @@ namespace DehkadehSabz.Client.Farming
             if (!IsReadyToHarvest)
                 return false;
 
+            lastHarvestCropId = crop.CropId;
             amount = UnityEngine.Random.Range(crop.MinimumYield, crop.MaximumYield + 1);
             crop = null;
             plantedAtUnixSeconds = 0;

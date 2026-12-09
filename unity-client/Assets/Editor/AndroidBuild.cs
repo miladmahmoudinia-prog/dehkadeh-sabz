@@ -1,5 +1,6 @@
 using System.IO;
 using UnityEditor;
+using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -48,7 +49,7 @@ namespace DehkadehSabz.Editor
                 options = BuildOptions.None
             };
             BuildReport report = BuildPipeline.BuildPlayer(options);
-            if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+            if (report.summary.result != BuildResult.Succeeded)
                 throw new System.Exception("Android build failed: " + report.summary.result);
             Debug.Log("Android APK created: " + output);
         }

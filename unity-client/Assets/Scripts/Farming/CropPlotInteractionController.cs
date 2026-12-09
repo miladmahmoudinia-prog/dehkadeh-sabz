@@ -80,16 +80,10 @@ namespace DehkadehSabz.Client.Farming
 
             if (plot.TryHarvest(out int amount))
             {
-                inventory.Add(plot.Crop == null ? GetLastHarvestCropId(plot) : plot.Crop.CropId, amount);
+                inventory.Add(plot.LastHarvestCropId, amount);
                 Debug.Log("برداشت انجام شد: " + amount, plot);
             }
         }
 
-        // CropPlot clears its active crop on harvest, so the item ID is captured
-        // immediately before calling TryHarvest in the helper below.
-        private string GetLastHarvestCropId(CropPlot plot)
-        {
-            return plot.LastHarvestCropId;
-        }
     }
 }

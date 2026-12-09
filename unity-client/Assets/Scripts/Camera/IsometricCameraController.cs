@@ -9,7 +9,7 @@ namespace DehkadehSabz.Client.Camera
     [DisallowMultipleComponent]
     public sealed class IsometricCameraController : MonoBehaviour
     {
-        [SerializeField] private Camera targetCamera;
+        [SerializeField] private UnityEngine.Camera targetCamera;
         [SerializeField, Min(0.1f)] private float minimumZoom = 5f;
         [SerializeField, Min(0.1f)] private float maximumZoom = 12f;
         [SerializeField, Min(0.1f)] private float zoomSensitivity = 0.02f;
@@ -21,7 +21,7 @@ namespace DehkadehSabz.Client.Camera
         private void Awake()
         {
             if (targetCamera == null)
-                targetCamera = GetComponent<Camera>();
+                targetCamera = GetComponent<UnityEngine.Camera>();
 
             if (targetCamera == null)
                 targetCamera = UnityEngine.Camera.main;

@@ -59,7 +59,10 @@ namespace DehkadehSabz.Client.Farming
 
             GameObject prefab = changedPlot.Crop.GetStagePrefab(changedPlot.GrowthStage);
             if (prefab != null)
+            {
                 currentVisual = Instantiate(prefab, visualRoot, false);
+                currentVisual.SetActive(true);
+            }
         }
     }
 }

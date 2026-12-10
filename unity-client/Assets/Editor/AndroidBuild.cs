@@ -14,6 +14,7 @@ namespace DehkadehSabz.Editor
 
         public static void Build()
         {
+            AnimalAssetPipeline.BuildPrefabs();
             Directory.CreateDirectory("Assets/Scenes");
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             GameObject root = new GameObject("Dehkadeh Sabz - Village");

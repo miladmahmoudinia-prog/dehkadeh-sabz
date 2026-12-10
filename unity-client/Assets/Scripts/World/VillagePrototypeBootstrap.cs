@@ -40,19 +40,7 @@ namespace DehkadehSabz.Client.World
             Make(PrimitiveType.Cube, "Village lane", new Vector3(0, 0.015f, -1.0f), new Vector3(18, 0.06f, 1.4f), path);
             Make(PrimitiveType.Cube, "Caspian stream", new Vector3(0, -0.005f, 6.3f), new Vector3(18, 0.08f, 2.2f), water);
 
-            // A compact set of crop plots in front of the farmhouse.
-            for (int row = 0; row < 3; row++)
-            for (int col = 0; col < 4; col++)
-            {
-                float x = -5.0f + col * 1.45f;
-                float z = -4.7f + row * 1.05f;
-                Make(PrimitiveType.Cube, "Crop plot", new Vector3(x, 0.12f, z), new Vector3(1.25f, 0.22f, 0.82f), soil);
-                for (int plant = 0; plant < 4; plant++)
-                {
-                    float px = x - 0.42f + plant * 0.28f;
-                    Make(PrimitiveType.Capsule, "Crop sprout", new Vector3(px, 0.38f, z), new Vector3(0.10f, 0.22f, 0.10f), crop);
-                }
-            }
+            // Real interactive plots are created by VillageGameplayBootstrap.
 
             BuildHouse(new Vector3(1.0f, 0, 1.5f), plaster, wood, roof);
             BuildBarn(new Vector3(6.0f, 0, -1.8f), wood, roof);

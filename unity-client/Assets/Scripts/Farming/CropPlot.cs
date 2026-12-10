@@ -51,6 +51,11 @@ namespace DehkadehSabz.Client.Farming
 
         public event Action<CropPlot> StateChanged;
 
+        public void Initialize(string stablePlotId)
+        {
+            plotId = stablePlotId;
+        }
+
         public bool TryPlant(CropDefinition definition)
         {
             if (IsPlanted || definition == null)

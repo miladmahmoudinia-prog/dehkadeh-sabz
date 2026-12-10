@@ -7,6 +7,10 @@ on:
     paths:
       - 'tools/3d/**'
       - '.github/workflows/generate-3d-assets.yml'
+concurrency:
+  group: 3d-assets-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 jobs:

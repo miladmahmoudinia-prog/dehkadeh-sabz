@@ -5,6 +5,8 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using DehkadehSabz.Client.World;
+using DehkadehSabz.Client.Core.Bootstrap;
+using DehkadehSabz.Client.Core.Quality;
 
 namespace DehkadehSabz.Editor
 {
@@ -18,6 +20,8 @@ namespace DehkadehSabz.Editor
             Directory.CreateDirectory("Assets/Scenes");
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             GameObject root = new GameObject("Dehkadeh Sabz - Village");
+            root.AddComponent<GameBootstrap>();
+            root.AddComponent<DeviceQualityController>();
             root.AddComponent<VillagePrototypeBootstrap>();
             root.AddComponent<VillageGameplayBootstrap>();
             EditorSceneManager.SaveScene(scene, ScenePath);

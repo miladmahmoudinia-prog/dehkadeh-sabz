@@ -105,6 +105,18 @@ namespace DehkadehSabz.Client.World
 
         private void BuildAnimal(Vector3 position, Color color, FarmAnimalMotion.Species species)
         {
+            string resourcePath = species == FarmAnimalMotion.Species.Cow
+                ? "Animals/Cow_Animated" : "Animals/Chicken_Animated";
+            GameObject importedPrefab = Resources.Load<GameObject>(resourcePath);
+            if (importedPrefab != null)
+            {
+                GameObject imported = Instantiate(importedPrefab, position, Quaternion.identity, worldRoot);
+                imported.name = species == FarmAnimalMotion.Species.Cow ? "Cow - Rigged" : "Chicken - Rigged";
+                imported.transform.localScale = species == FarmAnimalMotion.Species.Cow ? Vector3.one : Vector3.one * 0.62f;
+                return;
+            }
+
+            // Keep the primitive prototype as a visible fallback when generated FBX assets are absent.
             GameObject animal = new GameObject(species == FarmAnimalMotion.Species.Cow ? "Cow Prototype" : "Chicken Prototype");
             animal.transform.SetParent(worldRoot, false);
             animal.transform.localPosition = position;

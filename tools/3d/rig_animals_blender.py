@@ -221,7 +221,21 @@ def export_rigged(arm, objects, path):
         export_skins=True,
         export_apply=True
     )
+    fbx_path = os.path.splitext(path)[0] + ".fbx"
+    bpy.ops.export_scene.fbx(
+        filepath=fbx_path,
+        use_selection=True,
+        object_types={"ARMATURE", "MESH"},
+        add_leaf_bones=False,
+        bake_anim=True,
+        bake_anim_use_nla_strips=True,
+        bake_anim_use_all_actions=True,
+        bake_anim_force_startend_keying=True,
+        axis_forward="-Z",
+        axis_up="Y"
+    )
     print("RIGGED_EXPORT", path, os.path.getsize(path))
+    print("UNITY_FBX_EXPORT", fbx_path, os.path.getsize(fbx_path))
 
 def process(input_path, output_path, species):
     bpy.ops.wm.read_factory_settings(use_empty=True)

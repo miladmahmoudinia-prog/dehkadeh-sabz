@@ -221,7 +221,6 @@ def export_rigged(arm, objects, path):
     fbx_path = os.path.splitext(path)[0] + ".fbx"
     bpy.ops.export_scene.fbx(
         filepath=fbx_path,
-        use_selection=True,
         object_types={"ARMATURE", "MESH"},
         add_leaf_bones=False,
         bake_anim=True,

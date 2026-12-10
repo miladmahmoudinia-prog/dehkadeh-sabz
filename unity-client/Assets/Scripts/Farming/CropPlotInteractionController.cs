@@ -27,6 +27,8 @@ namespace DehkadehSabz.Client.Farming
 
         private void Update()
         {
+            if (inputCamera == null) inputCamera = UnityEngine.Camera.main;
+
             if (Input.touchCount > 0)
             {
                 Touch touch = Input.GetTouch(0);

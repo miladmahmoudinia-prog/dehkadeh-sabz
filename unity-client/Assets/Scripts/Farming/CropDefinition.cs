@@ -24,6 +24,16 @@ namespace DehkadehSabz.Client.Farming
         [Min(1)] [SerializeField] private int minimumYield = 1;
         [Min(1)] [SerializeField] private int maximumYield = 3;
 
+        public void ConfigureRuntime(string id, string label, float growthSeconds, GameObject[] stagePrefabs, int minYield = 1, int maxYield = 3)
+        {
+            cropId = id;
+            displayName = label;
+            growthDurationSeconds = Mathf.Max(1f, growthSeconds);
+            growthStagePrefabs = stagePrefabs;
+            minimumYield = Mathf.Max(1, minYield);
+            maximumYield = Mathf.Max(minimumYield, maxYield);
+        }
+
         public string CropId => cropId;
         public string DisplayName => displayName;
         public float GrowthDurationSeconds => Mathf.Max(1f, growthDurationSeconds);

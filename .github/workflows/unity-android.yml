@@ -32,15 +32,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y blender
 
-      - name: Install NumPy into Blender Python
-        run: |
-          blender --background --python-expr "import bpy, subprocess; p=bpy.app.binary_path_python; print('BLENDER_PYTHON', p); subprocess.check_call([p, '-m', 'ensurepip', '--upgrade']); subprocess.check_call([p, '-m', 'pip', 'install', 'numpy'])"
+      - name: Install NumPy for Blender
+        run: sudo apt-get install -y python3-numpy
 
       - name: Generate and rig animals into Unity project
         run: |
           mkdir -p unity-client/Assets/Art/Models/Animals/Generated
           python tools/3d/generate_animals.py --output unity-client/Assets/Art/Models/Animals/Generated
-          blender --background --python tools/3d/rig_animals_blender.py -- --input-dir unity-client/Assets/Art/Models/Animals/Generated --output-dir unity-client/Assets/Art/Models/Animals/Generated
+          PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python tools/3d/rig_animals_blender.py -- --input-dir unity-client/Assets/Art/Models/Animals/Generated --output-dir unity-client/Assets/Art/Models/Animals/Generated
 
       - name: Build APK with Unity
         uses: game-ci/unity-builder@v4

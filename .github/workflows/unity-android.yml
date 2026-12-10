@@ -1,0 +1,73 @@
+name: Build Unity Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - rebuild/unity-production-foundation
+    paths:
+      - 'unity-client/**'
+      - 'tools/3d/**'
+      - '.github/workflows/unity-android.yml'
+
+concurrency:
+  group: unity-android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Build Unity Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python for procedural animal assets
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install model generation tools
+        run: |
+          python -m pip install --upgrade pip trimesh numpy scipy
+          sudo apt-get update
+          sudo apt-get install -y blender
+
+      - name: Install NumPy for Blender
+        run: sudo apt-get install -y python3-numpy
+
+      - name: Generate Gilani farmhouse and export Unity FBX
+        run: |
+          mkdir -p unity-client/Assets/Resources/Environment/Generated
+          python tools/3d/generate_gilani_farmhouse.py unity-client/Assets/Resources/Environment/Generated/gilani_farmhouse.glb
+          PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python tools/3d/export_static_model_blender.py -- --input unity-client/Assets/Resources/Environment/Generated/gilani_farmhouse.glb --output unity-client/Assets/Resources/Environment/Generated/gilani_farmhouse.fbx
+
+      - name: Generate and rig animals into Unity project
+        run: |
+          mkdir -p unity-client/Assets/Art/Models/Animals/Generated
+          python tools/3d/generate_animals.py --output unity-client/Assets/Art/Models/Animals/Generated
+          PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python tools/3d/rig_animals_blender.py -- --input-dir unity-client/Assets/Art/Models/Animals/Generated --output-dir unity-client/Assets/Art/Models/Animals/Generated
+
+      - name: Build APK with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity-client
+          targetPlatform: Android
+          buildMethod: DehkadehSabz.Editor.AndroidBuild.Build
+          customParameters: -logFile -
+          versioning: None
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dehkadeh-sabz-unity-android-apk
+          path: unity-client/Build/Android/dehkadeh-sabz.apk
+          if-no-files-found: error
+          retention-days: 30

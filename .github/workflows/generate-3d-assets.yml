@@ -1,0 +1,51 @@
+name: Generate 3D Art Assets
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - rebuild/unity-production-foundation
+    paths:
+      - 'tools/3d/**'
+      - '.github/workflows/generate-3d-assets.yml'
+concurrency:
+  group: 3d-assets-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install model generation dependencies
+        run: python -m pip install --upgrade pip trimesh numpy scipy
+      - name: Prepare output directory
+        run: mkdir -p Build/3D
+      - name: Generate Gilani farmhouse
+        run: python tools/3d/generate_gilani_farmhouse.py Build/3D/gilani_farmhouse.glb
+      - name: Generate cow and chicken
+        run: python tools/3d/generate_animals.py --output Build/3D/Animals
+      - name: Install Blender for animal rigging
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+      - name: Install NumPy for Blender
+        run: sudo apt-get install -y python3-numpy
+      - name: Export farmhouse FBX
+        run: |
+          PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python tools/3d/export_static_model_blender.py -- --input Build/3D/gilani_farmhouse.glb --output Build/3D/gilani_farmhouse.fbx
+      - name: Rig animals and create animation clips
+        run: |
+          mkdir -p Build/3D/Rigged
+          PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python tools/3d/rig_animals_blender.py -- --input-dir Build/3D/Animals --output-dir Build/3D/Rigged
+      - name: Upload all GLB models
+        uses: actions/upload-artifact@v4
+        with:
+          name: dehkadeh-sabz-3d-models
+          path: Build/3D/**
+          if-no-files-found: error
+          retention-days: 30

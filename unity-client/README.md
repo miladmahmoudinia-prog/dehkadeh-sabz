@@ -7,8 +7,9 @@
 - فایل نسخه Unity و Package Manifest اضافه شده‌اند.
 - مولد محیط اولیه سه‌بعدی، خانه روستایی، انبار، کرت‌های آزمایشی، درخت و آبراه را در زمان اجرا می‌سازد.
 - حیوانات نمونه داخل صحنه Greybox با ساختار سلسله‌مراتبی و حرکت Idle ساده اجرا می‌شوند.
-- Pipeline مدل‌سازی، فایل‌های GLB گاو و مرغ را با Blender به ریگ استخوانی و کلیپ‌های Cow_Idle / Cow_Walk / Cow_Eat و Chicken_Idle / Chicken_Walk / Chicken_Peck / Chicken_WingFlap تبدیل می‌کند. خروجی این مرحله در Artifacts با نام dehkadeh-sabz-3d-models قرار می‌گیرد؛ تا سبز شدن Workflow، صحت فایل‌های ریگ‌شده تأییدشده محسوب نمی‌شود.
-- اسکریپت FarmAnimalMotion فقط انیمیشن جایگزین داخل Greybox است؛ برای مدل‌های ریگ‌شده باید Animator Controller و واردسازی GLB به پروژه Unity تکمیل شود.
+- Pipeline مدل‌سازی، فایل‌های گاو و مرغ را در Blender ریگ می‌کند و خروجی GLB و FBX همراه با کلیپ‌های Cow_Idle / Cow_Walk / Cow_Eat و Chicken_Idle / Chicken_Walk / Chicken_Peck / Chicken_WingFlap می‌سازد.
+- Workflow ساخت Unity همین FBXها را داخل پروژه تولید می‌کند؛ `AnimalAssetPipeline` آن‌ها را به Prefab و Animator Controller تبدیل می‌کند و محیط دهکده در صورت وجود Prefab از مدل ریگ‌شده استفاده می‌کند.
+- در بازی می‌توان از `FarmAnimalController.Walk()`, `Eat()` و `Idle()` برای تغییر حالت حیوان استفاده کرد. اسکریپت `FarmAnimalMotion` فقط fallback ساده Greybox است.
 - کنترل دوربین ایزومتریک با کشیدن صفحه و pinch zoom وجود دارد.
 - اسکریپت Editor صحنه نمونه را تولید و APK اندروید را می‌سازد.
 - Workflow جداگانه GitHub Actions برای ساخت APK اضافه شده است.

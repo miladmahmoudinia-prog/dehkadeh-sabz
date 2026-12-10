@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace DehkadehSabz.Client.Farming
 {
@@ -60,6 +61,12 @@ namespace DehkadehSabz.Client.Farming
 
         private void TryInteract(Vector2 screenPosition)
         {
+            if (EventSystem.current != null)
+            {
+                int pointerId = Input.touchCount > 0 ? Input.GetTouch(0).fingerId : -1;
+                if (EventSystem.current.IsPointerOverGameObject(pointerId)) return;
+            }
+
             if (inputCamera == null || inventory == null)
                 return;
 

@@ -16,6 +16,12 @@ namespace DehkadehSabz.Client.Farming
         private CropDefinition displayedCrop;
         private int displayedStage = int.MinValue;
 
+        public void Configure(CropPlot cropPlot, Transform root)
+        {
+            plot = cropPlot;
+            visualRoot = root;
+        }
+
         private void Awake()
         {
             if (plot == null)

@@ -83,6 +83,7 @@ namespace DehkadehSabz.Client.World
                 GameObject detailedHouse = Instantiate(preparedFarmhouse, p, Quaternion.identity, worldRoot);
                 detailedHouse.name = "Gilani Farmhouse - Prepared Model";
                 detailedHouse.transform.localScale = Vector3.one * 0.48f;
+                ApplyFarmhouseMaterials(detailedHouse);
                 return;
             }
 
@@ -119,16 +120,85 @@ namespace DehkadehSabz.Client.World
             Make(PrimitiveType.Cylinder, "Tree trunk", p + new Vector3(0, 1.05f, 0), new Vector3(0.25f, 1.05f, 0.25f), trunk);
             Make(PrimitiveType.Cylinder, "Tree branch left", p + new Vector3(-0.38f, 1.65f, 0), new Vector3(0.12f, 0.72f, 0.12f), trunk).transform.rotation = Quaternion.Euler(0, 0, -35);
             Make(PrimitiveType.Cylinder, "Tree branch right", p + new Vector3(0.38f, 1.72f, 0.08f), new Vector3(0.12f, 0.68f, 0.12f), trunk).transform.rotation = Quaternion.Euler(0, 0, 32);
-            Make(PrimitiveType.Sphere, "Tree canopy center", p + new Vector3(0, 2.45f, 0), new Vector3(1.18f, 1.25f, 1.12f), foliage);
-            Make(PrimitiveType.Sphere, "Tree canopy left", p + new Vector3(-0.72f, 2.18f, -0.10f), new Vector3(0.88f, 0.90f, 0.88f), leafDark);
-            Make(PrimitiveType.Sphere, "Tree canopy right", p + new Vector3(0.70f, 2.28f, 0.08f), new Vector3(0.92f, 0.96f, 0.92f), leafLight);
-            Make(PrimitiveType.Sphere, "Tree canopy top", p + new Vector3(-0.12f, 3.05f, 0.02f), new Vector3(0.82f, 0.78f, 0.82f), foliage);
+            BuildFoliageCluster("Tree crown center", p + new Vector3(0, 2.55f, 0), new Vector3(1.05f, 0.88f, 0.95f), foliage, 2);
+            BuildFoliageCluster("Tree crown left", p + new Vector3(-0.62f, 2.28f, -0.12f), new Vector3(0.72f, 0.66f, 0.72f), leafDark, 5);
+            BuildFoliageCluster("Tree crown right", p + new Vector3(0.64f, 2.34f, 0.10f), new Vector3(0.78f, 0.70f, 0.76f), leafLight, 8);
+            BuildFoliageCluster("Tree crown top", p + new Vector3(-0.10f, 3.12f, 0.02f), new Vector3(0.68f, 0.62f, 0.68f), foliage, 11);
             if (Mathf.Abs(p.x) < 6.5f)
             {
                 Make(PrimitiveType.Sphere, "Orange fruit", p + new Vector3(-0.48f, 2.18f, -0.58f), Vector3.one * 0.16f, fruit);
                 Make(PrimitiveType.Sphere, "Orange fruit", p + new Vector3(0.48f, 2.50f, 0.48f), Vector3.one * 0.14f, fruit);
                 Make(PrimitiveType.Sphere, "Orange fruit", p + new Vector3(0.12f, 1.98f, 0.62f), Vector3.one * 0.13f, fruit);
             }
+        }
+
+        private void ApplyFarmhouseMaterials(GameObject root)
+        {
+            Material plaster = Mat("Farmhouse warm plaster", new Color(0.82f, 0.72f, 0.56f));
+            Material timber = Mat("Farmhouse dark timber", new Color(0.25f, 0.14f, 0.09f));
+            Material roof = Mat("Farmhouse terracotta", new Color(0.48f, 0.16f, 0.11f));
+            Material roofLight = Mat("Farmhouse roof tiles", new Color(0.66f, 0.27f, 0.18f));
+            Material stone = Mat("Farmhouse stone", new Color(0.38f, 0.37f, 0.31f));
+            Material glass = Mat("Farmhouse window glass", new Color(0.18f, 0.38f, 0.43f));
+            Material green = Mat("Farmhouse shutters", new Color(0.20f, 0.34f, 0.20f));
+            foreach (Renderer renderer in root.GetComponentsInChildren<Renderer>(true))
+            {
+                string n = renderer.gameObject.name.ToLowerInvariant();
+                Material chosen = plaster;
+                if (n.Contains("roof_tile") || n.Contains("ridge_cap")) chosen = roofLight;
+                else if (n.Contains("roof")) chosen = roof;
+                else if (n.Contains("glass") || n.Contains("window")) chosen = glass;
+                else if (n.Contains("stone") || n.Contains("foundation") || n.Contains("step")) chosen = stone;
+                else if (n.Contains("green") || n.Contains("shutter")) chosen = green;
+                else if (n.Contains("timber") || n.Contains("post") || n.Contains("beam") ||
+                         n.Contains("door") || n.Contains("porch") || n.Contains("rafter") ||
+                         n.Contains("railing") || n.Contains("baluster") || n.Contains("barrel") ||
+                         n.Contains("flower_box")) chosen = timber;
+                renderer.sharedMaterial = chosen;
+            }
+        }
+
+        private void BuildFoliageCluster(string objectName, Vector3 position, Vector3 scale, Material material, int seed)
+        {
+            const int rings = 5;
+            const int segments = 9;
+            Vector3[] vertices = new Vector3[(rings + 1) * segments];
+            int[] triangles = new int[rings * segments * 6];
+            for (int ring = 0; ring <= rings; ring++)
+            {
+                float latitude = Mathf.PI * ring / rings;
+                for (int segment = 0; segment < segments; segment++)
+                {
+                    float longitude = 2f * Mathf.PI * segment / segments;
+                    float wobble = 1f + 0.075f * Mathf.Sin((segment + seed) * 2.1f + ring);
+                    float x = Mathf.Sin(latitude) * Mathf.Cos(longitude) * wobble;
+                    float y = Mathf.Cos(latitude) * (1f + 0.04f * Mathf.Sin(seed + segment));
+                    float z = Mathf.Sin(latitude) * Mathf.Sin(longitude) * wobble;
+                    vertices[ring * segments + segment] = new Vector3(x, y, z);
+                }
+            }
+            int t = 0;
+            for (int ring = 0; ring < rings; ring++)
+            for (int segment = 0; segment < segments; segment++)
+            {
+                int a = ring * segments + segment;
+                int b = ring * segments + (segment + 1) % segments;
+                int d = (ring + 1) * segments + segment;
+                int e = (ring + 1) * segments + (segment + 1) % segments;
+                triangles[t++] = a; triangles[t++] = d; triangles[t++] = b;
+                triangles[t++] = b; triangles[t++] = d; triangles[t++] = e;
+            }
+            Mesh mesh = new Mesh();
+            mesh.name = objectName + " Mesh";
+            mesh.vertices = vertices;
+            mesh.triangles = triangles;
+            mesh.RecalculateNormals();
+            GameObject cluster = new GameObject(objectName);
+            cluster.transform.SetParent(worldRoot, false);
+            cluster.transform.position = position;
+            cluster.transform.localScale = scale;
+            cluster.AddComponent<MeshFilter>().sharedMesh = mesh;
+            cluster.AddComponent<MeshRenderer>().sharedMaterial = material;
         }
 
         private void BuildBush(Vector3 p, Material foliage)
@@ -243,9 +313,12 @@ namespace DehkadehSabz.Client.World
                 cameraObject.AddComponent<AudioListener>();
             }
             camera.orthographic = true;
-            camera.orthographicSize = 10.5f;
-            camera.transform.position = new Vector3(0, 15, -17);
-            camera.transform.rotation = Quaternion.Euler(42, 0, 0);
+            float aspect = (float)Screen.width / Mathf.Max(1, Screen.height);
+            camera.orthographicSize = aspect >= 1.6f ? 7.0f : 9.2f;
+            camera.transform.position = new Vector3(0, 17, -19);
+            camera.transform.rotation = Quaternion.Euler(46, 0, 0);
+            camera.nearClipPlane = 0.1f;
+            camera.farClipPlane = 150f;
             IsometricCameraController controller = camera.GetComponent<IsometricCameraController>();
             if (controller == null) controller = camera.gameObject.AddComponent<IsometricCameraController>();
         }

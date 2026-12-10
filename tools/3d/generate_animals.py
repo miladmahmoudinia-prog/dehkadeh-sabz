@@ -46,7 +46,6 @@ def cow():
     s.add_geometry(rod('tail',(-1.03,0,1.68),(-1.35,0,1.05),.035,'cream'))
     e('tail tuft',(-1.38,0,.98),(.08,.07,.18),'black'); e('udder',(-.05,0,.96),(.27,.25,.19),'pink')
     for x in [-.20,-.06,.08,.20]: s.add_geometry(rod('teat',(x,0,.91),(x,0,.78),.035,'pink',10))
-    e('ground',(0,0,-.12),(1.8,1.1,.08),'grass')
     s.metadata.update(asset='Dehkadeh Sabz stylized-realistic cow',forward_axis='+X'); return s
 def chicken():
     s=trimesh.Scene()
@@ -63,7 +62,6 @@ def chicken():
         s.add_geometry(rod('shank',(.12,y,.48),(.12,y,.12),.035,'orange',10))
         s.add_geometry(rod('middle toe',(.12,y,.12),(.32,y,.08),.025,'orange',8))
         s.add_geometry(rod('outer toe',(.12,y,.12),(.03,y+(.09 if y>0 else -.09),.08),.023,'orange',8))
-    e('ground',(0,0,-.04),(.95,.75,.07),'grass')
     s.metadata.update(asset='Dehkadeh Sabz stylized-realistic hen',forward_axis='+X'); return s
 if __name__ == '__main__':
     p=argparse.ArgumentParser(); p.add_argument('--output',default='.')

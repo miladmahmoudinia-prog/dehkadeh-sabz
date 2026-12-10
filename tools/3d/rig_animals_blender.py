@@ -257,4 +257,8 @@ def main():
         process(source, target, species)
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as exc:
+        print("ANIMAL_RIGGING_FAILED:", repr(exc), file=sys.stderr)
+        sys.exit(1)

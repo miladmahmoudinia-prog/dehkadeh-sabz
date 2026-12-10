@@ -221,7 +221,6 @@ def export_rigged(arm, objects, path):
     fbx_path = os.path.splitext(path)[0] + ".fbx"
     bpy.ops.export_scene.fbx(
         filepath=fbx_path,
-        add_leaf_bones=False,
         axis_forward="-Z",
         axis_up="Y"
     )
@@ -256,7 +255,6 @@ def patch_blender_501_fbx_exporter():
         "bake_anim_step": 1.0,
         "bake_anim_simplify_factor": 1.0,
         "use_selection": False,
-        "add_leaf_bones": False,
     }
     for name, value in defaults.items():
         if not hasattr(operator, name):

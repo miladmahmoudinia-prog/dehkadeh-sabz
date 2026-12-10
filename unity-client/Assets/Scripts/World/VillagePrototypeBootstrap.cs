@@ -1,5 +1,6 @@
 using UnityEngine;
 using DehkadehSabz.Client.Camera;
+using DehkadehSabz.Client.Animals;
 
 namespace DehkadehSabz.Client.World
 {
@@ -68,8 +69,8 @@ namespace DehkadehSabz.Client.World
             }
             Make(PrimitiveType.Cube, "Footbridge deck", new Vector3(0, 0.22f, 6.3f), new Vector3(2.6f, 0.18f, 2.7f), wood);
 
-            BuildAnimal(new Vector3(7.0f, 0.55f, 0.4f), new Color(0.88f, 0.84f, 0.72f));
-            BuildAnimal(new Vector3(8.0f, 0.48f, -0.1f), new Color(0.72f, 0.34f, 0.22f));
+            BuildAnimal(new Vector3(7.0f, 0.55f, 0.4f), new Color(0.88f, 0.84f, 0.72f), FarmAnimalMotion.Species.Cow);
+            BuildAnimal(new Vector3(8.0f, 0.48f, -0.1f), new Color(0.72f, 0.34f, 0.22f), FarmAnimalMotion.Species.Chicken);
 
             SetupCamera();
             SetupLighting();
@@ -102,13 +103,50 @@ namespace DehkadehSabz.Client.World
             Make(PrimitiveType.Sphere, "Tree canopy detail", p + new Vector3(0.55f, 2.2f, 0.15f), Vector3.one, foliage);
         }
 
-        private void BuildAnimal(Vector3 p, Color color)
+        private void BuildAnimal(Vector3 position, Color color, FarmAnimalMotion.Species species)
         {
-            Material coat = Mat("Animal coat", color);
-            Make(PrimitiveType.Capsule, "Animal body", p, new Vector3(0.55f, 0.42f, 0.95f), coat);
-            Make(PrimitiveType.Sphere, "Animal head", p + new Vector3(0, 0.38f, -0.62f), new Vector3(0.42f, 0.42f, 0.42f), coat);
-            for (int i = 0; i < 4; i++)
-                Make(PrimitiveType.Cylinder, "Animal leg", p + new Vector3(i % 2 == 0 ? -0.22f : 0.22f, -0.38f, i < 2 ? -0.3f : 0.3f), new Vector3(0.07f, 0.35f, 0.07f), coat);
+            GameObject animal = new GameObject(species == FarmAnimalMotion.Species.Cow ? "Cow Prototype" : "Chicken Prototype");
+            animal.transform.SetParent(worldRoot, false);
+            animal.transform.localPosition = position;
+            animal.transform.localScale = species == FarmAnimalMotion.Species.Cow ? Vector3.one : Vector3.one * 0.62f;
+
+            Material coat = Mat(species == FarmAnimalMotion.Species.Cow ? "Cow coat" : "Hen feathers", color);
+            Material dark = Mat("Animal details", new Color(0.18f, 0.15f, 0.12f));
+            Transform body = MakePart(PrimitiveType.Capsule, "Body", animal.transform,
+                new Vector3(0, 0, 0), species == FarmAnimalMotion.Species.Cow ? new Vector3(0.58f, 0.48f, 0.95f) : new Vector3(0.48f, 0.42f, 0.62f), coat).transform;
+            Transform head = MakePart(PrimitiveType.Sphere, "Head", animal.transform,
+                new Vector3(0, 0.38f, -0.62f), species == FarmAnimalMotion.Species.Cow ? new Vector3(0.42f, 0.42f, 0.42f) : new Vector3(0.32f, 0.32f, 0.32f), coat).transform;
+            Transform tail = MakePart(PrimitiveType.Cylinder, "Tail", animal.transform,
+                new Vector3(0, 0.12f, 0.72f), new Vector3(0.045f, 0.24f, 0.045f), dark).transform;
+
+            Transform[] legs = new Transform[4];
+            for (int i = 0; i < legs.Length; i++)
+            {
+                float x = i % 2 == 0 ? -0.23f : 0.23f;
+                float z = i < 2 ? -0.30f : 0.30f;
+                GameObject pivot = new GameObject("Leg Pivot " + i);
+                pivot.transform.SetParent(animal.transform, false);
+                pivot.transform.localPosition = new Vector3(x, -0.22f, z);
+                MakePart(PrimitiveType.Cylinder, "Leg", pivot.transform,
+                    new Vector3(0, -0.22f, 0), new Vector3(0.075f, 0.30f, 0.075f), coat);
+                legs[i] = pivot.transform;
+            }
+
+            FarmAnimalMotion motion = animal.AddComponent<FarmAnimalMotion>();
+            motion.Configure(species, body, head, tail, legs);
+        }
+
+        private GameObject MakePart(PrimitiveType type, string objectName, Transform parent,
+            Vector3 localPosition, Vector3 localScale, Material material)
+        {
+            GameObject go = GameObject.CreatePrimitive(type);
+            go.name = objectName;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPosition;
+            go.transform.localScale = localScale;
+            Renderer renderer = go.GetComponent<Renderer>();
+            if (renderer != null) renderer.sharedMaterial = material;
+            return go;
         }
 
         private GameObject Make(PrimitiveType type, string objectName, Vector3 position, Vector3 scale, Material material)

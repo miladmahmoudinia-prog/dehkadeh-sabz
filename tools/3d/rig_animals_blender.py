@@ -239,7 +239,31 @@ def process(input_path, output_path, species):
     else:
         rig_chicken(meshes, output_path)
 
+def patch_blender_501_fbx_exporter():
+    # Ubuntu's Blender 5.0.1 package ships an FBX operator with missing
+    # class attributes. Restore the defaults read by the bundled exporter.
+    operator = getattr(bpy.types, "EXPORT_SCENE_OT_fbx", None)
+    if operator is None:
+        return
+    defaults = {
+        "use_space_transform": True,
+        "object_types": {"ARMATURE", "MESH", "EMPTY", "CAMERA", "LIGHT", "OTHER"},
+        "bake_anim": True,
+        "bake_anim_use_all_bones": True,
+        "bake_anim_use_nla_strips": True,
+        "bake_anim_use_all_actions": True,
+        "bake_anim_force_startend_keying": True,
+        "bake_anim_step": 1.0,
+        "bake_anim_simplify_factor": 1.0,
+        "use_selection": False,
+        "add_leaf_bones": False,
+    }
+    for name, value in defaults.items():
+        if not hasattr(operator, name):
+            setattr(operator, name, value)
+
 def main():
+    patch_blender_501_fbx_exporter()
     args = args_after_dashes()
     os.makedirs(args["--output-dir"], exist_ok=True)
     for species in ("cow", "chicken"):

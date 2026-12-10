@@ -1,0 +1,30 @@
+name: Generate 3D Art Assets
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - rebuild/unity-production-foundation
+    paths:
+      - 'tools/3d/**'
+      - '.github/workflows/generate-3d-assets.yml'
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install model generation dependencies
+        run: python -m pip install --upgrade pip trimesh numpy
+      - name: Generate Gilani farmhouse GLB
+        run: python tools/3d/generate_gilani_farmhouse.py Build/3D/gilani_farmhouse.glb
+      - name: Upload 3D model
+        uses: actions/upload-artifact@v4
+        with:
+          name: dehkadeh-sabz-3d-models
+          path: Build/3D/gilani_farmhouse.glb
+          if-no-files-found: error
+          retention-days: 30

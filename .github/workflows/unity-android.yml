@@ -35,6 +35,12 @@ jobs:
       - name: Install NumPy for Blender
         run: sudo apt-get install -y python3-numpy
 
+      - name: Generate Gilani farmhouse and export Unity FBX
+        run: |
+          mkdir -p unity-client/Assets/Resources/Environment/Generated
+          python tools/3d/generate_gilani_farmhouse.py unity-client/Assets/Resources/Environment/Generated/gilani_farmhouse.glb
+          PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python tools/3d/export_static_model_blender.py -- --input unity-client/Assets/Resources/Environment/Generated/gilani_farmhouse.glb --output unity-client/Assets/Resources/Environment/Generated/gilani_farmhouse.fbx
+
       - name: Generate and rig animals into Unity project
         run: |
           mkdir -p unity-client/Assets/Art/Models/Animals/Generated

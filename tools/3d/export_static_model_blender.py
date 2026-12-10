@@ -33,7 +33,6 @@ def main():
     os.makedirs(os.path.dirname(args["--output"]), exist_ok=True)
     bpy.ops.export_scene.fbx(
         filepath=args["--output"],
-        bake_anim=False,
         axis_forward="-Z",
         axis_up="Y"
     )

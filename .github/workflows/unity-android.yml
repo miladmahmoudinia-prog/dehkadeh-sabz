@@ -32,6 +32,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y blender
 
+      - name: Install NumPy into Blender Python
+        run: |
+          blender --background --python-expr "import bpy, subprocess; p=bpy.app.binary_path_python; print('BLENDER_PYTHON', p); subprocess.check_call([p, '-m', 'ensurepip', '--upgrade']); subprocess.check_call([p, '-m', 'pip', 'install', 'numpy'])"
+
       - name: Generate and rig animals into Unity project
         run: |
           mkdir -p unity-client/Assets/Art/Models/Animals/Generated

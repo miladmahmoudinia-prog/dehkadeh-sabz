@@ -66,6 +66,15 @@ namespace DehkadehSabz.Client.World
 
         private void BuildHouse(Vector3 p, Material wall, Material timber, Material roof)
         {
+            GameObject preparedFarmhouse = Resources.Load<GameObject>("Environment/Generated/gilani_farmhouse");
+            if (preparedFarmhouse != null)
+            {
+                GameObject detailedHouse = Instantiate(preparedFarmhouse, p, Quaternion.identity, worldRoot);
+                detailedHouse.name = "Gilani Farmhouse - Prepared Model";
+                detailedHouse.transform.localScale = Vector3.one * 0.48f;
+                return;
+            }
+
             Make(PrimitiveType.Cube, "Farmhouse walls", p + new Vector3(0, 1.05f, 0), new Vector3(3.2f, 2.1f, 2.6f), wall);
             Make(PrimitiveType.Cube, "Farmhouse roof front", p + new Vector3(0, 2.35f, -0.62f), new Vector3(3.65f, 0.18f, 1.55f), roof).transform.rotation = Quaternion.Euler(0, 0, -24);
             Make(PrimitiveType.Cube, "Farmhouse roof back", p + new Vector3(0, 2.35f, 0.62f), new Vector3(3.65f, 0.18f, 1.55f), roof).transform.rotation = Quaternion.Euler(0, 0, 24);

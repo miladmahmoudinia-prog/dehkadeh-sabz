@@ -29,6 +29,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y blender
+      - name: Install NumPy into Blender Python
+        run: |
+          blender --background --python-expr "import bpy, subprocess; p=bpy.app.binary_path_python; print('BLENDER_PYTHON', p); subprocess.check_call([p, '-m', 'ensurepip', '--upgrade']); subprocess.check_call([p, '-m', 'pip', 'install', 'numpy'])"
       - name: Rig animals and create animation clips
         run: |
           mkdir -p Build/3D/Rigged
@@ -37,6 +40,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: dehkadeh-sabz-3d-models
-          path: Build/3D/**/*.glb
+          path: Build/3D/**
           if-no-files-found: error
           retention-days: 30

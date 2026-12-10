@@ -31,6 +31,9 @@ jobs:
           sudo apt-get install -y blender
       - name: Install NumPy for Blender
         run: sudo apt-get install -y python3-numpy
+      - name: Export farmhouse FBX
+        run: |
+          PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python tools/3d/export_static_model_blender.py -- --input Build/3D/gilani_farmhouse.glb --output Build/3D/gilani_farmhouse.fbx
       - name: Rig animals and create animation clips
         run: |
           mkdir -p Build/3D/Rigged

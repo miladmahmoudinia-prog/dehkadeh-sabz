@@ -45,6 +45,14 @@ namespace DehkadehSabz.Client.Farming
                 TryInteract(Input.mousePosition);
         }
 
+        public void Configure(Camera camera, CropDefinition crop, LocalInventory localInventory, LayerMask layers)
+        {
+            inputCamera = camera;
+            selectedCrop = crop;
+            inventory = localInventory;
+            plotLayerMask = layers;
+        }
+
         public void SelectCrop(CropDefinition crop)
         {
             selectedCrop = crop;

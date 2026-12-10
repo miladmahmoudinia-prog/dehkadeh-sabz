@@ -10,7 +10,7 @@ namespace DehkadehSabz.Client.Farming
     /// </summary>
     public sealed class CropPlotInteractionController : MonoBehaviour
     {
-        [SerializeField] private Camera inputCamera;
+        [SerializeField] private UnityEngine.Camera inputCamera;
         [SerializeField] private CropDefinition selectedCrop;
         [SerializeField] private LocalInventory inventory;
         [SerializeField] private LayerMask plotLayerMask = ~0;
@@ -48,7 +48,7 @@ namespace DehkadehSabz.Client.Farming
                 TryInteract(Input.mousePosition);
         }
 
-        public void Configure(Camera camera, CropDefinition crop, LocalInventory localInventory, LayerMask layers)
+        public void Configure(UnityEngine.Camera camera, CropDefinition crop, LocalInventory localInventory, LayerMask layers)
         {
             inputCamera = camera;
             selectedCrop = crop;

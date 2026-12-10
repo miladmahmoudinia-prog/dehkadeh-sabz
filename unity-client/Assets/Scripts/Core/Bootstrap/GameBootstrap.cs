@@ -11,7 +11,7 @@ namespace DehkadehSabz.Client.Core.Bootstrap
     {
         private void Awake()
         {
-            Application.sleepTimeout = SleepTimeout.NeverSleep;
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
             QualitySettings.vSyncCount = 0;
         }
     }

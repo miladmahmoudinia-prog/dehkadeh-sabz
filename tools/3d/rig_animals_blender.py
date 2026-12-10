@@ -55,9 +55,6 @@ def add_action(arm, name, frame_count, sampler):
     for frame in sorted(set([1, frame_count // 2, frame_count])):
         bpy.context.scene.frame_set(frame)
         sampler(frame, frame_count)
-    for fc in action.fcurves:
-        for key in fc.keyframe_points:
-            key.interpolation = "BEZIER"
     arm.animation_data.action = None
     track = arm.animation_data.nla_tracks.new()
     track.name = name

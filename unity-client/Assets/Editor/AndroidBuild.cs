@@ -19,6 +19,7 @@ namespace DehkadehSabz.Editor
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             GameObject root = new GameObject("Dehkadeh Sabz - Village");
             root.AddComponent<VillagePrototypeBootstrap>();
+            root.AddComponent<VillageGameplayBootstrap>();
             EditorSceneManager.SaveScene(scene, ScenePath);
 
             EditorBuildSettings.scenes = new[]

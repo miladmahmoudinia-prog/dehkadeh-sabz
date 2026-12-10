@@ -42,16 +42,53 @@ namespace DehkadehSabz.Client.World
             GameObject[] stages = new GameObject[4];
             for (int i = 0; i < stages.Length; i++)
             {
-                GameObject template = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                template.name = id + "_Stage_" + i;
-                template.transform.localScale = new Vector3(0.18f + i * 0.10f, 0.22f + i * 0.12f, 0.18f + i * 0.10f);
-                Renderer renderer = template.GetComponent<Renderer>();
-                Material material = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
-                float shade = 0.55f + i * 0.15f;
-                material.color = Color.Lerp(color * 0.65f, color, Mathf.Clamp01(shade));
-                renderer.sharedMaterial = material;
-                Collider collider = template.GetComponent<Collider>();
-                if (collider != null) Destroy(collider);
+                GameObject template = new GameObject(id + "_Stage_" + i);
+                float growth = 0.55f + i * 0.24f;
+                Material leaf = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
+                leaf.color = Color.Lerp(color * 0.72f, color, 0.35f + i * 0.18f);
+                Material stem = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
+                stem.color = new Color(0.20f, 0.38f, 0.13f);
+
+                int leafCount = id == "tea" ? 7 : (id == "orange" ? 5 : 6);
+                for (int n = 0; n < leafCount; n++)
+                {
+                    float angle = n * (360f / leafCount);
+                    float radians = angle * Mathf.Deg2Rad;
+                    float height = 0.18f + (n % 3) * 0.12f;
+                    GameObject blade = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                    blade.name = id + "_Leaf";
+                    blade.transform.SetParent(template.transform, false);
+                    blade.transform.localPosition = new Vector3(Mathf.Cos(radians) * 0.13f, height * growth, Mathf.Sin(radians) * 0.13f);
+                    blade.transform.localScale = new Vector3(0.075f * growth, (id == "rice" ? 0.48f : 0.34f) * growth, 0.045f * growth);
+                    blade.transform.localRotation = Quaternion.Euler(0, angle, id == "rice" ? -28f : -12f);
+                    blade.GetComponent<Renderer>().sharedMaterial = leaf;
+                    Collider bladeCollider = blade.GetComponent<Collider>();
+                    if (bladeCollider != null) Destroy(bladeCollider);
+                }
+
+                GameObject center = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                center.name = id + "_Stem";
+                center.transform.SetParent(template.transform, false);
+                center.transform.localPosition = new Vector3(0, 0.22f * growth, 0);
+                center.transform.localScale = new Vector3(0.045f, 0.25f * growth, 0.045f);
+                center.GetComponent<Renderer>().sharedMaterial = stem;
+                Collider centerCollider = center.GetComponent<Collider>();
+                if (centerCollider != null) Destroy(centerCollider);
+
+                if (id == "orange" && i >= 2)
+                {
+                    GameObject fruit = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    fruit.name = "Orange";
+                    fruit.transform.SetParent(template.transform, false);
+                    fruit.transform.localPosition = new Vector3(0.13f, 0.43f * growth, 0.03f);
+                    fruit.transform.localScale = Vector3.one * 0.16f * growth;
+                    Material orange = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
+                    orange.color = new Color(1f, 0.48f, 0.08f);
+                    fruit.GetComponent<Renderer>().sharedMaterial = orange;
+                    Collider fruitCollider = fruit.GetComponent<Collider>();
+                    if (fruitCollider != null) Destroy(fruitCollider);
+                }
+
                 template.SetActive(false);
                 stages[i] = template;
             }
@@ -113,6 +150,12 @@ namespace DehkadehSabz.Client.World
             canvasObject.GetComponent<CanvasScaler>().matchWidthOrHeight = 0.5f;
             canvasObject.AddComponent<GraphicRaycaster>();
 
+            CreatePanel(canvas.transform, "Inventory Glass Panel", new Vector2(0.5f, 1f),
+                new Vector2(0f, -42f), new Vector2(920f, 92f), new Color(0.10f, 0.19f, 0.13f, 0.88f));
+            CreatePanel(canvas.transform, "Crop Selector Panel", new Vector2(1f, 0f),
+                new Vector2(-245f, 72f), new Vector2(430f, 94f), new Color(0.10f, 0.19f, 0.13f, 0.82f));
+            CreatePanel(canvas.transform, "Selected Crop Panel", new Vector2(0f, 0f),
+                new Vector2(265f, 66f), new Vector2(500f, 92f), new Color(0.10f, 0.19f, 0.13f, 0.82f));
             inventoryText = CreateText(canvas.transform, "Inventory", "انبار  |  برنج: ۰   چای: ۰   پرتقال: ۰",
                 new Vector2(0.5f, 1f), new Vector2(0f, -42f), new Vector2(850f, 70f), 28, TextAnchor.MiddleCenter);
             selectedText = CreateText(canvas.transform, "Selected Crop", "محصول انتخابی: برنج",
@@ -138,6 +181,21 @@ namespace DehkadehSabz.Client.World
             inventoryText.text = "انبار  |  برنج: " + inventory.GetQuantity("rice") +
                 "   چای: " + inventory.GetQuantity("tea") +
                 "   پرتقال: " + inventory.GetQuantity("orange");
+        }
+
+        private static void CreatePanel(Transform parent, string objectName, Vector2 anchor,
+            Vector2 anchoredPosition, Vector2 size, Color color)
+        {
+            GameObject go = new GameObject(objectName);
+            go.transform.SetParent(parent, false);
+            RectTransform rect = go.AddComponent<RectTransform>();
+            rect.anchorMin = anchor;
+            rect.anchorMax = anchor;
+            rect.anchoredPosition = anchoredPosition;
+            rect.sizeDelta = size;
+            Image image = go.AddComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
         }
 
         private static Text CreateText(Transform parent, string objectName, string value,

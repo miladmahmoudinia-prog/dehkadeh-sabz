@@ -31,9 +31,9 @@ namespace DehkadehSabz.Client.World
 
         private void BuildCropCatalog()
         {
-            crops.Add(CreateCrop("rice", "برنج", new Color(0.35f, 0.70f, 0.25f), 1, 4));
-            crops.Add(CreateCrop("tea", "چای", new Color(0.18f, 0.48f, 0.20f), 2, 5));
-            crops.Add(CreateCrop("orange", "پرتقال", new Color(0.95f, 0.48f, 0.08f), 1, 3));
+            crops.Add(CreateCrop("rice", "RICE", new Color(0.35f, 0.70f, 0.25f), 1, 4));
+            crops.Add(CreateCrop("tea", "TEA", new Color(0.18f, 0.48f, 0.20f), 2, 5));
+            crops.Add(CreateCrop("orange", "ORANGE", new Color(0.95f, 0.48f, 0.08f), 1, 3));
             selectedCrop = crops[0];
         }
 
@@ -156,9 +156,9 @@ namespace DehkadehSabz.Client.World
                 new Vector2(-245f, 72f), new Vector2(430f, 94f), new Color(0.10f, 0.19f, 0.13f, 0.82f));
             CreatePanel(canvas.transform, "Selected Crop Panel", new Vector2(0f, 0f),
                 new Vector2(265f, 66f), new Vector2(500f, 92f), new Color(0.10f, 0.19f, 0.13f, 0.82f));
-            inventoryText = CreateText(canvas.transform, "Inventory", "انبار  |  برنج: ۰   چای: ۰   پرتقال: ۰",
+            inventoryText = CreateText(canvas.transform, "Inventory", "STORAGE  |  RICE: 0     TEA: 0     ORANGE: 0",
                 new Vector2(0.5f, 1f), new Vector2(0f, -42f), new Vector2(850f, 70f), 28, TextAnchor.MiddleCenter);
-            selectedText = CreateText(canvas.transform, "Selected Crop", "محصول انتخابی: برنج",
+            selectedText = CreateText(canvas.transform, "Selected Crop", "SELECTED: RICE  |  TAP AN EMPTY PLOT",
                 new Vector2(0f, 0f), new Vector2(260f, 65f), new Vector2(460f, 70f), 26, TextAnchor.MiddleLeft);
 
             CreateButton(canvas.transform, "Rice", "برنج", new Vector2(1f, 0f), new Vector2(-390f, 72f), () => SelectCrop(0));
@@ -173,14 +173,14 @@ namespace DehkadehSabz.Client.World
             if (index < 0 || index >= crops.Count) return;
             selectedCrop = crops[index];
             interaction.SelectCrop(selectedCrop);
-            selectedText.text = "محصول انتخابی: " + selectedCrop.DisplayName + "  |  زمین خالی را لمس کن";
+            selectedText.text = "SELECTED: " + selectedCrop.DisplayName.ToUpperInvariant() + "  |  TAP AN EMPTY PLOT";
         }
 
         private void OnInventoryChanged(string itemId, int amount)
         {
-            inventoryText.text = "انبار  |  برنج: " + inventory.GetQuantity("rice") +
-                "   چای: " + inventory.GetQuantity("tea") +
-                "   پرتقال: " + inventory.GetQuantity("orange");
+            inventoryText.text = "STORAGE  |  RICE: " + inventory.GetQuantity("rice") +
+                "     TEA: " + inventory.GetQuantity("tea") +
+                "     ORANGE: " + inventory.GetQuantity("orange");
         }
 
         private static void CreatePanel(Transform parent, string objectName, Vector2 anchor,

@@ -29,13 +29,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y blender
-      - name: Install NumPy into Blender Python
-        run: |
-          blender --background --python-expr "import bpy, subprocess; p=bpy.app.binary_path_python; print('BLENDER_PYTHON', p); subprocess.check_call([p, '-m', 'ensurepip', '--upgrade']); subprocess.check_call([p, '-m', 'pip', 'install', 'numpy'])"
+      - name: Install NumPy for Blender
+        run: sudo apt-get install -y python3-numpy
       - name: Rig animals and create animation clips
         run: |
           mkdir -p Build/3D/Rigged
-          blender --background --python tools/3d/rig_animals_blender.py -- --input-dir Build/3D/Animals --output-dir Build/3D/Rigged
+          PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python tools/3d/rig_animals_blender.py -- --input-dir Build/3D/Animals --output-dir Build/3D/Rigged
       - name: Upload all GLB models
         uses: actions/upload-artifact@v4
         with:

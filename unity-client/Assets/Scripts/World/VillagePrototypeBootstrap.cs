@@ -5,8 +5,7 @@ using DehkadehSabz.Client.Animals;
 namespace DehkadehSabz.Client.World
 {
     /// <summary>
-    /// Creates a lightweight first playable-looking village block from Unity primitives.
-    /// These are greybox/prototype meshes; production art will replace them with authored assets.
+    /// Builds a stylized-realistic Gilani village scene with layered foliage, detailed farm props and warm lighting.
     /// </summary>
     public sealed class VillagePrototypeBootstrap : MonoBehaviour
     {
@@ -48,6 +47,12 @@ namespace DehkadehSabz.Client.World
             BuildTree(new Vector3(-8.2f, 0, -2.0f), wood, leaf);
             BuildTree(new Vector3(8.0f, 0, 2.6f), wood, leaf);
             BuildTree(new Vector3(5.8f, 0, 4.0f), wood, leaf);
+            BuildTree(new Vector3(-5.4f, 0, 5.2f), wood, leaf);
+            BuildFence(new Vector3(-5.9f, 0, -0.5f), 5, wood);
+            BuildFence(new Vector3(7.0f, 0, -3.2f), 4, wood);
+            BuildBush(new Vector3(-6.0f, 0, 3.1f), leaf);
+            BuildBush(new Vector3(4.0f, 0, 3.8f), leaf);
+            BuildBush(new Vector3(7.4f, 0, 3.5f), leaf);
 
             // Stone edging and a simple wooden footbridge.
             for (int i = 0; i < 10; i++)
@@ -56,6 +61,12 @@ namespace DehkadehSabz.Client.World
                 Make(PrimitiveType.Cube, "River bank stone", new Vector3(x, 0.08f, 5.05f), new Vector3(0.7f, 0.22f, 0.35f), stone);
             }
             Make(PrimitiveType.Cube, "Footbridge deck", new Vector3(0, 0.22f, 6.3f), new Vector3(2.6f, 0.18f, 2.7f), wood);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Make(PrimitiveType.Cube, "Bridge handrail", new Vector3(side * 1.15f, 0.78f, 6.3f), new Vector3(0.12f, 0.12f, 2.45f), wood);
+                for (int post = 0; post < 5; post++)
+                    Make(PrimitiveType.Cylinder, "Bridge railing post", new Vector3(side * 1.15f, 0.48f, 5.25f + post * 0.52f), new Vector3(0.07f, 0.35f, 0.07f), wood);
+            }
 
             BuildAnimal(new Vector3(7.0f, 0.55f, 0.4f), new Color(0.88f, 0.84f, 0.72f), FarmAnimalMotion.Species.Cow);
             BuildAnimal(new Vector3(8.0f, 0.48f, -0.1f), new Color(0.72f, 0.34f, 0.22f), FarmAnimalMotion.Species.Chicken);
@@ -88,16 +99,59 @@ namespace DehkadehSabz.Client.World
 
         private void BuildBarn(Vector3 p, Material timber, Material roof)
         {
-            Make(PrimitiveType.Cube, "Barn", p + new Vector3(0, 0.9f, 0), new Vector3(3.0f, 1.8f, 2.7f), timber);
-            Make(PrimitiveType.Cube, "Barn roof", p + new Vector3(0, 2.0f, 0), new Vector3(3.5f, 0.22f, 3.1f), roof);
-            Make(PrimitiveType.Cube, "Barn door", p + new Vector3(0, 0.7f, -1.38f), new Vector3(1.25f, 1.35f, 0.08f), roof);
+            Material trim = Mat("Barn trim", new Color(0.22f, 0.14f, 0.09f));
+            Make(PrimitiveType.Cube, "Barn stone base", p + new Vector3(0, 0.16f, 0), new Vector3(3.35f, 0.32f, 2.95f), Mat("Barn stone", new Color(0.42f, 0.39f, 0.32f)));
+            Make(PrimitiveType.Cube, "Barn body", p + new Vector3(0, 1.05f, 0), new Vector3(3.0f, 1.8f, 2.7f), timber);
+            Make(PrimitiveType.Cube, "Barn roof left", p + new Vector3(-0.82f, 2.12f, 0), new Vector3(1.9f, 0.18f, 3.1f), roof).transform.rotation = Quaternion.Euler(0, 0, -28);
+            Make(PrimitiveType.Cube, "Barn roof right", p + new Vector3(0.82f, 2.12f, 0), new Vector3(1.9f, 0.18f, 3.1f), roof).transform.rotation = Quaternion.Euler(0, 0, 28);
+            Make(PrimitiveType.Cube, "Barn door frame", p + new Vector3(0, 0.78f, -1.39f), new Vector3(1.42f, 1.52f, 0.12f), trim);
+            Make(PrimitiveType.Cube, "Barn double door", p + new Vector3(0, 0.76f, -1.47f), new Vector3(1.25f, 1.40f, 0.08f), roof);
+            for (int side = -1; side <= 1; side += 2)
+                Make(PrimitiveType.Cube, "Barn door brace", p + new Vector3(side * 0.30f, 0.78f, -1.53f), new Vector3(0.07f, 1.22f, 0.05f), trim);
+            Make(PrimitiveType.Cube, "Barn loft window", p + new Vector3(0, 1.85f, -1.39f), new Vector3(0.45f, 0.35f, 0.08f), trim);
         }
 
         private void BuildTree(Vector3 p, Material trunk, Material foliage)
         {
-            Make(PrimitiveType.Cylinder, "Tree trunk", p + new Vector3(0, 0.9f, 0), new Vector3(0.22f, 0.9f, 0.22f), trunk);
-            Make(PrimitiveType.Sphere, "Tree canopy", p + new Vector3(0, 2.0f, 0), new Vector3(1.45f, 1.45f, 1.45f), foliage);
-            Make(PrimitiveType.Sphere, "Tree canopy detail", p + new Vector3(0.55f, 2.2f, 0.15f), Vector3.one, foliage);
+            Material leafLight = Mat("Leaf light", new Color(0.32f, 0.55f, 0.23f));
+            Material leafDark = Mat("Leaf shadow", new Color(0.15f, 0.34f, 0.16f));
+            Material fruit = Mat("Citrus fruit", new Color(0.95f, 0.48f, 0.10f));
+            Make(PrimitiveType.Cylinder, "Tree trunk", p + new Vector3(0, 1.05f, 0), new Vector3(0.25f, 1.05f, 0.25f), trunk);
+            Make(PrimitiveType.Cylinder, "Tree branch left", p + new Vector3(-0.38f, 1.65f, 0), new Vector3(0.12f, 0.72f, 0.12f), trunk).transform.rotation = Quaternion.Euler(0, 0, -35);
+            Make(PrimitiveType.Cylinder, "Tree branch right", p + new Vector3(0.38f, 1.72f, 0.08f), new Vector3(0.12f, 0.68f, 0.12f), trunk).transform.rotation = Quaternion.Euler(0, 0, 32);
+            Make(PrimitiveType.Sphere, "Tree canopy center", p + new Vector3(0, 2.45f, 0), new Vector3(1.18f, 1.25f, 1.12f), foliage);
+            Make(PrimitiveType.Sphere, "Tree canopy left", p + new Vector3(-0.72f, 2.18f, -0.10f), new Vector3(0.88f, 0.90f, 0.88f), leafDark);
+            Make(PrimitiveType.Sphere, "Tree canopy right", p + new Vector3(0.70f, 2.28f, 0.08f), new Vector3(0.92f, 0.96f, 0.92f), leafLight);
+            Make(PrimitiveType.Sphere, "Tree canopy top", p + new Vector3(-0.12f, 3.05f, 0.02f), new Vector3(0.82f, 0.78f, 0.82f), foliage);
+            if (Mathf.Abs(p.x) < 6.5f)
+            {
+                Make(PrimitiveType.Sphere, "Orange fruit", p + new Vector3(-0.48f, 2.18f, -0.58f), Vector3.one * 0.16f, fruit);
+                Make(PrimitiveType.Sphere, "Orange fruit", p + new Vector3(0.48f, 2.50f, 0.48f), Vector3.one * 0.14f, fruit);
+                Make(PrimitiveType.Sphere, "Orange fruit", p + new Vector3(0.12f, 1.98f, 0.62f), Vector3.one * 0.13f, fruit);
+            }
+        }
+
+        private void BuildBush(Vector3 p, Material foliage)
+        {
+            Material light = Mat("Bush highlight", new Color(0.34f, 0.55f, 0.25f));
+            Make(PrimitiveType.Sphere, "Bush center", p + new Vector3(0, 0.48f, 0), new Vector3(1.05f, 0.72f, 0.82f), foliage);
+            Make(PrimitiveType.Sphere, "Bush left", p + new Vector3(-0.42f, 0.38f, 0.08f), new Vector3(0.72f, 0.58f, 0.68f), light);
+            Make(PrimitiveType.Sphere, "Bush right", p + new Vector3(0.42f, 0.40f, -0.08f), new Vector3(0.68f, 0.60f, 0.70f), foliage);
+        }
+
+        private void BuildFence(Vector3 p, int sections, Material wood)
+        {
+            for (int i = 0; i <= sections; i++)
+            {
+                float x = p.x + i * 0.72f;
+                Make(PrimitiveType.Cylinder, "Fence post", new Vector3(x, 0.52f, p.z), new Vector3(0.11f, 0.52f, 0.11f), wood);
+                Make(PrimitiveType.Cube, "Fence cap", new Vector3(x, 1.06f, p.z), new Vector3(0.24f, 0.10f, 0.24f), wood);
+                if (i < sections)
+                {
+                    Make(PrimitiveType.Cube, "Fence upper rail", new Vector3(x + 0.36f, 0.82f, p.z), new Vector3(0.76f, 0.10f, 0.12f), wood);
+                    Make(PrimitiveType.Cube, "Fence lower rail", new Vector3(x + 0.36f, 0.42f, p.z), new Vector3(0.76f, 0.09f, 0.12f), wood);
+                }
+            }
         }
 
         private void BuildAnimal(Vector3 position, Color color, FarmAnimalMotion.Species species)
@@ -202,9 +256,13 @@ namespace DehkadehSabz.Client.World
             GameObject sun = new GameObject("Village Sun");
             Light light = sun.AddComponent<Light>();
             light.type = LightType.Directional;
-            light.intensity = 1.15f;
+            light.intensity = 1.28f;
             sun.transform.rotation = Quaternion.Euler(48, -32, 0);
-            RenderSettings.ambientLight = new Color(0.62f, 0.66f, 0.60f);
+            RenderSettings.ambientLight = new Color(0.70f, 0.73f, 0.65f);
+            RenderSettings.fog = true;
+            RenderSettings.fogColor = new Color(0.70f, 0.79f, 0.72f);
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogDensity = 0.006f;
         }
     }
 }

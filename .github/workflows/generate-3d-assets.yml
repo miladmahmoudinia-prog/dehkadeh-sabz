@@ -25,6 +25,14 @@ jobs:
         run: python tools/3d/generate_gilani_farmhouse.py Build/3D/gilani_farmhouse.glb
       - name: Generate cow and chicken
         run: python tools/3d/generate_animals.py --output Build/3D/Animals
+      - name: Install Blender for animal rigging
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+      - name: Rig animals and create animation clips
+        run: |
+          mkdir -p Build/3D/Rigged
+          blender --background --python tools/3d/rig_animals_blender.py -- --input-dir Build/3D/Animals --output-dir Build/3D/Rigged
       - name: Upload all GLB models
         uses: actions/upload-artifact@v4
         with:

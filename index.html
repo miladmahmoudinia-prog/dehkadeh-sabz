@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#184d47">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:,"><title>گیله‌جا | بازار گیلان</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="splash" aria-label="بارگذاری گیله‌جا">
+  <svg class="valley" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#75c5ca"/><stop offset=".45" stop-color="#ffeba8"/><stop offset="1" stop-color="#e7b46b"/></linearGradient>
+      <linearGradient id="field" x2="0" y2="1"><stop stop-color="#bfcd52"/><stop offset="1" stop-color="#336c40"/></linearGradient>
+      <linearGradient id="river" x2="0" y2="1"><stop stop-color="#fff5c3"/><stop offset="1" stop-color="#54b0ad"/></linearGradient>
+      <radialGradient id="dawn"><stop stop-color="#fffcca"/><stop offset="1" stop-color="#ffe692" stop-opacity="0"/></radialGradient>
+      <g id="fir"><path d="M-5 0v-24h10V0zM0-136l-25 64 12-4-25 46 14-4-24 27q42 14 95 0L25-36l14 5-27-48 12 6z"/><path fill="#fff49c" opacity=".14" d="M0-135L-25-72l12-4-25 46 14-4-24 27q20 7 47 6l-12-19 10-2-9-24 10-4-8-28z"/></g>
+      <g id="copse"><use href="#fir" transform="translate(-60 1) scale(.7)"/><use href="#fir" transform="translate(-24 -8) scale(1.13)"/><use href="#fir" x="30"/><use href="#fir" transform="translate(68 2) scale(.61)"/></g>
+      <g id="bird"><path d="M0 0q11-5 17 6 4-11 17-11-11 3-16 17Q10 1 0 0" fill="#326060"/></g>
+    </defs>
+    <path fill="url(#sky)" d="M0 0h1200v560H0z"/>
+    <circle cx="856" cy="210" r="290" fill="url(#dawn)"/><circle cx="856" cy="210" r="70" fill="#fffdcb"/>
+    <path fill="#fffae7" opacity=".69" d="M50 132q30-26 82-22 52-63 116-3 19-4 44 14l99 11zm810-23q55-14 92-11 31-41 86-8 39-9 85 17z"/>
+    <use href="#bird" transform="translate(795 123) scale(.75)"/><use href="#bird" x="840" y="106"/><use href="#bird" transform="translate(893 138) scale(.56)"/>
+    <path fill="#81b5a3" d="M0 154l142 78 187-72 99 57 77-25 106 54 46-7 90 43 90-18 159-78 93 23 111-53v405H0z"/>
+    <path fill="#509988" d="M0 199q78-18 208 32t148 15q80-37 195 30t182 24q143-59 201-53t99-24q94-47 167-30v370H0z"/>
+    <path fill="#337e6b" d="M0 217q147-2 303 61t285 45q193-22 269-20t343-79v336H0z"/>
+    <g fill="#367864"><use href="#copse" transform="translate(286 295) scale(.48)"/><use href="#copse" transform="translate(940 310) scale(.6)"/><use href="#copse" transform="translate(1010 294) scale(.85)"/></g>
+    <path fill="url(#field)" d="M0 294q330 44 585 32t615-62v296H0z"/>
+    <path fill="url(#river)" d="M657 324q-165 24 126 36t-16 72q-59 24 172 128H489q-22-116 212-146t5-50q-229-22-49-40"/>
+    <path fill="#82a942" d="M0 291q439 32 509 95T0 510zm1200 25q-197 15-301 103t301 54"/>
+    <path fill="none" stroke="#dcdd5c" stroke-width="8" d="M0 307q443 24 499 82M0 336q373 0 462 81m738-76q-184 23-271 79m271-43q-183 18-205 66"/>
+    <g fill="#226450"><use href="#copse" transform="translate(156 348) scale(1.36)"/><use href="#copse" transform="translate(340 356) scale(.8)"/><use href="#copse" transform="translate(1130 343) scale(1.47)"/></g>
+    <path fill="#246243" d="M0 371q213 0 501 141t699-141v189H0z"/>
+    <g fill="#10463e"><use href="#copse" transform="translate(32 476) scale(2.8)"/><use href="#copse" transform="translate(258 520) scale(1.42)"/><use href="#copse" transform="translate(1160 523) scale(2.9)"/><use href="#copse" transform="translate(943 574) scale(1.45)"/><path d="M0 435q445 128 656 110t544-113v128H0z"/></g>
+  </svg>
+  <div class="branding"><h1>گیله‌جا</h1><p>بازار گیلان</p></div>
+  <div class="loadingBox" role="status">
+    <div><span id="loadText">در حال آماده‌سازی روستا…</span><b id="percent">۰٪</b></div>
+    <progress id="progress" max="100" value="0" aria-label="درصد بارگذاری"></progress>
+    <button id="retry" hidden>تلاش دوباره</button>
+  </div>
+</section>
+<dialog id="rotate" aria-labelledby="turnTitle">
+  <svg viewBox="0 0 112 112" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M11 54a45 45 0 0 1 56-42M56 3l12 9-12 9M101 58a45 45 0 0 1-56 42m11 9-12-9 12-9"/>
+    <g><rect x="22" y="36" width="68" height="40" rx="8"/><path d="M81 52v8"/></g>
+  </svg>
+  <h2 id="turnTitle">گوشی رو افقی کن</h2>
+  <p>گیله‌جا در حالت افقی اجرا می‌شه.</p>
+  <button id="turnScreen" hidden>تمام‌صفحه و چرخش</button>
+</dialog>
+<div hidden id="assets"><img src="art/items.webp"><img src="art/goods.webp"><img src="art/homes.webp"><img src="art/garden.webp"><img src="art/plots.webp"><img src="art/grass.webp"><img src="art/villagers.webp"><img src="art/harvest.webp"><img src="art/tools.webp"></div><main id="farm" inert>
+<canvas id="world" aria-label="نقشهٔ جشن شالیزار"></canvas>
+<header>
+<button id="player" data-go="level" aria-label="پیشرفت مزرعه"><i class="art a12"></i><b id="level"></b><span>گیله‌جا</span><div class="xp"><em></em><small></small></div></button>
+<div class="ledger"><button data-go="people"><i class="art a74"></i><b id="population"></b></button><button data-go="bag"><i class="art a76"></i><b id="stock" dir="ltr"></b></button><button data-go="gems"><i class="art a85"></i><b id="gems"></b></button></div><div class="tools">
+<button id="sound" class="round" data-go="sound" aria-label="صدا"></button>
+<button class="round" data-go="help" aria-label="راهنما">؟</button>
+<button id="money" data-go="bag" aria-label="موجودی"><i class="art a8"></i><b></b></button>
+</div>
+</header>
+<aside id="season"><button data-go="festival"><i class="art a84"></i><span>جشن شالیزار</span><em></em><b hidden>!</b></button></aside>
+<div id="views"><button class="round" data-go="daily" title="جایزهٔ روزانه" aria-label="جایزهٔ روزانه"><i class="art a101"></i></button>
+<button class="round" data-go="map" aria-label="نقشهٔ منطقه‌ها"><i class="art a29"></i></button>
+<button class="round" data-go="home" aria-label="بازگشت به خانه"><i class="art a40"></i></button>
+<button class="round" data-go="in" aria-label="نزدیک‌تر">+</button>
+<button class="round" data-go="out" aria-label="دورتر">−</button>
+</div>
+<div id="farmtools"><button class="round" data-go="seed" title="بذرها" aria-label="بذرها"><i class="art a0"></i></button><button class="round" data-go="layer" aria-label="نمای زمین" title="نمای زمین"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M2 8l10-6 10 6-10 6zM2 12l10 6 10-6M2 16l10 6 10-6"/></svg></button></div>
+<footer>
+<button data-go="build" class="badge"><i class="art a28"></i><span>ساخت‌وساز</span></button>
+<button id="goal" data-go="goal"></button>
+<div class="pair">
+<button data-go="orders" class="badge"><i class="art a10"></i><span>بازار</span><b id="count"></b></button>
+<button data-go="bag" class="badge"><i class="art a9"></i><span>انبار</span></button>
+</div>
+</footer>
+<div id="hand" hidden></div><div id="seeds" hidden></div><div id="dock" hidden><div id="tabs"></div><div id="shelf"></div></div>
+<div id="confirm" hidden></div>
+</main>
+<dialog id="panel" dir="rtl" aria-labelledby="heading"><div class="inside">
+<div class="head"><button id="close" data-go="close" aria-label="بستن">×</button><h1 id="heading"></h1></div>
+<div id="content"></div></div></dialog>
+<div id="message" role="status"></div>
+<script src="game.js"></script>
+</body></html>

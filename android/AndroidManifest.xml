@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="ir.dehkadehsabz.gilehja" android:versionCode="5" android:versionName="4.1">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <uses-feature android:name="android.hardware.screen.landscape" android:required="true"/>
+    <application android:allowBackup="false" android:usesCleartextTraffic="false"
+        android:label="گیله‌جا" android:icon="@drawable/icon" android:theme="@style/GameTheme"
+        android:hardwareAccelerated="true" android:supportsRtl="true">
+        <activity android:name=".GameActivity" android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

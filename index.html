@@ -54,28 +54,31 @@
 </dialog>
 <div hidden id="assets"><img src="art/items.webp"><img src="art/goods.webp"><img src="art/homes.webp"><img src="art/garden.webp"><img src="art/plots.webp"><img src="art/grass.webp"><img src="art/villagers.webp"><img src="art/harvest.webp"><img src="art/tools.webp"></div><main id="farm" inert>
 <canvas id="world" aria-label="نقشهٔ جشن شالیزار"></canvas><canvas id="motion" aria-hidden="true"></canvas>
-<header>
-<button id="player" data-go="level" aria-label="پیشرفت مزرعه"><i class="art a12"></i><b id="level"></b><span>گیله‌جا</span><div class="xp"><em></em><small></small></div></button>
-<div class="ledger"><button data-go="people"><i class="art a74"></i><b id="population"></b></button><button data-go="bag"><i class="art a76"></i><b id="stock" dir="ltr"></b></button><button data-go="gems" aria-label="فروشگاه الماس"><i class="art a85"></i><b id="gems"></b></button></div><div class="tools">
-<button id="sound" class="round" data-go="sound" aria-label="صدا"></button>
-<button class="round" data-go="help" aria-label="راهنما">؟</button>
+<header id="hud">
+<button id="player" data-go="level" aria-label="پیشرفت مزرعه"><b id="level"></b><span>گیله‌جا</span><div class="xp"><em></em><small></small></div></button>
+<div class="ledger">
+<button data-go="people" aria-label="جمعیت"><svg viewBox="0 0 32 24"><circle cx="7" cy="8" r="5"/><circle cx="25" cy="8" r="5"/><path d="M1 21Q1 8 11 13L21 13Q31 8 31 21Z"/><circle cx="16" cy="7" r="6"/><path d="M6 23Q6 12 16 12Q26 12 26 23Z"/></svg><b id="population"></b></button>
+<button data-go="bag" aria-label="انبار"><svg viewBox="0 0 32 28"><path d="M4 26V11L16 4 28 11V26Z"/><path d="M9 26V14H23V26M9 18H23M9 22H23M1 10L16 1 31 10V13L16 5 1 13Z"/></svg><b id="stock" dir="ltr"></b></button>
 <button id="money" data-go="store:coins" aria-label="فروشگاه سکه"><i class="art a8"></i><b></b></button>
+<button data-go="daily" aria-label="جایزهٔ روزانه"><i class="art a101"></i>هدیهٔ روزانه</button>
+<button data-go="gems" aria-label="فروشگاه الماس"><i class="art a85"></i><b id="gems"></b></button>
 </div>
 </header>
-<aside id="season"><button data-go="festival"><i class="art a84"></i><span>جشن شالیزار</span><em></em><b hidden>!</b></button></aside>
-<div id="views"><button class="round" data-go="daily" title="جایزهٔ روزانه" aria-label="جایزهٔ روزانه"><i class="art a101"></i></button>
+<aside id="season"><button data-go="festival" aria-label="جشن شالیزار"><i class="art a84"></i><em></em><b hidden>!</b></button></aside>
+<div id="views">
+<button class="round" data-go="help" aria-label="راهنما">؟</button>
 <button class="round" data-go="map" aria-label="نقشهٔ منطقه‌ها"><i class="art a29"></i></button>
 <button class="round" data-go="home" aria-label="بازگشت به خانه"><i class="art a40"></i></button>
 <button class="round" data-go="in" aria-label="نزدیک‌تر">+</button>
 <button class="round" data-go="out" aria-label="دورتر">−</button>
 </div>
-<div id="farmtools"><button class="round" data-go="seed" title="بذرها" aria-label="بذرها"><i class="art a0"></i></button><button class="round" data-go="layer" aria-label="تغییر چیدمان" title="تغییر چیدمان"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M2 8l10-6 10 6-10 6zM2 12l10 6 10-6M2 16l10 6 10-6"/></svg></button></div>
+<div id="farmtools"><button id="sound" class="round" data-go="sound" aria-label="صدا"></button><button class="round" data-go="seed" title="بذرها" aria-label="بذرها"><i class="art a0"></i></button><button class="round" data-go="layer" aria-label="تغییر چیدمان" title="تغییر چیدمان"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M2 8l10-6 10 6-10 6zM2 12l10 6 10-6M2 16l10 6 10-6"/></svg></button></div>
 <footer>
-<button data-go="build" class="badge"><i class="art a28"></i><span>ساخت‌وساز</span></button>
-<button id="goal" data-go="goal"></button>
+<button data-go="build" class="badge" aria-label="ساخت و ساز"><i class="art a28"></i><span>ساخت‌وساز</span></button>
+<button id="goal" data-go="goal" aria-label="راهنمای مرحله"></button>
 <div class="pair">
-<button data-go="orders" class="badge"><i class="art a10"></i><span>بازار</span><b id="count"></b></button>
-<button data-go="bag" class="badge"><i class="art a9"></i><span>انبار</span></button>
+<button data-go="orders" class="badge" aria-label="سفارش‌های بازار"><i class="art a10"></i><span>بازار</span><b id="count"></b></button>
+
 </div>
 </footer>
 <div id="hand" hidden></div><div id="seeds" hidden></div><div id="dock" hidden><div id="tabs"></div><div id="shelf"></div></div>

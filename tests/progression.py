@@ -86,13 +86,13 @@ with sync_playwright() as pw:
     check("left(tree1.end)===1800 && left(tree2.end)===3000 && state.xp===levels[9]")
     ev("tree1.end=tree2.end=now()-1;harvest(tree1);harvest(tree1);harvest(tree2)")
     check("garden(at(23,23)) && !tree1.seed && state.bag[26]===3 && state.bag[133]===2 && !tree2.seed && !tree2.end")
-    ev("place('saw',16,22)")  # Occupied by the original coop
+    ev("place('saw',16,21)")  # Occupied by the original coop
     check("!count('saw')")
     ev("state.land.push(64);place('saw',16,24);window.saw=at(16,24);window.beforeXP=state.xp;saw.busy=now()-1;tick();openShop(saw)")
     check("state.xp===beforeXP && recipesOf(saw).join()=== '99,100,136' && !!canProduce(saw,127)")
     ev("enqueue(saw,99);saw.queue[0].end=now()-1;tick()")
     check("state.bag[26]===1 && state.xp===beforeXP && saw.tray[0]===99")
-    ev("takeTray(saw,0);hide();window.barn=at(21,17);barn.rank=2;window.beforeXP=state.xp;run('upgrade:'+barn.id)")
+    ev("takeTray(saw,0);hide();window.barn=at(21,17);barn.rank=2;state.bag[99]++;state.bag[27]=2;window.beforeXP=state.xp;run('upgrade:'+barn.id)")
     check("barn.busy && !state.bag[99] && state.xp===beforeXP")
     ev("barn.busy=now()-1;tick();run('upgrade:'+barn.id)")
     check("barn.rank===3 && !barn.busy && state.xp===beforeXP")

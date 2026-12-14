@@ -49,7 +49,7 @@ with sync_playwright() as pw:
        document.querySelectorAll('.parcel.stock .a93').length===2
     }""")
     page.wait_for_function("flights.length===0")
-    assert ev("shown.stock===11 && shown.xp===8 && $('#stock').textContent===fa(11)+' / '+fa(98)")
+    assert ev("shown.stock===11 && shown.xp===8 && $('#stock').textContent===fa(11)+' / '+fa(34)")
     ev("state.xp=2;resetCounters();harvest(at(19,20));harvest(at(20,20));harvest(at(20,23));show('customer:0')")
     page.locator('[data-go="deliver:0"]').tap()
     assert ev("state.xp===14 && state.coins===339 && displayLevel===1 && shown.coins===280")
@@ -64,7 +64,7 @@ with sync_playwright() as pw:
     page.wait_for_function("!flights.length")
     assert ev("shown.stock===used() && shown.coins===state.coins && shown.xp===state.xp")
     ev("hide();plant(at(19,22),'wheat');switchVillage()")
-    assert ev("!flights.length && !feedback.children.length && shown.coins===state.coins && displayLevel===10")
+    assert ev("!flights.length && !feedback.children.length && shown.coins===state.coins && displayLevel===15")
     page.emulate_media(reduced_motion="reduce")
     ev("harvest(at(17,18))")
     assert ev("!flights.length && shown.stock===used() && shown.xp===state.xp")

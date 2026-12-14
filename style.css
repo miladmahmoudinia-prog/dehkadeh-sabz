@@ -1021,3 +1021,25 @@ footer .novel:after{left:-.4em;right:auto;top:0;rotate:-18deg}
 #panel .finished .productLabel{position:absolute;bottom:1px;left:50%;translate:-50% 0;font:800 clamp(8px,2.1dvh,14px)/1.35 Vazir;white-space:nowrap;background:#253756ec;color:#fff;padding:1px .4em;border-radius:4px;pointer-events:none}
 #hand.timed .toolCopy{display:block;position:absolute;bottom:calc(100% + 6px);left:50%;translate:-50% 0;background:#233752e8;border-radius:6px;color:white;text-shadow:none;padding:.15em .7em;white-space:nowrap;max-width:none;pointer-events:none}
 @media(max-width:620px){#lot{gap:4px;padding:3px}#lot button:is(.lotGem,.lotHelp){padding:3px 6px}}
+/* Physical direction of the controls stays independent of Persian text. */
+#shelf,.seedStrip,.recipeStrip{position:relative;direction:ltr}
+#shelf{min-width:0;width:100%;padding-inline:4.7vw}
+.seedStrip{margin:auto;max-width:1120px;padding-inline:5.5vw}
+.recipeStrip{position:absolute;inset:auto 0 0;height:20dvh;background:#060d16c7}
+#buildList,#seeds #seedList,#panel #recipeList{display:flex;align-items:center;justify-content:safe center;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:none;direction:ltr;overscroll-behavior-x:contain;gap:.7vw}
+#buildList{height:100%;width:100%;padding:5px}
+#dock #shelf .card{flex:0 0 clamp(104px,15vw,29dvh);max-width:30dvh}
+#seeds #seedList button{flex:0 0 clamp(60px,9vw,108px);max-width:none;touch-action:none}
+#panel #recipeList{inset:0 5.5vw;background:none}
+#panel #recipeList .recipe{flex:0 0 clamp(76px,11vw,140px);direction:rtl;touch-action:none}
+.railArrow{position:absolute;top:50%;translate:0 -50%;width:clamp(22px,4.4vw,48px);aspect-ratio:1/1;display:grid;place-items:center;z-index:3;left:.2vw;background:#344563ce;box-shadow:0 2px 4px #0005;color:#fff;border-radius:50%;border:1.5px solid #d0dbf0}
+.railArrow:nth-child(2){left:auto;right:.2vw}
+.railArrow:disabled{opacity:.27}
+#seeds.highBar,#hand.highBar:not(.timed){top:0;bottom:auto;z-index:15}
+#seeds.highBar #seedInfo{bottom:auto;top:100%}
+.factory .shopHead button[data-go^=workNext]{direction:ltr}
+#panel .cards button.depleted{opacity:.78}
+#panel .cards button.depleted b{background:#565f74}
+.marketLinks{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
+.marketLinks .art{font-size:2em}
+#panel[data-page=water] .row [data-until]{margin-inline:8px;display:inline-block}

@@ -103,7 +103,7 @@ with sync_playwright() as pw:
     ev("""for(let level=1;level<=50;level++){
       state.xp=levels[level-1];resetCounters();stopTool();openSeeds();
       const names=()=>Array.from(document.querySelectorAll('[data-seed]'),el=>el.dataset.seed);
-      const all=names();if($('.moreSeed')){run('moreSeed');all.push(...names())}
+      const all=names();
       if(all.join()!==seeds.filter(k=>defs[k][3]<=level).join())throw Error('seed '+level);
       if(choicesFor({k:'garden'}).some(k=>!known(k)))throw Error('tree '+level);
       if(recipesOf({k:'dairy'}).some(n=>goods[n][2]>level))throw Error('recipe '+level);

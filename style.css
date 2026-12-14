@@ -477,3 +477,173 @@ dialog.factory{width:min(720px,96vw);max-width:96vw;--sz:clamp(47px,min(7.5vw,10
 #rotate g{transform-origin:center;animation:turnHint 2.6s ease infinite}
 #rotate button,#retry{color:#174a3b;background:linear-gradient(#ffe49a,#f7b948);padding:9px 24px;border-radius:30px;box-shadow:0 3px 0 #a0602d;margin:8px}
 @keyframes turnHint{0%,15%{transform:rotate(-90deg)}55%,100%{transform:rotate(0)}}
+
+/* Landscape field tools and wallet */
+header{direction:ltr}
+#player{direction:rtl}
+.tools{flex-direction:row}
+#money,.ledger button[data-go=gems]{display:flex;gap:.45em;padding-inline-end:.42em}
+#money:after,.ledger button[data-go=gems]:after{content:'+';font:bold 1.4em/.8 Arial;background:linear-gradient(#abe94a,#309438);border:1px solid #d5f17e;width:1em;height:1em;border-radius:50%;display:grid;place-items:center}
+.ledger button{direction:ltr}
+.ledger button i.art{margin:0 0 0 -.84em}
+#season{left:calc(var(--edge) + var(--u)*.3);right:auto;top:calc(var(--edge) + var(--u)*1.5)}
+#views{top:55%}
+#seeds,#hand{left:0;translate:none;width:100%;max-width:none;bottom:0;background:linear-gradient(#0b1c21c9,#0d181af0);border:none;border-top:1px solid #fff4bf51;border-radius:0;padding:5px max(9px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom));box-shadow:none}
+.seedTop{justify-content:center;gap:14px;font-size:clamp(11px,1.8dvh,17px)}
+.seedTop button.action{margin:0;border:0;border-radius:40px;padding:2px 9px;min-width:0;color:#633f2c;text-shadow:none;box-shadow:none}
+.seedRow{max-width:min(880px,97vw);margin:3px auto 0;gap:2px}
+.seedRow button{touch-action:none;min-width:0;flex:1;line-height:1.35;padding:3px 0;font-size:clamp(9px,1.34vw,15px)}
+.seedRow .sack,.seedRow .blade{font-size:clamp(26px,min(6vw,11dvh),64px);width:1.2em;height:1em;position:relative;display:grid;place-items:center}
+.sack:before,.sack:after{content:"";position:absolute;background:radial-gradient(ellipse at 42% 38%,#fffef2,#ffedc1 51%,#bf8346 72%);box-shadow:inset 0 -3px 3px #8f632e7a,0 1px 3px #241803;transform:rotate(16deg);border:1px solid #956637}
+.sack:before{width:.99em;height:.8em;border-radius:64% 36% 48% 39%;bottom:0}
+.sack:after{width:.38em;height:.28em;top:-.05em;right:.03em;clip-path:polygon(0 10%,97% 0,74% 100%,32% 100%);border-bottom:3px solid #905f22}
+.seedRow .sack .art{font-size:.64em;margin-top:.18em;z-index:1}
+.seedRow .blade .art{font-size:.92em}
+.seedRow small .art,#seedInfo small .art{font-size:1.4em;margin-right:3px}
+.seedRow .locked{filter:grayscale(.8);opacity:.69}
+i.a126{background:radial-gradient(ellipse at 46% 52%,#98723d 0 8%,transparent 10%),radial-gradient(ellipse at 42% 39%,#fff8d5,#e6bd77 42%,#9b682b 63%,transparent 65%);transform:rotate(28deg) scale(.83)}
+#seedInfo{position:absolute;pointer-events:none;bottom:103%;left:50%;translate:-50% 0;display:flex;align-items:center;gap:13px;border:2px solid #af773a;border-radius:15px;background:#fff2ca;color:#61391a;padding:6px 16px;box-shadow:var(--shadow);font-size:14px}
+#seedInfo>i{font-size:44px}
+#seedInfo small{display:block}
+#hand .toolDisc{background:none;box-shadow:none;border:0;font-size:clamp(44px,13dvh,85px)}
+#hand .toolCopy{position:absolute;right:57%;text-align:left}
+#hand.timed .toolCopy{position:static}
+#hand .handAdmin{position:absolute;left:8%}
+#hand .handClose{position:absolute;right:4%}
+.storeTabs,.balance,.packRow,.storeFoot{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
+.balance{direction:ltr;font-size:clamp(12px,1.5vw,19px);color:#205547}
+.balance i{font-size:1.64em}
+.storeTabs{margin-bottom:10px;font-size:clamp(11px,1.65vw,18px)}
+.storeTabs button,.storeFoot button{padding:4px 12px;border-radius:25px;background:#edd39e;color:#614324}
+.storeTabs button.chosen{background:#1b675d;color:#fff4d0}
+.packRow{background:linear-gradient(#113939,#1d645a);padding:10px;border-radius:17px;flex-wrap:nowrap}
+.pack{flex:1;max-width:230px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at center,#a2f9ef,#478bb9 66%,#255583);border:2px solid #eece85;color:white;text-shadow:0 2px #284961;font-size:clamp(11px,1.65vw,20px);position:relative;box-shadow:0 4px #0f2c33;line-height:2.1}
+.pack b,.pack span{display:block;background:#1a4779aa}
+.pack b .art{font-size:1.38em;margin-right:.22em}
+.pack span{background:linear-gradient(#579e39,#31742b);text-shadow:0 1px #134327}
+.treasure{position:relative;display:grid;place-items:center;height:min(23dvh,14vw);font-size:min(19dvh,10vw)}
+.treasure i:nth-child(2),.treasure i:nth-child(3){position:absolute;font-size:.57em;bottom:8%}
+.treasure i:nth-child(2){left:14%;rotate:-18deg}
+.treasure i:nth-child(3){right:14%;rotate:23deg}
+.storeFoot{font-size:clamp(11px,1.7vw,18px);margin-top:7px}
+@media(max-height:460px){
+ #season{top:calc(var(--edge) + var(--u)*1.24)}
+ #views{top:55%}
+ #views button{width:29px;height:29px}
+ .seedRow small{font-size:10px}
+ .storeTabs{margin-bottom:6px;gap:4px}
+ .storeTabs button{padding:3px 8px}
+ .packRow{padding:7px;gap:5px}
+ .storeFoot .action{padding:2px 8px}
+}
+#motion{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.reward,.reward.experience{font-size:20px;line-height:1;color:white;text-shadow:1px 2px 3px #371a0b;background:transparent;box-shadow:none;border:0}
+.reward .art{font-size:clamp(35px,8dvh,70px)}
+.reward.experience .art{font-size:30px}
+#seeds .action.alt,.storeFoot .action.alt{color:#fff;font-weight:bold}
+.storeFoot .action.alt{margin-inline:6px}
+#hand.timed{min-height:60px}
+#hand.timed .toolCopy{margin-inline-start:5px}
+#hand.timed .timePay{font-size:clamp(11px,1.65vw,16px)}
+#hand .toolCopy{max-width:31vw}
+@media(max-height:360px){#views{top:55%;gap:3px}#views button{width:26px;height:26px}#season{left:10%;top:54px}.seedRow button{font-size:9px}}
+
+/* Keep the building and roads visible while working. */
+#panel.factory,#panel.buyer{position:fixed;inset:0;margin:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;box-shadow:none;background:transparent;border:0;border-radius:0;--sz:clamp(34px,min(7.7vw,13.2dvh),84px);--band:linear-gradient(#0b191dd6,#081c20f5)}
+#panel:is(.factory,.buyer)::backdrop{background:radial-gradient(ellipse at 50% 40%,#0a1a1c17,#06181b87 60%,#05171b9c);backdrop-filter:none}
+#panel:is(.factory,.buyer) .inside{position:absolute;inset:0;border-radius:0;box-shadow:none;background:none;pointer-events:none}
+#panel:is(.factory,.buyer) .head{position:absolute;top:0;left:0;padding:0;background:none;border:none;z-index:2}
+#panel:is(.factory,.buyer) #heading{display:none}
+#panel:is(.factory,.buyer) #close{pointer-events:auto;top:max(12px,env(safe-area-inset-top));left:max(15px,env(safe-area-inset-left));width:clamp(31px,7dvh,48px);height:clamp(31px,7dvh,48px)}
+#panel:is(.factory,.buyer) #content{height:100%;max-height:100%;padding:0;overflow:hidden;color:#fffcee}
+#panel:is(.factory,.buyer) #content button{pointer-events:auto}
+.factory .shopHead{direction:rtl;margin:0;padding:0;height:12dvh;background:linear-gradient(#06140ee0,transparent);text-shadow:0 2px 3px #010908;font-size:clamp(12px,3.2dvh,23px)}
+.factory .shopHead strong{font-size:clamp(15px,4.4dvh,32px)}
+.factory .shopHead>i{font-size:min(11dvh,65px)}
+.factory .shopHead small{display:none}
+.factory .shopHead .wallet{position:absolute;right:4%;margin:0;color:white;font-size:clamp(13px,3dvh,21px)}
+.factory .shopHead .action{padding:1px 9px;min-width:0;font-size:clamp(11px,2.5dvh,17px)}
+.factory .shopHead>button:first-child,.factory .shopHead>button:last-child{position:absolute;top:40%;width:7vw;height:17dvh;font-size:min(16dvh,95px);background:none;filter:drop-shadow(1px 3px 4px #071510)}
+.factory .shopHead>button:first-child{right:1%}
+.factory .shopHead>button:last-child{left:1%}
+.factory .shopFloor{padding:0;box-shadow:none;background:none}
+.factory .shopLine{display:block;position:absolute;left:50%;translate:-50% 0;min-height:0}
+.factory .shopLine label{display:none}
+.factory .cells{flex-wrap:nowrap;gap:min(1vw,10px)}
+.factory .shopLine:first-child{top:12%;border-radius:16px;background:linear-gradient(#fffdf4,#ffebba);padding:1.6dvh 1.4vw;border:2px solid #ac6535;box-shadow:0 4px 0 #67331a,0 6px 12px #100f1088}
+.factory .shopLine:first-child:after{content:'';position:absolute;bottom:-1.9dvh;left:47%;border:1.1dvh solid transparent;border-top-color:#ffe8b5}
+.factory .shopLine:first-child .cell{background:none;border:none;border-bottom:3px solid #be9047;border-radius:0;box-shadow:none;color:#715434}
+.factory .shopLine:first-child i{font-size:calc(var(--sz)*.87)}
+.factory .shopLine:first-child .expand i{font-size:1.3em}
+.factory .statusLine{position:absolute;top:33%;height:9dvh;min-height:0;margin:0;left:50%;translate:-50% 0;padding:0 8px;white-space:nowrap;font-size:clamp(11px,2.45dvh,18px);background:#091e1acc}
+.factory .timePay{font-size:clamp(11px,2.8dvh,19px);padding:3px 11px}
+.factory .shopLine:last-child{bottom:36.4%}
+.factory #dropLine{align-items:flex-end}
+.factory #dropLine .cell{background:#11312a95;border:min(.73dvh,4px) solid #fff9db;box-shadow:0 2px 5px #0e1c18;color:#fff6c1;border-radius:10px}
+.factory #dropLine .cell.aim{background:#72b926;box-shadow:0 0 15px #f0ff95}
+.factory #dropLine .cell:first-child{width:calc(var(--sz)*1.48);height:calc(var(--sz)*1.48);background-color:#0f362dbd}
+.factory #dropLine .cell:first-child i{font-size:var(--sz)}
+.factory #dropLine .cell small{display:none}
+.factory .expand strong{font-size:clamp(16px,5dvh,32px)}
+.factory .expand span{font-size:clamp(10px,2.4dvh,16px)}
+.factory .expand span i{font-size:1.3em}
+.factory .choiceInfo,.factory #shopNote,.factory .recipeCards{position:absolute;left:0;right:0;margin:0;line-height:1.35}
+.factory .choiceInfo{bottom:25.5%;height:9.5dvh;background:#0b191dd6;justify-content:center;gap:12px;font-size:clamp(11px,2.4dvh,17px)}
+.factory .choiceInfo small,.factory .material,.factory .material bdi{font-size:clamp(10px,2.4dvh,16px)}
+.factory .material{padding:0 8px}
+.factory .material i{font-size:min(8dvh,52px)}
+.factory #shopNote{bottom:20%;height:5.5dvh;min-height:0;background:#0b191dd6;color:#ffdf8a;font-size:clamp(10px,2.65dvh,17px)}
+.factory #shopNote.warn{color:#ffb796}
+.factory .recipeCards{height:20dvh;bottom:0;background:var(--band);flex-wrap:nowrap;gap:1vw}
+.factory .recipe{display:grid;align-content:center;min-width:0;width:min(11vw,120px);height:18dvh;background:transparent;color:#fff9de;border:1px solid transparent;box-shadow:none;padding:0;line-height:1.3;font-size:clamp(10px,2.5dvh,16px)}
+.factory .recipe.chosen{background:#ffde8522;border-color:#ffe8a5}
+.factory .recipe i{font-size:min(12dvh,8vw,95px)}
+.factory .recipe small{display:none}
+.factory .recipe.locked{opacity:.57}
+.productFly{position:fixed;top:20%;left:55%;font-size:25px;z-index:4;color:white;pointer-events:none;text-shadow:0 1px 4px #111}
+.productFly i{font-size:56px}
+.buyer .trade{position:absolute;bottom:0;left:0;right:0;display:block;background:var(--band);padding:2dvh 19vw 2dvh 22vw;font-size:clamp(13px,2.6dvh,20px)}
+.buyer .person{position:absolute;left:1vw;bottom:0;width:20vw}
+.buyer .person i{font-size:min(31vw,60dvh);position:absolute;bottom:5dvh}
+.buyer .person strong{margin-bottom:1dvh}
+.buyer .navigate{position:absolute;top:3%;right:3%;margin:0;padding:0;gap:15px;border:none}
+.buyer .trade .tip{color:#ffdb78}
+.buyer .trade .action{position:absolute;right:4vw;width:14vw;bottom:50%;padding:1dvh 0}
+.buyer .trade .alt{bottom:15%}
+.buyer .trade h3{color:#ffc86b}
+.buyer .trade .loot span{direction:ltr}
+#farm.editing :is(header,footer,#farmtools,#season,#views){display:none}
+#editBar{position:absolute;bottom:0;width:100%;padding:12px 0;text-align:center;background:#041e1bc9;color:white;font-size:clamp(12px,2.9dvh,22px)}
+#editBar button{position:absolute;right:5%;bottom:8px;font-size:min(6dvh,42px);width:2em;height:2em;border-radius:50%;background:#daffef;border:4px solid #159c71;color:#08854b;box-shadow:0 3px #044b35}
+#farm:has(#confirm:not([hidden])) #editBar{display:none}
+#panel.buyer #content .tip{color:#ffe49d}
+#panel.buyer .person i{bottom:8dvh}
+#panel.factory .shopHead .wallet{background:#0b241fee;padding:1px 12px;border-radius:22px}
+#farm:has(#seeds:not([hidden])) #views,#farm:has(#hand:not([hidden])) #views{visibility:hidden}
+.seedRow .moreSeed{background:#ffdf9422;color:#fff4cd;border:1px solid #ffeb91;max-width:60px;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.moreSeed b{font:900 34px/.85 Arial;direction:ltr}
+@media (orientation:landscape) and (max-width:725px){
+ #views{top:52%;transform:translateY(-50%);flex-direction:column}
+ #goal{bottom:0;max-width:43%;font-size:11px}
+ .ledger{position:static;gap:12px}
+ .ledger button{font-size:11px;padding-inline:5px}
+ #season{top:60px;left:62px}
+ #hand .toolCopy{max-width:30vw}
+ #hand .toolCopy small{font-size:10px}
+ #hand.timed .toolCopy{max-width:20vw}
+}
+@media (orientation:landscape) and (max-width:570px){
+ .ledger{position:absolute;inset:43px 0 auto auto}
+ #player{font-size:11px}
+ #season{left:60px}
+ #goal{width:37vw;line-height:1.15}
+ #goal .art{display:none}
+}
+#recipeInfo{position:fixed;left:50%;bottom:35%;translate:-50% 0;z-index:5;pointer-events:none;background:#fff2cb;color:#65391f;text-align:center;padding:8px 18px;font-size:clamp(12px,3dvh,20px);border:2px solid #b5823a;border-radius:13px;box-shadow:var(--shadow)}
+#recipeInfo small{display:block}
+#recipeInfo .loot{justify-content:center}
+#recipeInfo .loot .art{font-size:clamp(24px,7dvh,48px)}
+@media(orientation:landscape) and (max-width:740px){
+ .factory .recipe{flex:0 1 11%}
+ .factory .recipe span{font-size:9px}
+}

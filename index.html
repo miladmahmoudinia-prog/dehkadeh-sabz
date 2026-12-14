@@ -53,13 +53,13 @@
   <button id="turnScreen" hidden>تمام‌صفحه و چرخش</button>
 </dialog>
 <div hidden id="assets"><img src="art/items.webp"><img src="art/goods.webp"><img src="art/homes.webp"><img src="art/garden.webp"><img src="art/plots.webp"><img src="art/grass.webp"><img src="art/villagers.webp"><img src="art/harvest.webp"><img src="art/tools.webp"></div><main id="farm" inert>
-<canvas id="world" aria-label="نقشهٔ جشن شالیزار"></canvas>
+<canvas id="world" aria-label="نقشهٔ جشن شالیزار"></canvas><canvas id="motion" aria-hidden="true"></canvas>
 <header>
 <button id="player" data-go="level" aria-label="پیشرفت مزرعه"><i class="art a12"></i><b id="level"></b><span>گیله‌جا</span><div class="xp"><em></em><small></small></div></button>
-<div class="ledger"><button data-go="people"><i class="art a74"></i><b id="population"></b></button><button data-go="bag"><i class="art a76"></i><b id="stock" dir="ltr"></b></button><button data-go="gems"><i class="art a85"></i><b id="gems"></b></button></div><div class="tools">
+<div class="ledger"><button data-go="people"><i class="art a74"></i><b id="population"></b></button><button data-go="bag"><i class="art a76"></i><b id="stock" dir="ltr"></b></button><button data-go="gems" aria-label="فروشگاه الماس"><i class="art a85"></i><b id="gems"></b></button></div><div class="tools">
 <button id="sound" class="round" data-go="sound" aria-label="صدا"></button>
 <button class="round" data-go="help" aria-label="راهنما">؟</button>
-<button id="money" data-go="bag" aria-label="موجودی"><i class="art a8"></i><b></b></button>
+<button id="money" data-go="store:coins" aria-label="فروشگاه سکه"><i class="art a8"></i><b></b></button>
 </div>
 </header>
 <aside id="season"><button data-go="festival"><i class="art a84"></i><span>جشن شالیزار</span><em></em><b hidden>!</b></button></aside>
@@ -69,7 +69,7 @@
 <button class="round" data-go="in" aria-label="نزدیک‌تر">+</button>
 <button class="round" data-go="out" aria-label="دورتر">−</button>
 </div>
-<div id="farmtools"><button class="round" data-go="seed" title="بذرها" aria-label="بذرها"><i class="art a0"></i></button><button class="round" data-go="layer" aria-label="نمای زمین" title="نمای زمین"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M2 8l10-6 10 6-10 6zM2 12l10 6 10-6M2 16l10 6 10-6"/></svg></button></div>
+<div id="farmtools"><button class="round" data-go="seed" title="بذرها" aria-label="بذرها"><i class="art a0"></i></button><button class="round" data-go="layer" aria-label="تغییر چیدمان" title="تغییر چیدمان"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M2 8l10-6 10 6-10 6zM2 12l10 6 10-6M2 16l10 6 10-6"/></svg></button></div>
 <footer>
 <button data-go="build" class="badge"><i class="art a28"></i><span>ساخت‌وساز</span></button>
 <button id="goal" data-go="goal"></button>
@@ -79,6 +79,7 @@
 </div>
 </footer>
 <div id="hand" hidden></div><div id="seeds" hidden></div><div id="dock" hidden><div id="tabs"></div><div id="shelf"></div></div>
+<div id="editBar" hidden><button data-go="layer" aria-label="تأیید چیدمان">✓</button><b>تغییر چیدمان</b>　سازه رو به جای خالی بکش</div>
 <div id="confirm" hidden></div>
 </main>
 <dialog id="panel" dir="rtl" aria-labelledby="heading"><div class="inside">

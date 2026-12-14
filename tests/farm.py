@@ -1,0 +1,178 @@
+"""Regression tests for the landscape game. Run with Playwright and Chromium."""
+import http.server
+import os
+from pathlib import Path
+import threading
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+os.chdir(root)
+(root / "build").mkdir(exist_ok=True)
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), http.server.SimpleHTTPRequestHandler)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+url = f"http://127.0.0.1:{server.server_port}/"+os.environ.get("GAME_PAGE","index.html")
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM") or None)
+    width,height=map(int, os.getenv('SIZE','844x390').split('x'))
+    page=browser.new_page(viewport=dict(width=width,height=height),has_touch=True,is_mobile=True)
+    cdp=page.context.new_cdp_session(page)
+    errors=[]
+    page.on('pageerror',lambda e: errors.append(str(e)))
+    page.set_default_timeout(5500)
+    ev=page.evaluate
+    def load():
+        page.goto(url)
+        page.wait_for_function('booted && !document.getElementById("splash")')
+    def target(x,y):
+        return ev(f'screen(...pos(at({x},{y})))')
+    def tap(x,y):
+        page.touchscreen.tap(*target(x,y))
+        page.wait_for_timeout(110)
+    def mid(sel):
+        box=page.locator(sel).first.bounding_box()
+        return [box['x']+box['width']/2,box['y']+box['height']/2]
+    def event(t,pos=None):
+        pts=[] if not pos else [dict(x=pos[0],y=pos[1],id=1)]
+        cdp.send('Input.dispatchTouchEvent',dict(type='touch'+t,touchPoints=pts))
+    def swipe(start,*points):
+        a=mid(start) if isinstance(start,str) else start
+        event("Start",a)
+        for b in points:
+            for t in [.2,.45,.75,1]:
+                event("Move",[a[0]*(1-t)+b[0]*t,a[1]*(1-t)+b[1]*t])
+            a=b
+        event("End")
+        page.wait_for_timeout(100)
+    def act(route):
+        page.locator('[data-go="'+route+'"]:visible').last.tap()
+        page.wait_for_timeout(100)
+    def check(code):
+        assert ev(code),code
+        assert not errors,errors
+    try:
+        load()
+        check("count('plot')===9 && groups[0].list.filter(crop).length===1 && seeds.every(k=>!groups[0].list.includes(k))")
+        check("at(19,20).seed==='rice' && at(21,21).k==='plot' && !at(21,21).seed")
+        tap(19,20)
+        swipe('.toolDisc',target(19,20),target(20,20))
+        check("state.bag[0]===4 && !at(19,20).seed && !at(20,20).seed")
+        tap(19,20)
+        check("!$('#seeds').hidden && seedTarget===at(19,20)")
+        swipe('[data-seed=tomato]',target(19,20),target(20,20),target(19,20))
+        check("state.coins===268 && at(19,20).seed==='tomato' && at(20,20).seed==='tomato' && state.event.log.sow===2")
+        act("moreSeed")
+        check("document.querySelector('[data-seed=potato]')===null && document.querySelectorAll('.seedRow .locked').length===7")
+        act("finishTool")
+        tap(19,20)
+        check("$('#hand .timePay') && handId===at(19,20).id")
+        page.locator("#hand .timePay").tap()
+        check("ready(at(19,20)) && state.gems===7")
+        page.locator(".toolDisc").tap()
+        check("state.bag[93]===2 && !at(19,20).seed && !at(19,20).end")
+        tap(19,20)
+        page.locator("[data-seed=wheat]").tap()
+        tap(19,20)
+        check("at(19,20).seed==='wheat' && state.coins===266")
+        ev("stopTool();at(20,20).k='tomato';delete at(20,20).seed;save()")
+        load()
+        check("at(19,20).seed==='wheat' && at(20,20).seed==='tomato' && at(20,20).k==='plot' && state.coins===266")
+        check("!plant(at(19,20),'rice') && !plant(at(21,21),'onion') && !plant(at(19,18),'rice') && state.coins===266")
+        act("store:coins")
+        act('offer:coins_1500')
+        check("!checkout && !document.querySelector('[data-go^=confirmPack]') && state.coins===266")
+        act('tryStore:coins_1500')
+        check("demo && state.coins===3840")
+        act('confirmPack:coins_1500')
+        ev("run('confirmPack:coins_1500')")
+        check("demo && state.coins===5340 && mainSave.coins===266 && state.trialSequence===1")
+        act('store:gems')
+        act('offer:gems_73')
+        act('store:gems')
+        check("!checkout && state.gems===16")
+        act('offer:gems_73')
+        act('confirmPack:gems_73')
+        check("state.gems===89")
+        act('store:daily')
+        act('dailyClaim')
+        ev("run('dailyClaim')")
+        check("state.gems===90 && state.coins===5365")
+        act('close')
+        ev("state.coins=147;focus(...pos(at(19,19)),Math.min(.83,H/515))")
+        page.wait_for_timeout(160)
+        tap(17,19)
+        swipe('[data-seed=potato]',target(17,19),target(21,19))
+        check("state.coins===7 && at(17,19).seed==='potato' && at(18,19).seed==='potato' && !at(19,19).seed")
+        check("!plant(at(19,19),'potato') && state.coins===7")
+        act('finishTool')
+        ev("focus(...pos(at(11,17)),1)")
+        page.wait_for_timeout(120)
+        for xy,feed,prod,minutes in [((11,17),115,82,30),((11,18),116,117,45),((13,20),114,3,20)]:
+            x,y=xy
+            ev(f"focus(...pos(at({x},{y})),1);window.an=at({x},{y});window.feedBefore=state.bag[{feed}];window.before=state.bag[{prod}]")
+            page.wait_for_timeout(100)
+            tap(x,y)
+            swipe('.toolDisc',target(x,y))
+            check(f"left(an.end)>={minutes*60-3} && state.bag[{feed}]===feedBefore-1")
+            page.locator("#hand .timePay").tap()
+            check("ready(an)")
+            swipe('.toolDisc',target(x,y))
+            check(f"!an.end && state.bag[{prod}]===before+2")
+            act("unhand")
+        ev("focus(...pos(at(19,14)),.88);window.dairy=at(19,14);window.milk=state.bag[82]")
+        page.wait_for_timeout(100)
+        tap(19,14)
+        check("dialog.open && dialog.classList.contains('factory')")
+        swipe('.material',mid('.vacant'))
+        check("dairy.queue.length===1 && dairy.queue[0].n===97 && state.bag[82]===milk-2")
+        act('slot:'+str(ev("dairy.id"))+':in')
+        check("capIn(dairy)===3")
+        swipe('[data-drag="118"]',mid('.vacant'))
+        check("dairy.queue.length===2 && dairy.queue[1].n===118 && !dairy.queue[1].end")
+        ev("dairy.queue[0].end=now()-1000;refresh()")
+        check("dairy.tray[0]===97 && left(dairy.queue[0].end)>710")
+        page.locator("#panel .timePay").tap()
+        check("dairy.tray[1]===118 && !dairy.queue.length")
+        page.locator(".finished").last.tap()
+        check("dairy.tray.length===1 && state.bag[118]===1")
+        act("close")
+        ev("window.total=used();show('customer:0')")
+        act("swap:0")
+        check("state.visits[0].depart && used()===total && visitorPhase(state.visits[0])==='out'")
+        ev("state.coins=4000;window.home1=at(19,11);window.population0=people();run('upgrade:'+home1.id)")
+        check("home1.busy && people()===population0")
+        ev("home1.busy=now()-1;tick()")
+        check("people()===population0+12 && home1.rank===2")
+        ev("run('buy:13')")
+        check("!state.clearing[13]")
+        ev("state.bag[127]=4;state.bag[128]=4;run('buy:13')")
+        check("state.clearing[13] && !state.bag[127] && !state.bag[128]")
+        ev("window.cash=state.coins;state.clearing[13]=now()-1;tick();run('buy:13')")
+        check("state.land.includes(13)&&state.coins===cash")
+        act('layer')
+        check("flat && !$('#editBar').hidden")
+        ev("focus(...pos(at(17,10)),.8);window.plantId=at(17,10).id")
+        page.wait_for_timeout(100)
+        swipe(target(17,10),ev("screen(...iso(18.5,10.5)).map((v,i)=>i?v+36:v)"))
+        act("place")
+        check("at(18,10)?.id===plantId && !at(17,10) && state.coins===cash")
+        act('layer')
+        ev("run('demo')")
+        check("!demo && state.coins===266 && state.gems===7")
+        ev("newPlacement('plot',null,100,100);ghost.x=23;ghost.y=23;commit()")
+        check("at(23,23).k==='plot' && !at(23,23).end && state.coins===238")
+        ev("state.xp=4000;state.coins=3000;state.bag={};window.field=at(23,23);stopTool()")
+        for seed in ev("seeds"):
+            check(f"(()=>{{const old=state.coins;const n=defs['{seed}'][7];return plant(field,'{seed}') && state.coins===old-seedPrice['{seed}'] && output(field)===n && !plant(field,'rice')}})()")
+            ev("field.end=now()-1;paint()")
+            check("(()=>{const n=output(field);return harvest(field) && state.bag[n]===2 && field.k==='plot' && !field.seed})()")
+        check("state.coins===3000-Object.values(seedPrice).reduce((a,b)=>a+b,0)")
+        ev("state.bag[0]=capacity()-used()+2;plant(field,'rice');field.end=now()-1")
+        check("!harvest(field) && ready(field) && field.seed==='rice'")
+        print("PASS touch farming, seed prices, saves, store isolation, livestock, dairy, orders, expansions, edit mode")
+    except Exception:
+        page.screenshot(path="build/failure.jpg")
+        print(errors,ev("[active,seedMode,state.coins,state.gems,handId,ghost?.x,ghost?.y]"))
+        raise
+    finally:
+        browser.close()
+        server.shutdown()

@@ -966,3 +966,45 @@ footer .badge span,#goal span,#goal b{display:none}
 footer .novel:after{left:-.4em;right:auto;top:0;rotate:-18deg}
 #farm:has(#dock:not([hidden])) #lessonLine{top:.2dvh;font-size:clamp(11px,3.15dvh,19px)}
 #farm:has(#coach:not([hidden])) #dockFoot small:first-of-type{visibility:hidden}
+
+/* Each picture stays within its own card, even when text zoom changes. */
+#panel[data-page=catalog] #content{overflow-x:hidden}
+#panel .catalog{display:flex;gap:clamp(9px,1.5vw,19px);width:100%;padding:3px 2px 6px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:2px;scrollbar-width:thin;scrollbar-color:#586987 transparent;touch-action:pan-x;overscroll-behavior-x:contain}
+#panel .catalog button{position:relative;flex:1 0 clamp(132px,30dvh,160px);min-width:0;scroll-snap-align:start;overflow:hidden;padding:.6dvh 0;gap:1dvh;touch-action:pan-x}
+#panel .catalog button i.art{width:min(86%,26dvh,168px);height:auto;aspect-ratio:1;align-self:center;margin:0}
+#panel .catalog strong{font-size:clamp(14px,min(4.6dvh,2.6vw),26px);line-height:1.55}
+#panel .catalog small{font-size:clamp(10px,3.1dvh,17px)}
+#panel .catalog .novel:after{top:3%;right:5%;rotate:8deg}
+#panel .catalogInfo{margin:1.4dvh auto 0}
+#panel .planArrow{width:1.65em;height:1.65em;line-height:1;font-family:Arial;font-size:clamp(18px,4.7dvh,28px);border:2px solid #394765;background:#e8eefb;color:#324561;border-radius:50%;direction:ltr}
+.newGood{position:relative}
+.newGood:after{content:'تازه';position:absolute;top:2%;right:1%;z-index:2;background:linear-gradient(#fff6a0,#ffc03a);box-shadow:0 2px 3px #31240566;border:1px solid #945a18;color:#672808;font-size:clamp(9px,2.55dvh,15px);font-weight:900;line-height:1.4;padding:.1em .45em;border-radius:1em;text-shadow:none;pointer-events:none}
+/* Rewarded play is optional, separate from paid offers and daily gifts. */
+#panel button.watch,#hand .watch,#hud .ledger button[data-go="store:video"],#panel .storeTabs button[data-go="store:video"]{background:linear-gradient(#169569,#067354);border:2px solid #124936;color:white;display:inline-flex;align-items:center;justify-content:center;gap:.45em;line-height:1.55;border-radius:.58em;padding:.35em .72em;box-shadow:0 2px 3px #16213750;text-shadow:0 1px 2px #115740;white-space:nowrap;min-width:0}
+#panel .storeTabs button[data-go="store:video"].chosen{outline:2px solid #ffe883}
+#hud .ledger button[data-go="store:video"]{grid-column:1;pointer-events:auto;font-size:clamp(10px,.2em,19px);padding:0}
+.playIcon{width:1.48em;height:1.08em;display:inline-grid;place-items:center;border:2px solid;border-radius:.27em;flex:none}
+.playIcon:before{content:'';border-inline:0;border-left:.47em solid;border-block:.29em solid transparent}
+#hand .watch,#panel.factory .statusLine .watch{font-size:clamp(10px,2.65dvh,16px);margin-inline:.4em;min-height:2.55em}
+#panel .videoHub{display:flex;gap:1.35vw;justify-content:center;margin:3dvh 0 2dvh}
+.videoHub article{width:min(27vw,235px);display:flex;align-items:center;flex-direction:column;gap:1.8dvh;padding:2.7dvh 0;background:linear-gradient(#fffdf4,#ecede7);box-shadow:0 3px 4px #17233972;border:clamp(2px,.66dvh,4px) solid #374764;border-radius:10px;font-size:clamp(14px,3.8dvh,22px)}
+.videoHub article i.art{font-size:min(19dvh,14vw,132px)}
+#panel .videoHub .watch,#panel .localSpot .watch{font-size:clamp(12px,3.45dvh,20px);padding:.3em 1.3em}
+#panel .adHint{font-size:clamp(12px,3.4dvh,18px);font-weight:bold;color:#273655}
+.localSpot .scene{display:flex;align-items:center;justify-content:center;gap:4%;padding:2dvh 4%;text-align:right;background:radial-gradient(at 75% 45%,#88b880,#186853 44%,#0a3b3e);color:white;border-radius:9px;overflow:hidden}
+.scene i.art{font-size:min(30dvh,24vw,191px);animation:glow 2s ease-in-out infinite alternate}
+@keyframes glow{from{filter:drop-shadow(0 3px 3px #0e3737)}to{filter:drop-shadow(0 0 14px #ffe997)}}
+.localSpot .scene b{font-size:clamp(18px,5dvh,30px);display:block;color:#ffdd7e}
+.localSpot .scene span{font-size:clamp(12px,3.1dvh,19px)}
+.localSpot progress{width:100%;height:1.85dvh;margin-top:1.1dvh;accent-color:#088560}
+#panel .localSpot p{margin:1dvh 0 2dvh}
+@media (max-height:380px){#panel .storeTabs{gap:4px}#panel .storeTabs button{padding:3px 6px;font-size:11px}}
+#panel[data-page=spot] #content{padding-block:1dvh 2dvh;max-height:77dvh}
+#panel .localSpot .scene i.art{font-size:min(25dvh,23vw,182px)}
+#panel .localSpot progress{display:block}
+#panel .localSpot p{line-height:1.55}
+#farm:has(:is(#hand,#seeds,#dock,#confirm):not([hidden])) #hud .ledger button[data-go="store:video"],body:has(#panel[open]) #hud .ledger button[data-go="store:video"]{visibility:hidden}
+#panel .planArrow:disabled{opacity:.42}
+#panel .storeTabs button[data-go="store:video"]{padding:.24em .55em}
+#panel .videoHub .watch:disabled,#hand .watch:disabled{opacity:.55}
+@media (prefers-reduced-motion:reduce){.scene i.art{animation:none}}

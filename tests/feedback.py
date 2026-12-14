@@ -1,4 +1,5 @@
 """Regression tests for the rendered village, balances and XP carry-over."""
+from legacy import LEGACY
 import http.server
 import os
 import threading
@@ -18,6 +19,7 @@ with sync_playwright() as pw:
     page.goto(f"http://127.0.0.1:{server.server_port}/"+os.getenv("GAME_PAGE", "index.html"))
     page.wait_for_function("booted && !document.getElementById('splash')")
     ev = page.evaluate
+    ev(LEGACY)
     # Compare pixels at the centre of a plot with and without a foreground neighbour.
     assert ev("""() => {
       const orig=state.objects, plot=at(19,22),market=at(19,16);
@@ -48,13 +50,13 @@ with sync_playwright() as pw:
     }""")
     page.wait_for_function("flights.length===0")
     assert ev("shown.stock===11 && shown.xp===8 && $('#stock').textContent===fa(11)+' / '+fa(98)")
-    ev("state.xp=14;resetCounters();harvest(at(19,20));harvest(at(20,20));harvest(at(20,23));show('customer:0')")
+    ev("state.xp=2;resetCounters();harvest(at(19,20));harvest(at(20,20));harvest(at(20,23));show('customer:0')")
     page.locator('[data-go="deliver:0"]').tap()
-    assert ev("state.xp===26 && state.coins===421 && displayLevel===1 && shown.coins===280")
+    assert ev("state.xp===14 && state.coins===421 && displayLevel===1 && shown.coins===280")
     page.wait_for_function("displayLevel===2 && !flights.length")
-    assert ev("""shown.stock===used() && shown.coins===421 && shown.xp===26 &&
-        $('.xp small').textContent===fa(2)+' / '+fa(61) &&
-        Math.abs(parseFloat($('#level').style.getPropertyValue('--arc'))-200/61)<.01""")
+    assert ev("""shown.stock===used() && shown.coins===421 && shown.xp===14 &&
+        $('.xp small').textContent===fa(2)+' / '+fa(30) &&
+        Math.abs(parseFloat($('#level').style.getPropertyValue('--arc'))-200/30)<.01""")
     # Inventory sale with the dialog still open, then a save switch mid-animation.
     ev("show('item:93')")
     page.locator('[data-go="sell:93"]').tap()

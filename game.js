@@ -19,6 +19,7 @@ for(const n of [...Array(126).keys()]){
 }
 // Small inventory drawings shared by the map, the factory, and the warehouse.
 const emblems={
+ 137:'<path fill="#81472d" d="M1 34L32 16L63 34V41L32 59L1 41Z"/><path fill="#e1ae67" d="M1 34L32 16L63 34L32 52Z"/><path fill="#865031" d="M7 34L32 20L57 34L32 48Z"/><path fill="#66371c" d="M12 35L33 23L52 34L31 46Z"/><path d="M32 36Q30 18 42 13M32 35Q32 24 21 21" fill="none" stroke="#52851e" stroke-width="3"/><path fill="#73b92c" stroke="#366c2b" stroke-width="1.5" d="M32 28Q14 29 11 15Q30 12 32 28M34 22Q29 7 53 5Q52 21 34 22Z"/><path d="M15 17L29 25M49 8L36 18" stroke="#e0f57b" stroke-width="2"/>',
  136:'<path fill="#91522b" stroke="#57301d" stroke-width="2" d="M3 16L26 5L61 13V46L38 60L3 49Z"/><path fill="#db9144" d="M4 19L37 28V58L4 48Z"/><path fill="none" stroke="#643319" stroke-width="3" d="M4 27L38 37L61 24M4 38L38 48L61 35"/><path d="M5 48L34 26M5 18L36 27L60 13L27 6L5 17M39 55L59 18" fill="none" stroke="#ffcd78" stroke-width="4"/>',
  133:'<path d="M37 18Q38 10 51 3M43 10Q19 2 17 10Q26 24 43 10Z" fill="#6ba827" stroke="#455d1c" stroke-width="4"/><path d="M33 21C8 3 -2 40 20 57Q27 60 33 56Q48 63 55 42Q65 10 33 21" fill="#c53526" stroke="#781611" stroke-width="2"/><ellipse cx="22" cy="31" rx="8" ry="12" fill="#f45321"/><ellipse cx="19" cy="26" rx="4" ry="6" fill="#ffb872"/>',
  134:'<path fill="#629325" d="M28 20Q11 19 10 3Q23 3 28 15Q37 3 53 5Q44 19 28 20Z"/>'+[[20,21],[33,18],[46,21],[14,31],[26,32],[41,34],[23,43],[35,43],[29,54]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="8" fill="#65276f" stroke="#461552"/><circle cx="'+(x-1)+'" cy="'+(y-2)+'" r="5" fill="#a351b8"/><circle cx="'+(x-2)+'" cy="'+(y-3)+'" r="2" fill="#ffc8f4"/>').join(''),
@@ -43,26 +44,27 @@ const livestock={
  goat:{feed:116,tool:113,label:'قیچی پشم‌چینی',action:'پشم بزها رو بچین'}
 };
 const goods={
- 133:['سیب سرخ',34,8,'apple',32],134:['انگور',41,10,'grape',40],135:['پای سیب',194,12,'oven',35,{133:2,3:1,16:1}],
- 127:['طناب',16,1,'season',0],128:['تبر باغبانی',42,6,'saw',14,{26:1,27:1}],
- 129:['رب گوجه',48,3,'grocer',20,{93:2}],130:['سس سویا',78,8,'grocer',30,{126:2}],
- 131:['زعفران',59,12,'saffron',50],132:['پیاز',24,9,'onion',20],
- 114:['گندم',7,1,'wheat',3],115:['ذرت',13,4,'corn',9],116:['سیب‌زمینی',52,5,'potato',30],126:['سویا',18,7,'soy',15],
- 117:['پشم بز',28,5,'goat',45],118:['دوغ محلی',79,6,'dairy',24,{97:1}],125:['کرهٔ محلی',108,9,'dairy',35,{82:4}],
- 119:['نخ پشمی',92,7,'loom',22,{117:2}],121:['چادرشب',275,10,'loom',48,{119:2}],
- 93:['گوجه‌فرنگی',12,3,'tomato',7],94:['سیر تازه',18,6,'garlic',13],95:['پاچ‌باقلا',21,8,'bean',18],
- 96:['باقلاقاتق',115,8,'kitchen',25,{95:2,94:1,3:1}],97:['ماست محلی',54,5,'dairy',20,{82:2}],98:['سبد صیفی',86,7,'kitchen',10,{93:2,1:1,94:1}],
- 82:['شیر تازه',19,4,'cow',30],83:['پنیر محلی',85,7,'dairy',30,{82:3}],
- 26:['چوب',13,3,'grove',12],27:['سنگ',14,5,'quarry',15],99:['تختهٔ چوب',55,4,'saw',20,{26:2}],100:['سبد حصیری',98,8,'saw',32,{99:1,0:1}],136:['صندوق میوه',155,10,'saw',45,{99:2,26:1}],
- 0:['برنج هاشمی',10,2,'rice',5],1:['بادمجان',16,5,'eggplant',11],2:['برگ چای',14,7,'tea',16],3:['تخم‌مرغ',12,1,'coop',20],4:['نارنج',18,6,'orange',20],
- 5:['چای لاهیجان',85,9,'cafe',8,{17:1}],6:['میرزاقاسمی',78,5,'kitchen',18,{1:2,3:1}],7:['کته',37,2,'kitchen',7,{0:2}],
- 16:['آرد برنج',41,4,'mill',12,{0:2}],17:['چای خشک',66,7,'dryer',25,{2:3}],18:['عصرانهٔ گیلانی',295,13,'cafe',35,{5:1,19:1}],
- 19:['کلوچهٔ فومن',151,11,'oven',40,{16:1,3:1,24:1}],20:['مربای نارنج',149,10,'kitchen',45,{4:2,24:1}],
- 21:['آب نارنج',67,6,'kitchen',15,{4:2}],22:['نان برنجی',80,6,'oven',18,{16:1,3:1}],23:['تخم‌مرغ ترش',79,7,'kitchen',16,{3:2,4:1}],
- 24:['عسل کوهستان',48,9,'hive',60],25:['ترشی بادمجان',185,14,'kitchen',75,{1:2,21:1}]
+ 133:['سیب سرخ',34,8,'apple',11],134:['انگور',41,10,'grape',12],135:['پای سیب',194,12,'oven',32,{133:2,3:1,16:1}],
+ 127:['طناب',16,1,'season',0],128:['تبر باغبانی',42,6,'saw',12,{26:1,27:1}],
+ 129:['رب گوجه',48,3,'grocer',12,{93:2}],130:['سس سویا',78,8,'grocer',16,{126:2}],
+ 131:['زعفران',59,12,'saffron',14],132:['پیاز',24,9,'onion',10],
+ 114:['گندم',7,1,'wheat',3],115:['ذرت',13,4,'corn',6],116:['سیب‌زمینی',52,5,'potato',13],126:['سویا',18,7,'soy',8],
+ 117:['پشم بز',28,5,'goat',11],118:['دوغ محلی',79,6,'dairy',16,{97:1}],125:['کرهٔ محلی',108,9,'dairy',21,{82:4}],
+ 119:['نخ پشمی',92,7,'loom',18,{117:2}],121:['چادرشب',275,10,'loom',40,{119:2}],
+ 93:['گوجه‌فرنگی',12,3,'tomato',5],94:['سیر تازه',18,6,'garlic',8],95:['پاچ‌باقلا',21,8,'bean',9],
+ 96:['باقلاقاتق',115,8,'kitchen',22,{95:2,94:1,3:1}],97:['ماست محلی',54,5,'dairy',13,{82:2}],98:['سبد صیفی',86,7,'kitchen',17,{93:2,1:1,94:1}],
+ 82:['شیر تازه',19,4,'cow',8],83:['پنیر محلی',85,7,'dairy',17,{82:3}],
+ 26:['چوب',13,3,'grove',6],27:['سنگ',14,5,'quarry',7],99:['تختهٔ چوب',55,4,'saw',13,{26:2}],100:['سبد حصیری',98,8,'saw',19,{99:1,0:1}],136:['صندوق میوه',155,10,'saw',27,{99:2,26:1}],
+ 0:['برنج هاشمی',10,2,'rice',5],1:['بادمجان',16,5,'eggplant',7],2:['برگ چای',14,7,'tea',7],3:['تخم‌مرغ',12,1,'coop',5],4:['نارنج',18,6,'orange',8],
+ 5:['چای لاهیجان',85,9,'cafe',17,{17:1}],6:['میرزاقاسمی',78,5,'kitchen',16,{1:2,3:1}],7:['کته',37,2,'kitchen',11,{0:2}],
+ 16:['آرد برنج',41,4,'mill',12,{0:2}],17:['چای خشک',66,7,'dryer',15,{2:3}],18:['عصرانهٔ گیلانی',295,13,'cafe',42,{5:1,19:1}],
+ 19:['کلوچهٔ فومن',151,11,'oven',26,{16:1,3:1,24:1}],20:['مربای نارنج',149,10,'kitchen',26,{4:2,24:1}],
+ 21:['آب نارنج',67,6,'kitchen',15,{4:2}],22:['نان برنجی',80,6,'oven',16,{16:1,3:1}],23:['تخم‌مرغ ترش',79,7,'kitchen',16,{3:2,4:1}],
+ 24:['عسل کوهستان',48,9,'hive',12],25:['ترشی بادمجان',185,14,'kitchen',31,{1:2,21:1}]
 };
 // Name, image, footprint, level, coins, build minutes, category, natural output.
 const defs={
+ garden:['باغ',137,1,3,65,0,0],
  apple:['نهال سیب',50,1,8,145,0,0,133],grape:['انگور',52,1,10,180,0,0,134],
  grocer:['بقالی',41,2,3,240,15,1],onion:['پیاز',132,1,9,28,0,0,132],saffron:['زعفران',131,1,12,28,0,0,131],
  plot:['مزرعه',64,1,1,28,0,0],soy:['سویا',92,1,7,28,0,0,126],
@@ -85,19 +87,26 @@ const defs={
 const seedPrice={wheat:2,rice:4,tomato:6,corn:8,eggplant:10,potato:36,garlic:12,soy:10,tea:10,bean:14,onion:18,saffron:42};
 const saplings=['grove','orange','apple','grape'];
 const isTree=k=>saplings.includes(k);
+const garden=o=>o?.k==='garden';
+const bed=o=>garden(o)||o?.k==='plot';
+const seedCost=k=>isTree(k)?({grove:9,orange:15,apple:23,grape:29})[k]:seedPrice[k];
+const selectable=(o,k)=>garden(o)?isTree(k):seeds.includes(k);
+const choicesFor=o=>garden(o)?saplings.filter(known):availableSeeds();
+const seedPic=k=>k==='grove'?51:defs[k][7];
+const seedName=k=>k==='grove'?'تبریزی':goods[defs[k][7]][0].replace(' هاشمی','');
 const seeds=Object.keys(seedPrice);
 const known=k=>defs[k][3]<=lvl();
 const availableSeeds=()=>seeds.filter(known);
-const shelfFor=i=>groups[i].list.filter(k=>!isTree(k)||known(k));
+const shelfFor=i=>groups[i].list;
 const visibleGood=n=>goods[n][2]<=lvl()||state.bag[n]>0;
 const missionVisible=key=>key.startsWith('item')?goods[key.slice(4)][2]<=lvl():
  lvl()>=({land:2,upgrade:2,clear:3,ship:4}[key]||1);
 const output=o=>defs[o.seed||o.k][7];
 const crop=k=>k==='plot',produces=k=>defs[k][7]!=null,workshop=k=>['kitchen','mill','dryer','cafe','saw','dairy','oven','loom','grocer'].includes(k);
-const levels=[0,24,85,200,395,690,1090,1640,2390,3390];
+const levels=[0,12,42,115,230,430,760,1250,2000,3390];
 for(let i=10;i<50;i++)levels.push(levels[i-1]+1250+(i-10)*300);
 const lvl=()=>levels.filter(n=>state.xp>=n).length;
-const amount=(o)=>o.k==='grove'?3:o.rank+1,delay=(o,n)=>Math.round(goods[n][4]*60*(1-(o.rank-1)*.12));
+const amount=o=>o.seed==='grove'?3:o.rank+1,delay=(o,n)=>Math.round(goods[n][4]*60*(1-(o.rank-1)*.12));
 const jobs=[
  ['بازار رشت',{0:4}],['صبحانهٔ ماسوله',{3:2}],['برنج‌فروشی آستانه',{0:6}],['خواربارفروشی فومن',{0:3,3:1}],
  ['بازار لنگرود',{1:2}],['آشپزخانهٔ انزلی',{7:2}],['میوه‌فروشی رودسر',{4:2}],['کلبهٔ چای',{2:2}],
@@ -123,20 +132,13 @@ function migrateLand(){
  state.lotSize=4;delete state.clearing
 }
 function fresh(){
- let s={lesson:{},coins:280,xp:0,land:[...core],lotSize:4,objects:[],uid:0,bag:{114:5},orders:[25,1,2],sales:0,harvest:0,builds:0,sound:true,shipment:null};
+ let s={version:9,lesson:{},coins:280,xp:0,land:[...core],lotSize:4,objects:[],uid:0,bag:{114:5},orders:[25,1,2],sales:0,harvest:0,builds:0,sound:true,shipment:null};
  function add(k,x,y,wait=0){
   s.objects.push({id:++s.uid,k,x,y,rank:1,queue:[],end:produces(k)&&wait>=0?now()+wait*1000:0})
  }
- add('home',16,18);add('market',19,16);add('coop',16,21,-1);
- add('wheat',19,20);add('wheat',20,20);add('wheat',19,21,65);add('wheat',20,21,110);add('wheat',21,20,155);add('wheat',21,21,-1);
- add('tree',17,17);add('flower',18,17);add('flower',16,20);add('flower',21,18);add('tree',22,17);
- add('tree',17,23);add('flower',18,23);add('flower',22,16);add('flower',20,22);add('tree',16,16);
- add('cottage',19,18);add('cottage',20,18);add('barn',21,17);
- add('wheat',19,22);add('wheat',19,23);add('wheat',20,23);
+ add('coop',17,20,-1);s.objects[0].solo=true;
+ add('wheat',19,20);
  for(let x=18;x<=22;x++)add('path',x,19);
- for(let y=18;y<=23;y++)if(y!==19)add('path',18,y);
- for(let y=20;y<=23;y++)add('path',22,y);
- add('path',23,20);add('flower',21,23);add('well',16,17);
  return s
 }
 let state=fresh(),saved=true;
@@ -175,14 +177,24 @@ function tone(type=0){
   });
  }catch{}
 }
+const newGood=n=>state.newGoods.includes(+n)?' newGood':'';
+function seeGood(n){
+ if(!newGood(n))return;
+ state.newGoods=state.newGoods.filter(id=>id!==+n);
+ for(const b of document.querySelectorAll('.seedRow .newGood'))if(defs[b.dataset.seed]?.[7]===+n)b.classList.remove('newGood')
+}
 function award(xp){
  let before=lvl();state.xp+=xp;
- for(let l=before+1;l<=lvl();l++){bonus+=50*l;state.coins+=50*l;state.gems+=levelGems(l);(state.promotions??=[]).push(l);tone(2)}
+ for(let l=before+1;l<=lvl();l++){state.newGoods.push(...Object.keys(goods).filter(n=>goods[n][2]===l).map(Number));bonus+=50*l;state.coins+=50*l;state.gems+=levelGems(l);(state.promotions??=[]).push(l);tone(2)}
 }
 function tick(){
  let changed=initFestival();if(visitTick())changed=true;
+ if(state.ads&&state.ads.until<=now()){
+  delete state.ads;changed=true;
+  if(active==='store:video'&&dialog.open)render()
+ }
  for(const o of state.objects)if(o.busy&&!left(o.busy)){
-  if(o.up){record('upgrade');o.rank++;if(produces(o.k)&&!crop(o.k)&&!livestock[o.k])o.end=o.busy+delay(o,defs[o.k][7])*1000}
+  if(o.up){record('upgrade');o.rank++;if(garden(o)&&o.seed&&!o.end)o.end=o.busy+delay(o,output(o))*1000;if(produces(o.k)&&!crop(o.k)&&!livestock[o.k])o.end=o.busy+delay(o,defs[o.k][7])*1000}
   else if(produces(o.k)&&!livestock[o.k])o.end=o.busy+delay(o,defs[o.k][7])*1000;
   rewardOrigin(o);o.busy=0;o.up=false;changed=true
  }
@@ -230,7 +242,7 @@ function buyLot(id){
  if(state.coins<cost){toast(fa(cost-state.coins)+' سکه کم داری.');return}
  source={point:screen(...lotCenter(id))};state.coins-=cost;take({127:rope});
  state.land.push(id);record('land');deselectLot();tone(1);
- toast('زمین باز شد. می‌تونی اینجا بسازی یا نهال بکاری.')
+ toast('زمین باز شد. حالا می‌تونی اینجا بسازی.')
 }
 const owned=(x,y)=>state.land.includes(zone(x,y));
 const blocked=(x,y)=>x===24;
@@ -248,7 +260,9 @@ function reason(k,x,y,skip){
 }
 function limit(k){
  if(defs[k][6]===2)return 160;
- if(crop(k))return 9+lvl()*6;
+ if(crop(k))return Math.min(160,lvl()*2);
+ if(k==='garden')return Math.max(0,lvl()-2)*2;
+ if(livestock[k])return Math.max(1,1+Math.floor((lvl()-defs[k][3])/2));
  if(k==='cottage')return 3+lvl()*2;
  if(k==='barn'||k==='villa')return 1+Math.floor(lvl()/2);
  if(k==='home'||k==='market')return 1;
@@ -263,11 +277,11 @@ let W,H,dpr,z=1,cx=0,cy=-35,first=true,readyArt=false,grass,drag=null,ghost=null
 const screen=(x,y)=>[(x-cx)*z+W/2,(y-cy)*z+H/2];
 const fromScreen=(x,y)=>[(x-W/2)/z+cx,(y-H/2)/z+cy];
 const pos=(o,sz=defs[o.k][2])=>iso(o.x+sz/2,o.y+sz/2);
-const defaultZoom=()=>clamp(Math.min(W/1220,H/668),.44,1.35);
+const defaultZoom=()=>state.objects.length<=12?clamp(Math.min(W/720,H/355),.65,1.7):clamp(Math.min(W/1220,H/668),.44,1.35);
 function resize(){
  W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio,2);
  air.width=canvas.width=Math.round(W*dpr);air.height=canvas.height=Math.round(H*dpr);
- if(first){first=portrait();z=defaultZoom()}else if(booted)resetCounters()
+ if(first){first=portrait();resetView()}else if(booted)resetCounters()
  requestDraw()
 }
 function constrain(){let [a,b]=uniso(cx,cy);[cx,cy]=iso(clamp(a,0,40),clamp(b,0,40))}
@@ -350,7 +364,9 @@ function shadow(x,y,w,h){
  const g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'#2c260f9e');g.addColorStop(.68,'#26360951');g.addColorStop(1,'#15320000');ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()
 }
 function artFor(o){
- if((o.k==='orange'||o.seed==='orange')&&ready(o))return 44;
+ if(o.seed==='orange'&&ready(o))return 44;
+ if(garden(o))return o.seed?defs[o.seed][1]:137;
+ if(o.solo)return 13;
  if(o.seed==='rice')return !o.end?60:ready(o)?63:left(o.end)>delay(o,0)/2?61:62;
  if(crop(o.k))return ready(o)&&o.seed&&!['soy','saffron','onion'].includes(o.seed)?defs[o.seed][1]:64;
  return defs[o.k][1]
@@ -396,19 +412,73 @@ function stone(x,y,side=1){
  for(let i=0;i<side;i++)for(let j=0;j<side;j++)ctx.drawImage(paving,-32*side+i*64,-32*side+j*64,64,64);
  ctx.restore()
 }
+// The starter hen has a small run of her own. Anchor rails and grain to the tile.
+function chickenRun(o,x,y){
+ ctx.save();
+ diamond(o.x+.06,o.y+.06,1.88);ctx.clip();
+ const dirt=ctx.createLinearGradient(x,y-68,x,y+68);
+ dirt.addColorStop(0,'#805433');dirt.addColorStop(.45,'#c49360');dirt.addColorStop(1,'#a47147');
+ ctx.fillStyle=dirt;ctx.fillRect(x-128,y-68,256,136);
+ for(let i=0;i<650;i++){
+  const u=x+((i*1271)%239)-119,v=y+((i*i*73+i*529)%131)-65;
+  ctx.fillStyle=['#ffe19c4d','#67360940','#642e133b'][i%3];
+  ctx.fillRect(u,v,1+i%4,.7+i%2)
+ }
+ for(let i=0;i<48;i++){
+  const u=x-53+Math.cos(i*3.1)*(6+i*.54),v=y+5+Math.sin(i*4.5)*(5+i*.21);
+  ctx.fillStyle=i%2?'#ffcd56':'#ffeba0';ctx.fillRect(u,v,2,1.5)
+ }
+ ctx.restore();
+ for(let side of [-1,1]){
+  for(let i=0;i<=14;i++){
+   const u=x+side*i*8.6,v=y-64+i*4.6,h=i%7?9:15;
+   ctx.fillStyle='#673e22';ctx.fillRect(u-3,v-h,6,h);
+   ctx.fillStyle='#ac6e3a';ctx.fillRect(u-3,v-h,4,h);
+   ctx.fillStyle='#efc382';ctx.fillRect(u-3,v-h,6,2)
+  }
+  ctx.beginPath();ctx.moveTo(x,y-69);ctx.lineTo(x+side*120,y-5);
+  ctx.strokeStyle='#56301b';ctx.lineWidth=5;ctx.stroke();
+  ctx.strokeStyle='#cd8b4e';ctx.lineWidth=2.8;ctx.stroke()
+ }
+ shadow(x-66,y,18,8);blit(114,x-84,y-31,35);
+ shadow(x+60,y,20,7);blit(14,x+43,y-31,34)
+}
+function orchardSoil(x,y,planted){
+ ctx.save();ctx.translate(x,y);
+ ctx.transform(1,.53125,-1,.53125,0,0);
+ const soil=ctx.createRadialGradient(0,0,1,0,0,37);
+ soil.addColorStop(0,'#724122');soil.addColorStop(.71,'#a26942');soil.addColorStop(1,'#674021');
+ ctx.fillStyle=soil;ctx.fillRect(-26,-26,52,52);
+ for(let i=0;i<140;i++){
+  ctx.fillStyle=['#e3b78466','#66331380','#4d2e1955'][i%3];
+  ctx.fillRect(((i*19)%51)-26,((i*i*7+3*i)%52)-26,1+i%3,1.3)
+ }
+ for(let a=0;a<4;a++){
+  ctx.rotate(Math.PI/2);
+  ctx.fillStyle='#6d4223';ctx.fillRect(-29,-29,58,4);
+  ctx.fillStyle='#bc8a50';ctx.fillRect(-29,-30,58,3);
+  ctx.fillStyle='#e1bb7e';ctx.fillRect(-29,-30,58,1);
+  ctx.fillStyle='#653a22';ctx.fillRect(-24,-29,1.5,1.5)
+ }
+ if(!planted){
+  for(const [color,r,dy] of [['#bc8050',15,2],['#562f18',13,0],['#3e261c',11,-1]]){
+   ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,dy,r,0,Math.PI*2);ctx.fill()
+  }
+ }
+ ctx.restore()
+}
 function object(o,preview=false){
  let {k}=o,[x,y]=pos(o),size=defs[k][2],n=artFor(o);
- const orchard=isTree(k)||crop(k)&&ready(o)&&isTree(o.seed);
- const ground=crop(k)&&!orchard;
+ const orchard=garden(o);
+ const ground=crop(k);
  let {width:w,height:h,base}=ground?{width:141,height:92,base:41}:
   k==='path'?{width:128,height:68,base:34}:k==='flower'?{width:56,height:45,base:15}:fitted(n,size);
- if(isTree(k)&&!preview){
+ if(orchard&&o.seed){
   const progress=clamp(1-left(o.end)/delay(o,output(o)),0,1);
-  const scale=(k==='grape'?.84:1)*(o.mature?1:.4+.6*Math.sqrt(progress));
+  const scale=(o.seed==='grape'?.84:1)*(o.mature?1:.4+.6*Math.sqrt(progress));
   w*=scale;h*=scale;base*=scale;
-  diamond(o.x+.05,o.y+.05,.9,'#89512a','#533b25',2);
-  diamond(o.x+.1,o.y+.1,.8,'#a77547','#d6b885',2);
  }
+ if(o.solo){w=154;h=135;base=51}
  const bottom=y+base,top=bottom-h;
  if(k==='path')stone(o.x,o.y);
  else{
@@ -417,16 +487,33 @@ function object(o,preview=false){
    stone(o.x,o.y,size);
    diamond(o.x+.04,o.y+.04,size-.08,'#a8a9a144','#787f8070',2)
   }
-  if(livestock[k]&&!preview){
+  if(livestock[k]&&!preview&&!o.solo){
    diamond(o.x,o.y,size,'#ad8459','#67553d',2);
    diamond(o.x+.045,o.y+.045,size-.09,'#c29b70','#efe0b3',2)
   }
-  shadow(x+3,y+6,w*.55,ground?32:w*.2);
+  if(orchard||o.solo){
+   const b=size;
+   diamond(o.x,o.y,b,'#73452c','#543421',1.8);
+   diamond(o.x+.035,o.y+.035,b-.07,'#e1ba7c','#efdbb6',1.5);
+   diamond(o.x+.08,o.y+.08,b-.16,orchard?'#7b492a':'#bc8550','#653f23',1.6);
+   for(let j=0;j<4;j++){
+    const [u,v]=iso(o.x+(j%2?b-.06:.06),o.y+(j>1?b-.06:.06));
+    ctx.fillStyle='#774321';ctx.fillRect(u-3,v-8,6,10);ctx.fillStyle='#ffdc95';ctx.fillRect(u-3,v-9,6,3)
+   }
+  }
+  if(orchard)orchardSoil(x,y,!!o.seed);
+  if(o.solo)chickenRun(o,x,y);
+  else if(!orchard||o.seed)shadow(x+3,y+6,w*.55,ground?32:w*.2);
   ctx.save();
   // Clip faint pixels around the fitted silhouette, including resampling fringes.
   if(!ground){diamond(o.x-.23,o.y-.23,size+.46);ctx.clip()}
   if(o.busy&&!o.up)ctx.globalAlpha*=.53;
-  blit(n,x-w/2,top,w,h);ctx.restore();
+  if(orchard&&!o.seed){
+   // A little nursery marker leaves the planting hole visibly empty.
+   ctx.fillStyle='#653a21';ctx.fillRect(-28+x,y-18,3,14);
+   blit(137,x-40,y-35,27)
+  }else if(!o.solo||preview||flat||ghost||z<.32)blit(n,x-w/2,top,w,h);
+  ctx.restore();
   if(crop(k)&&o.end&&ready(o)&&['soy','saffron','onion'].includes(o.seed)){
    for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){
     const u=x+(i-j)*17,v=y+(i+j)*9;
@@ -452,7 +539,7 @@ function object(o,preview=false){
   shadow(x+w*.24,bottom-12,scale*.46,9);
   blit(output(o),x+w*.24-scale/2,bottom-scale-6,scale)
  }
- if(!o.busy&&(crop(k)||livestock[k]||orchard&&k!=='grove'))return;
+ if(!o.busy&&(crop(k)||livestock[k]||orchard&&o.seed!=='grove'))return;
  const pic=o.busy?28:workshop(k)?o.tray?.[0]??o.queue[0]?.n:ready(o)?output(o):null;
  if(pic!=null)badges.push({o,x,y:top+14,pic})
 }
@@ -499,7 +586,15 @@ function coat(){
 function animal(o,t){
  const full=ready(o),working=o.end&&!full;
  if(o.k==='coop'){
-  ink.save();ink.translate(-7,34);chick(t,working);ink.restore()
+  if(o.solo){
+   const roam=full?-22:working?-32:Math.sin(t*.9)*32,step=working||full?0:Math.sin(t*7);
+   ink.save();ink.translate(roam,6*Math.cos(t*.9)-5);
+   ink.scale(working||(!full&&Math.cos(t*.9)<0)?-1:1,1);
+   oval(0,0,35,10,'#45230b55');
+   ink.translate(0,-Math.abs(step)*3);
+   ink.rotate(working?.18+.25*Math.sin(t*5):step*.045);
+   blit(13,-43,full?-63:-83,86,full?71:88,ink);ink.restore()
+  }else{ink.save();ink.translate(-7,34);chick(t,working);ink.restore()}
  }else if(o.k==='cow'){
   const swing=Math.sin(t*3)*12;
   thread([[-27,-43],[-42,-45,-37+swing*.5,-30],[-36+swing,-24]],'#79442c',2.7);
@@ -647,7 +742,7 @@ function paint(){
  }
  entries.sort((a,b)=>a.depth-b.depth);
  for(const {o} of entries){
-  if((work||ghost||flat)&&!crop(o.k)&&!livestock[o.k])ctx.globalAlpha=work?.75:.62;
+  if((work||ghost||flat)&&!bed(o)&&!livestock[o.k])ctx.globalAlpha=work?.75:.62;
   object(o);ctx.globalAlpha=1
  }
  if(seedTarget&&!seedTarget.end&&!$('#seeds').hidden)diamond(seedTarget.x,seedTarget.y,1,'#fbff8421','#fffecd',2/z);
@@ -703,6 +798,7 @@ function openDock(category=0,index=0){
  $('#dockFoot').innerHTML=purse()+'<small>کارت رو بزن یا روی زمین بکش</small>'+(total>1?'<small>'+fa(page+1)+' از '+fa(total)+'</small>':'')
 }
 function canBuy(k){
+ if(isTree(k))return 'نهال رو روی باغ خالی بکش.';
  if(seeds.includes(k))return 'بذر رو روی مزرعه بکش.';
  const [name,,,lv,cost]=defs[k];
  if(lvl()<lv)return name+' در سطح '+fa(lv)+' باز می‌شه.';
@@ -734,16 +830,15 @@ function commit(){
  if(err){toast(err);return}
  if(o){o.x=x;o.y=y}
  else{
-  rewardOrigin({k,x,y});state.coins-=defs[k][4];if(state.lesson)state.lesson.built=true;
+  rewardOrigin({k,x,y});state.coins-=defs[k][4];if(state.lesson&&k==='plot')state.lesson.built=true;
   state.builds++;record('build');
   let busy=defs[k][5]?now()+defs[k][5]*60000:0;
   o={k,x,y,id:++state.uid,rank:1,busy,end:0,queue:[]};
   if(workshop(o.k))o.tray=[];
-  if(isTree(k))o.end=now()+delay(o,output(o))*1000;
+  if(k==='coop')o.solo=true;
   state.objects.push(o);
-  if(isTree(k))toast((k==='grove'?'قطع برای ۳ چوب':'میوه‌دهی تکراری')+' · '+time(delay(o,output(o))));
   if(busy)toast('ساخت شروع شد. زمان باقی‌مانده '+time(left(busy)));
-  else if(crop(k)){endPlacement();sync();openSeeds(null,o);return}
+  else if(bed(o)){endPlacement();sync();openSeeds(null,o);return}
  }
  endPlacement();tone(1);sync()
 }
@@ -757,7 +852,7 @@ function pick(px,py){
  const direct=at(ix,iy);
  if(direct&&direct.k!=='path'){
   const [a,b]=pos(direct);
-  if(flat||crop(direct.k)||Math.abs(x-a)/64+Math.abs(y-b)/34<.61)return {o:direct}
+  if(flat||bed(direct)||Math.abs(x-a)/64+Math.abs(y-b)/34<.61)return {o:direct}
  }
  const cust=customerHits.find(c=>Math.hypot(c.x-px,c.y-py)<c.r||Math.hypot(c.x-px,c.y+c.h-py)<c.r);
  if(cust)return {customer:cust.id};
@@ -776,8 +871,8 @@ function tap(pt){
  if(chopMode){if(pt.wild)clearWild(pt.wild);else toast('درخت یا سنگی در جنگل هم‌مرز انتخاب کن.');return}
  if(pt.customer!=null){show('customer:'+pt.customer);return}
  if(pt.o){
-  if(crop(pt.o.k)&&!pt.o.busy&&!pt.o.end){openSeeds(null,pt.o);return}
-  if(!pt.o.busy&&(livestock[pt.o.k]||crop(pt.o.k)||isTree(pt.o.k)&&!ready(pt.o))){openHand(pt.o);return}
+  if(bed(pt.o)&&!pt.o.busy&&!pt.o.end){openSeeds(null,pt.o);return}
+  if(!pt.o.busy&&(livestock[pt.o.k]||bed(pt.o))){openHand(pt.o);return}
   if(!pt.o.busy&&workshop(pt.o.k)){openShop(pt.o);return}
   if(ready(pt.o)){harvest(pt.o);return}
   show('object:'+pt.o.id);return
@@ -800,7 +895,7 @@ function begin(e){
  let hit=pick(x,y);
  drag={x,y,oldX:x,oldY:y,id:e.pointerId,hit,kind:card?.dataset.kind,type:card?'card':'pending',lift:e.pointerType==='touch'?36:0};
  if(!$('#seeds').hidden&&!chopMode&&!card&&!ghost){
-  const valid=hit.o&&crop(hit.o.k)&&(seedMode==='harvest'?ready(hit.o):!hit.o.end&&seedMode);
+  const valid=bed(hit.o)&&(seedMode==='harvest'?crop(hit.o.k)&&ready(hit.o):!hit.o.end&&seedMode&&selectable(hit.o,seedMode));
   if(valid){drag.type='brush';drag.visited=new Set();drag.total=0;stroke(x,y);return}
   stopTool();if(!hit.o)drag.hit={};
  }
@@ -907,11 +1002,13 @@ function hud(){
  $('#sound').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path fill="currentColor" stroke="none" d="M1 8H6L13 2V22L6 16H1Z"/>'+(state.sound?'<path d="M16 8Q20 12 16 16M19 4Q26 12 19 20"/>':'<path d="M16 9L22 15M16 15L22 9"/>')+'</svg>';
 }
 function hide(){
+ if(active==='spot')stopSpot();
  if(active==='profile'&&state.lesson?.built){delete state.lesson;save()}
  if(dialog.open&&active==='promotion:'+state.promotions?.[0]){state.promotions.shift();save()}
  checkout=null;if(feedback.parentNode===dialog){feedback.querySelectorAll('[data-mirror]').forEach(e=>e.remove());document.body.append(feedback)}if(dialog.open)dialog.close();active='';requestDraw()
 }
 function show(route){
+ if(route!=='spot')stopSpot();
  $('#message').className='';
  if(!route.startsWith('offer:'))checkout=null;
  if(route.startsWith('customer:')){
@@ -929,6 +1026,7 @@ function render(){
  let [kind,arg]=active.split(':'),i=+arg,title='',body='';
  dialog.className=kind==='book'||kind==='cart'?'wide':kind==='shop'?'factory':['catalog','festival','prizes','daily','store','gems','bag'].includes(kind)?'wide':kind==='customer'?'buyer':'';
  switch(kind){
+ case 'spot':title='تبلیغ داخلی گیله‌جا';body=spotView();break;
  case 'shop':title=defs[find(i).k][0];body=shopView(find(i));break;
  case 'daily':case 'gems':case 'store':title='فروشگاه روستا';body=storeView(kind==='store'?arg:kind);break;
  case 'offer':{const pack=packs.find(p=>p.sku===arg);title=pack.name;body=purchaseView(pack);break}
@@ -945,6 +1043,11 @@ function render(){
   if(o.busy)body=icon(pic,'hero')+intro((o.up?'ارتقا':'ساخت')+' در جریانه. '+countdown(o.busy)+' مونده.');
   else if(workshop(k))body=icon(pic,'hero')+intro('رتبهٔ '+fa(o.rank)+' · '+fa(o.queue.length)+' در صف · '+fa(o.tray?.length||0)+' آماده')+act('shop:'+i,'باز کردن کارگاه');
   else if(livestock[k])body=icon(pic,'hero')+intro(!o.end?'خوراک لازم · یک '+goods[livestock[k].feed][0]:ready(o)?'محصول آماده است.':'زمان باقی‌مانده '+countdown(o.end))+act('hand:'+i,'خوراک و ابزار');
+  else if(garden(o)&&!o.end)body=icon(137,'hero')+intro('یک نهال روی این قطعه بکار.')+act('sow:'+i,'انتخاب نهال');
+  else if(garden(o)&&o.seed){
+   body=icon(out,'hero')+intro(ready(o)?'آمادهٔ برداشت':'تا برداشت '+countdown(o.end))+
+    (ready(o)?act('hand:'+i,'برداشت'):alt('uproot:'+i,'تعویض نهال'))+intro(o.seed==='grove'?'بعد از برداشت چوب، باغ خالی می‌شه.':'بعد از برداشت، درخت دوباره میوه می‌ده.')
+  }
   else if(ready(o))body=icon(out,'hero')+intro('محصول آماده است.')+act((crop(k)?'hand:':'harvest:')+i,'برداشت');
   else if(crop(k)&&!o.end)body=icon(64,'hero')+intro('رتبهٔ '+fa(o.rank)+' · آمادهٔ کاشت هر بذری که باز کردی')+act('sow:'+i,'انتخاب بذر');
   else if(produces(k)||crop(k)){
@@ -965,6 +1068,9 @@ function render(){
   body+='<div class="spaced">'+alt('move:'+i,'جابه‌جایی')+' '+(cat>=0&&!o.busy&&!o.queue.length&&!o.tray?.length?alt('remove:'+i,'جمع کردن'):'')+'</div>';
   break
  }
+ case 'uproot':{
+  const o=find(i);if(!garden(o)||!o.seed||o.busy||ready(o)){body=alt('object:'+i,'بازگشت');break}
+  title='تعویض نهال';body=icon(output(o),'hero')+intro('درخت فعلی و زمان رشدش از دست می‌ره. قطعهٔ باغ باقی می‌مونه.')+act('clearTree:'+i,'خالی کردن باغ')+' '+alt('object:'+i,'انصراف');break}
  case 'remove':{
   const o=find(i);if(crop(o.k)&&count(o.k)===1){title='آخرین مزرعه';body=intro('برای تأمین بذر و درآمد روستا یک قطعهٔ کشت نگه دار.')+act('object:'+i,'بازگشت');break}title='جمع کردن '+defs[o.k][0];body=intro('این سازه حذف می‌شه و '+fa(Math.floor(defs[o.k][4]/2))+' سکه پس می‌گیری. محصول برداشت‌نشده از بین می‌ره.')+act('sellObject:'+i,'تأیید جمع کردن')+' '+alt('object:'+i,'برگشت');break}
  case 'orders':
@@ -974,7 +1080,7 @@ function render(){
  case 'book':title='راهنمای روستا';body=bookView(arg);break;
  case 'bag':
   title='انبار روستا';
-  body='<div class="cards">'+Object.keys(goods).filter(visibleGood).sort((a,b)=>(state.bag[b]||0)-(state.bag[a]||0)||goods[a][2]-goods[b][2]).map(n=>'<button class="'+(state.bag[n]?'':'depleted')+'" data-go="item:'+n+'">'+icon(+n)+'<b>'+fa(state.bag[n]||0)+'</b>'+goods[n][0]+'</button>').join('')+'</div><div class="binControls">'+act('orders','سفارش‌های بازار')+'<b dir="ltr">'+fa(used())+' / '+fa(capacity())+'</b>'+alt('storage','ارتقای انبار')+'</div>';break;
+  body='<div class="cards">'+Object.keys(goods).filter(visibleGood).sort((a,b)=>(state.bag[b]||0)-(state.bag[a]||0)||goods[a][2]-goods[b][2]).map(n=>'<button class="'+(state.bag[n]?'':'depleted')+newGood(n)+'" data-go="item:'+n+'">'+icon(+n)+'<b>'+fa(state.bag[n]||0)+'</b>'+goods[n][0]+'</button>').join('')+'</div><div class="binControls">'+act('orders','سفارش‌های بازار')+'<b dir="ltr">'+fa(used())+' / '+fa(capacity())+'</b>'+alt('storage','ارتقای انبار')+'</div>';break;
  case 'storage':{
   title='افزایش ظرفیت انبار';
   body=intro('ظرفیت فعلی '+fa(capacity())+' واحد · هر ارتقا ۳۰ جای تازه می‌ده.');
@@ -984,6 +1090,7 @@ function render(){
   body+='<br>'+act('category:3','ساخت انبار')+' '+alt('bag','برگشت');break}
 
  case 'item':{
+  seeGood(i);
   const [name,value,lv,k,t,req]=goods[i];title=name;
   if(i===127){body=icon(i,'hero')+intro('برای باز کردن زمین · موجودی '+fa(state.bag[i]||0))+intro('از جایزه‌های فصل و هر پنج سفارش موفق طناب می‌گیری.')+act('prizes','جایزه‌های فصل')+' '+alt('orders','سفارش‌ها')+' '+act('sell:127','فروش یکی '+coin(value),!state.bag[i])+' '+alt('bag','انبار');break}
   body=icon(i,'hero')+intro(defs[k][0]+' · سطح '+fa(lv)+' · '+time(t*60))+(req?row(null,'مواد لازم',loot(req)):'')+intro('موجودی '+fa(state.bag[i]||0))+act('sell:'+i,'فروش یکی '+coin(value),!state.bag[i])+' '+alt('locate:'+k,'محل تولید')+' '+alt('bag','انبار');break}
@@ -999,11 +1106,12 @@ function render(){
    row(28,'ساخت و کاشت',small('کارت رو روی زمین بکش یا انتخاب کن و روی زمین بزن. جای سبز آزاده. بعد از تأیید سکه کم می‌شه. برای جابه‌جایی روی سازه نگه دار.'))+
    row(0,'برداشت و تولید',small('روی محصول آماده بزن. قطعهٔ خالی رو لمس کن و کیسهٔ بذر رو روی اون بکش. هزینه برای هر قطعه جدا حساب می‌شه. مرغ، گاو و بز برای هر نوبت خوراک می‌خوان.'))+
    row(10,'خرید زمین',small('قطعهٔ هم‌مرز رو لمس کن. با تیک سبز، طناب و سکه خرج می‌شن و زمین فوری باز می‌شه.'))+
-   row(127,'طناب و باغداری',small('از فصل یا هر پنج فروش به مشتری طناب بگیر. از باغداری نهال بکار. درخت میوه دوباره بار می‌ده. تبریزی رو برای چوب قطع کن و دوباره بکار.'))+
+   row(127,'طناب و باغداری',small('از فصل یا هر پنج فروش به مشتری طناب بگیر. از کشاورزی باغ بساز و نهال رو از پایین روی باغ خالی بکش. درخت میوه دوباره بار می‌ده. تبریزی رو برای چوب قطع کن و دوباره بکار.'))+
    row(12,'پیشرفت',small('فقط برداشت و جمع کردن محصول آماده تجربه می‌ده. روی شمارهٔ سطح در بالا سمت چپ بزن تا پیشرفت و محصول‌های سطح بعد رو ببینی. برای ارتقا روی سازه بزن. زمان‌ها با بستن بازی هم می‌گذرن.'))+
    '<br>'+intro(saved?'ذخیرهٔ خودکار روی همین مرورگر فعاله.':'مرورگر اجازهٔ ذخیره نمی‌ده.')+act('close','برگشت به روستا');break
  }
  dialog.dataset.page=kind;$('#heading').textContent=title;$('#content').innerHTML=body;
+ if(kind==='catalog'){$('.catalog').onscroll=planArrows;requestAnimationFrame(planArrows)}
  if($('.recipeCards')){$('.recipeCards').scrollLeft=oldRecipe;updateTimer(find(i))}
  if($('.rail')){
   const rail=$('.rail'),next=rail.querySelector('.claimable,.step:not(.reached)')?.closest('.step')||rail.lastElementChild;
@@ -1165,22 +1273,27 @@ function updateBalances(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&booted)resetCounters()});
 
+function clearBed(o){o.end=0;delete o.seed;delete o.mature;o.watered=false}
 function harvest(o){
  if(workshop(o.k))return takeTray(o,0);
  if(!ready(o)||!state.objects.includes(o))return;
  let n=output(o),q=amount(o);
  if(used()+q>capacity()){toast('انبار جا نداره. محصول بفروش یا انبار بساز.');return false}
- o.end=crop(o.k)||livestock[o.k]?0:now()+delay(o,n)*1000;o.watered=false;delete o.seed;
- if(o.k==='grove')state.objects=state.objects.filter(v=>v!==o);
- else if(isTree(o.k))o.mature=true;
+ if(crop(o.k)||livestock[o.k]||o.seed==='grove')clearBed(o);
+ else {o.end=now()+delay(o,n)*1000;if(garden(o))o.mature=true}
  if(state.lesson)state.lesson.harvested=true;
- state.harvest++;record('item'+n,q);record('harvest',q);state.bag[n]=(state.bag[n]||0)+q;
+ seeGood(n);state.harvest++;record('item'+n,q);record('harvest',q);state.bag[n]=(state.bag[n]||0)+q;
  rewardOrigin(o,n);tone(1);award(4+Math.floor(goods[n][4]/10));sync();return true
 }
 function run(route){
  let [go,arg,extra]=route.split(':'),i=+arg,o=find(i);
  switch(go){
- case 'close':hide();break;
+ case 'close':if(active==='spot')return returnFromSpot();hide();break;
+ case 'watch':return startSpot(arg,+extra);
+ case 'collectAd':return collectAd();
+ case 'scrollPlans':{
+  const list=$('.catalog');list.scrollBy({left:i*(list.firstElementChild.offsetWidth+parseFloat(getComputedStyle(list).columnGap)),behavior:reduced.matches?'auto':'smooth'});break
+ }
  case 'skipLesson':delete state.lesson;break;
  case 'learn':hide();stopTool();resetView();state.lesson={};break;
 
@@ -1219,7 +1332,7 @@ function run(route){
  case 'category':openDock(i);break;
  case 'reap':openSeeds('harvest');break;
  case 'seed':openSeeds(null);break;
- case 'moreSeed':seedPage=(seedPage+1)%Math.ceil(availableSeeds().length/seedsPerPage);openSeeds(null,seedTarget);break;
+ case 'moreSeed':seedPage=(seedPage+1)%Math.ceil(choicesFor(seedTarget).length/seedsPerPage);openSeeds(null,seedTarget);break;
  case 'finishTool':stopTool();break;
  case 'layer':setEdit(!flat);break;
  case 'chop':beginChop();break;
@@ -1234,7 +1347,16 @@ function run(route){
  case 'cancel':endPlacement();break;
  case 'place':commit();return;
  case 'locate':{
-  hide();const src=state.objects.find(n=>n.k===arg||n.seed===arg);
+  hide();
+  if(isTree(arg)){
+   const tree=state.objects.find(o=>garden(o)&&o.seed===arg);
+   const empty=state.objects.find(o=>garden(o)&&!o.busy&&!o.seed);
+   if(tree){focus(...pos(tree),Math.max(z,.95));show('object:'+tree.id)}
+   else if(empty&&known(arg)){focus(...pos(empty),Math.max(z,.9));openSeeds(arg,empty)}
+   else openDock(0);
+   break
+  }
+  const src=state.objects.find(n=>n.k===arg||n.seed===arg);
   if(!src&&seeds.includes(arg)){const empty=state.objects.find(n=>crop(n.k)&&!n.busy&&!n.end);if(empty){focus(...pos(empty),Math.max(z,.8));openSeeds(null,empty)}else openDock(0);break}if(src){focus(...pos(src),Math.max(.95,z));show('object:'+src.id)}
   else {const g=groups.findIndex(v=>v.list.includes(arg));if(g<0||!known(arg))break;openDock(g,Math.floor(shelfFor(g).indexOf(arg)/(W<450?3:W<690?4:6)))}break}
  case 'move':hide();focus(...pos(o),Math.max(z,.8));newPlacement(o.k,o);preview();break;
@@ -1242,8 +1364,11 @@ function run(route){
   if(!o||defs[o.k][6]<0||o.busy||o.queue.length||o.tray?.length||crop(o.k)&&count(o.k)<=1)return;
   if(used()>capacity()-(housing[o.k]||0)*2*o.rank){hide();toast('قبل از جمع کردن، انبار رو سبک کن.');return}
   state.coins+=Math.floor(defs[o.k][4]/2);state.objects=state.objects.filter(x=>x!==o);hide();break;
+ case 'clearTree':
+  if(active!=='uproot:'+i||!garden(o)||!o.seed||o.busy||ready(o))return;
+  clearBed(o);openSeeds(null,o);break;
  case 'sow':
-  if(!o||o.end||o.busy||!crop(o.k))return;
+  if(!bed(o)||o.end||o.busy)return;
   openSeeds(null,o);break;
  case 'water':
   if(!left(o.end)||o.watered||!crop(o.k))return;
@@ -1251,7 +1376,7 @@ function run(route){
  case 'harvest':hide();harvest(o);return;
  case 'upgrade':{
   const up=upgrade(o);
-  if(o.k==='grove'||o.busy||o.queue.length||o.tray?.length||livestock[o.k]&&o.end||o.rank>=4||lvl()<up.lv||state.coins<up.cost||crop(o.k)&&o.end||ready(o))return;
+  if(garden(o)||o.busy||o.queue.length||o.tray?.length||livestock[o.k]&&o.end||o.rank>=4||lvl()<up.lv||state.coins<up.cost||crop(o.k)&&o.end||ready(o))return;
   if(!enough(up.materials))return;
   take(up.materials);o.busy=now()+up.minutes*60000;o.up=true;o.end=0;state.coins-=up.cost;hide();toast('ارتقا شروع شد.');break}
  case 'buy':buyLot(i);break;
@@ -1305,7 +1430,7 @@ dialog.addEventListener('click',e=>{if(pressedBackdrop&&e.target===dialog)hide()
 let frameKey='';
 function refresh(){
  tick();hud();updateDetails();presentPromotion();guidePlayer();
- const key=state.objects.map(o=>o.busy?left(o.busy):livestock[o.k]?left(o.end):workshop(o.k)?o.tray.length+':'+o.queue.length:crop(o.k)?artFor(o):isTree(o.k)?Math.ceil(left(o.end)/15):ready(o)?1:0).join(',');
+ const key=state.objects.map(o=>o.busy?left(o.busy):livestock[o.k]?left(o.end):workshop(o.k)?o.tray.length+':'+o.queue.length:crop(o.k)?artFor(o):garden(o)?Math.ceil(left(o.end)/10):ready(o)?1:0).join(',');
  if(key!==frameKey){frameKey=key;requestDraw()}
  if(dialog.open&&!pulling){
   if(active.startsWith('object:')&&$('.spaced [data-go^=hurry]')){const b=$('.spaced [data-go^=hurry]'),cost=gemCost(find(+active.split(':')[1]));b.innerHTML='پایان فوری · '+hurryLabel(cost);b.disabled=state.gems<cost}
@@ -1375,19 +1500,18 @@ async function start(){
 }
 //BOOT
 const groups=[
- {name:'کشاورزی',pic:79,list:['plot','coop','cow','goat','hive','mill']},
+ {name:'کشاورزی',pic:79,list:['plot','coop','garden','cow','mill','goat','hive']},
  {name:'غذایی',pic:80,list:['kitchen','grocer','dairy','oven','cafe']},
  {name:'تزئینی',pic:57,list:['path','flower','tree','pink','poplar','well','pond','oak']},
  {name:'مسکونی',pic:75,list:['cottage','barn','villa']},
  {name:'صنعتی',pic:77,list:['saw','quarry','dryer','loom']},
- {name:'باغداری',pic:44,list:saplings}
 ];
 let flat=false,chopMode=false,seedMode=null,customerHits=[],woodHits=[];
 const removed=new Set(state.cleared);
 function quota(k){
  const lv=defs[k][3],v=lvl(),max=limit(k);
  if(v<lv)return 'از سطح '+fa(lv);
- let next=workshop(k)?lv+max*3:k==='villa'||k==='barn'?2*max:v+1;
+ let next=livestock[k]?lv+max*2:workshop(k)?lv+max*3:k==='villa'||k==='barn'?2*max:v+1;
  let label='<bdi dir="ltr">'+fa(count(k))+' / '+fa(max)+'</bdi>';
  return label+((defs[k][6]!==2&&next<=levels.length&&!(workshop(k)&&max===3))?' · بعدی '+fa(next):'')
 }
@@ -1396,13 +1520,22 @@ function purse(){return '<span class="purse">'+coin(state.coins)+'</span><span c
 function newBuilds(category){
  return groups[category].list.filter(k=>known(k)&&defs[k][3]>(state.seenPlans?.[category]||1))
 }
+function planArrows(){
+ const list=$('.catalog');if(!list)return;
+ const room=list.scrollWidth-list.clientWidth;
+ for(const d of [-1,1]){
+  const b=$('[data-go="scrollPlans:'+d+'"]');b.hidden=room<=1;
+  b.disabled=d===1?list.scrollLeft>=room-1:list.scrollLeft<=1
+ }
+}
+window.addEventListener('resize',planArrows);
 function catalog(){
- const cats=[3,0,5,1,4,2].filter(i=>shelfFor(i).length);
- return '<div class="catalog" style="--cols:'+cats.length+'">'+cats.map(n=>{
+ const cats=[3,0,1,4,2];
+ return '<div class="catalog">'+cats.map(n=>{
   const group=groups[n],list=group.list.filter(known),first=Math.min(...group.list.map(k=>defs[k][3]));
-  const pic=n===5?defs[list[list.length-1]][1]:n===0?42:group.pic;
+  const pic=n===0?42:group.pic;
   return '<button class="'+(newBuilds(n).length?'novel':'')+'" data-go="category:'+n+'">'+icon(pic)+'<strong>'+group.name+'</strong><small>'+(list.length?fa(list.length)+' مدل':'از سطح '+fa(first))+'</small></button>'
- }).join('')+'</div><div class="catalogInfo">'+purse()+(lvl()>=3?alt('chop','پاکسازی'):'')+'</div>'
+ }).join('')+'</div><div class="catalogInfo"><button hidden class="planArrow" data-go="scrollPlans:1" aria-label="سمت راست">›</button>'+purse()+(lvl()>=3?alt('chop','پاکسازی'):'')+'<button hidden class="planArrow" data-go="scrollPlans:-1" aria-label="سمت چپ">‹</button></div>'
 }
 function populationPanel(){
  return intro('جمعیت روستا '+fa(people())+' نفره. به ازای هر نفر دو واحد به ظرفیت انبار اضافه می‌شه.')+['cottage','villa','barn'].filter(k=>known(k)||complete(k)).map(k=>row(defs[k][1],defs[k][0]+' × '+fa(complete(k)),small(benefit(k)))).join('')+'<br>'+act('category:3','ساخت‌وساز مسکونی')
@@ -1420,21 +1553,21 @@ const seedsPerPage=8;
 let seedTarget=null,seedPage=0;
 function openSeeds(k=null,target=null){
  closeHand();const entering=$('#seeds').hidden;
- if(k&&k!=='harvest'&&(!seeds.includes(k)||lvl()<defs[k][3]))return;
+ if(k&&k!=='harvest'&&!choicesFor(target).includes(k))return;
  hide();closeDock();flat=false;chopMode=false;seedMode=k;seedTarget=target;$('footer').hidden=true;
  const bar=$('#seeds');bar.hidden=false;
- const list=availableSeeds(),per=seedsPerPage,pages=Math.ceil(list.length/per);
+ const list=choicesFor(target),per=seedsPerPage,pages=Math.ceil(list.length/per);
  if(entering||seedPage>=pages)seedPage=0;
  if(k&&k!=='harvest')seedPage=Math.floor(list.indexOf(k)/per);
  const section=list.slice(seedPage*per,(seedPage+1)*per);
  const turnPage=pages<2?'':'<button class="moreSeed" data-go="moreSeed" aria-label="صفحهٔ بعدی بذرها"><b>‹</b><span>'+fa(seedPage+1)+' از '+fa(pages)+'</span></button>';
  bar.innerHTML='<div id="seedInfo" hidden></div><div class="seedTop">'+(target?alt('object:'+target.id,'مدیریت'):alt('reap','داس'))+
- '<strong>'+(k==='harvest'?'داس رو روی محصول رسیده بکش':k?'روی هر قطعهٔ خالی بکش · هر بار '+fa(seedPrice[k])+' سکه':'کیسهٔ بذر رو روی مزرعه بکش')+'</strong><button data-go="finishTool">تمام</button></div><div class="seedRow">'+section.map(v=>{
-  const n=defs[v][7];
-  return '<button class="'+(v===k?'chosen':'')+'" data-seed="'+v+'"><span class="sack">'+icon(n)+'</span><span>'+goods[n][0].replace(' هاشمی','')+'</span><small>'+coin(seedPrice[v])+'</small></button>'
+ '<strong>'+(k==='harvest'?'داس رو روی محصول رسیده بکش':k?'روی هر قطعهٔ خالی بکش · هر بار '+fa(seedCost(k))+' سکه':garden(target)?'نهال رو روی باغ خالی بکش':'کیسهٔ بذر رو روی مزرعه بکش')+'</strong><button data-go="finishTool">تمام</button></div><div class="seedRow">'+section.map(v=>{
+  const n=seedPic(v);
+  return '<button class="'+(v===k?'chosen':'')+newGood(defs[v][7])+'" data-seed="'+v+'"><span class="sack">'+icon(n)+'</span><span>'+seedName(v)+'</span><small>'+coin(seedCost(v))+'</small></button>'
  }).join('')+turnPage+'</div>';
  if(entering){
-  const visibleCrops=state.objects.filter(o=>crop(o.k)).map(o=>screen(...pos(o))).filter(([x,y])=>x>=0&&x<=W&&y>=0&&y<=H);
+  const visibleCrops=state.objects.filter(o=>garden(target)?garden(o):crop(o.k)).map(o=>screen(...pos(o))).filter(([x,y])=>x>=0&&x<=W&&y>=0&&y<=H);
   if(visibleCrops.length){
    const lowest=Math.max(...visibleCrops.map(p=>p[1])),margin=bar.getBoundingClientRect().top-32;
    let shift=clamp(lowest-margin,0,H*.28);
@@ -1447,15 +1580,15 @@ function openSeeds(k=null,target=null){
 function seedInfo(k){
  const card=$('#seedInfo');if(!card||k==='harvest')return;
  const n=defs[k][7];
- card.hidden=false;card.innerHTML=icon(n)+'<div>'+goods[n][0]+' · در انبار '+fa(state.bag[n]||0)+small(time(delay(seedTarget||{rank:1},n))+' · '+coin(seedPrice[k]))+'</div>';
+ card.hidden=false;card.innerHTML=icon(n)+'<div>'+goods[n][0]+' · در انبار '+fa(state.bag[n]||0)+small(time(delay(seedTarget||{rank:1},n))+' · '+coin(seedCost(k)))+'</div>';
  setTimeout(()=>{if(card.isConnected&&!pulling)card.hidden=true},2000)
 }
 function plant(o,k){
- if(!o||!crop(o.k)||o.end||o.busy||!seeds.includes(k)||defs[k][3]>lvl())return false;
- const price=seedPrice[k];
+ if(!bed(o)||o.end||o.busy||!selectable(o,k)||!known(k)||!state.objects.includes(o))return false;
+ const price=seedCost(k);
  if(state.coins<price)return false;
- rewardOrigin(o);state.coins-=price;o.seed=k;o.watered=false;o.end=now()+delay(o,output(o))*1000;
- if(state.lesson)state.lesson.planted=true;
+ rewardOrigin(o);state.coins-=price;seeGood(defs[k][7]);o.seed=k;o.watered=false;o.end=now()+delay(o,output(o))*1000;
+ if(crop(o.k)&&state.lesson)state.lesson.planted=true;
  record('sow');tone(3);sync();return true
 }
 function stroke(x,y,d=drag,released=false){
@@ -1464,13 +1597,13 @@ function stroke(x,y,d=drag,released=false){
  const steps=Math.max(1,Math.ceil(Math.hypot(u-a,v-b)*3));d.prev=[u,v];
  for(let l=1;l<=steps;l++){
   let o=at(Math.floor(a+(u-a)*l/steps),Math.floor(b+(v-b)*l/steps));
-  if(!o||!crop(o.k)||d.visited.has(o.id)||o.busy)continue;
+  if(!bed(o)||d.visited.has(o.id)||o.busy||(key==='harvest'?!crop(o.k):!selectable(o,key)))continue;
   // Do not debit tiles passed on the way from a bag to the selected plot.
   if(d.seed&&seedTarget&&!seedTarget.end&&!d.visited.size&&o!==seedTarget&&key!=='harvest'&&(!released||l!==steps))continue;
   d.visited.add(o.id);
   if(key==='harvest'){if(ready(o)&&harvest(o))d.total++}
   else if(plant(o,key))d.total++;
-  else if(!o.end&&state.coins<seedPrice[key])d.short=true
+  else if(!o.end&&state.coins<seedCost(key))d.short=true
  }
 }
 function strokeEnd(d){
@@ -1478,9 +1611,9 @@ function strokeEnd(d){
  if($('#seedInfo'))$('#seedInfo').hidden=true;
  if(d.total&&!d.short)return;
  if(d.short){
-  const done=d.total?fa(d.total)+' قطعه '+(key==='harvest'?'برداشت شد.':'کاشته شد · '+fa(d.total*seedPrice[key])+' سکه خرج شد.'):'';
+  const done=d.total?fa(d.total)+' قطعه '+(key==='harvest'?'برداشت شد.':'کاشته شد · '+fa(d.total*seedCost(key))+' سکه خرج شد.'):'';
   toast(done+(d.short?' سکه کافی نیست.':''))
- }else toast(key==='harvest'?'داس رو روی محصول رسیده بکش.':'بذر فقط روی مزرعهٔ خالی کاشته می‌شه.')
+ }else toast(key==='harvest'?'داس رو روی محصول رسیده بکش.':isTree(key)?'نهال فقط روی باغ خالی کاشته می‌شه.':'بذر فقط روی مزرعهٔ خالی کاشته می‌شه.')
 }
 function beginChop(){
  if(lvl()<3){hide();toast('جمع‌آوری چوب از سطح ۳ و سنگ از سطح ۵ باز می‌شه.');return}
@@ -1501,19 +1634,87 @@ function clearWild(e){
 const villagers=['کاکا رضا','ننه گیلان','رعنا','عمو رحیم'];
 // Test checkout is isolated from live progress. All prices are placeholders in tomans.
 const packs=[
- ['coins_1500','کیسهٔ سکه',1500,0,9900],['coins_9500','صندوق سکه',9500,0,49900],['coins_25000','گنج روستا',25000,0,111900],
- ['gems_73','چند الماس',0,73,9900],['gems_410','یک مشت الماس',0,410,49900],['gems_950','کیسهٔ الماس',0,950,111900],['gems_2300','صندوق الماس',0,2300,249900],['gems_4900','گنج الماس',0,4900,499900],
- ['bundle_start','شروع کشاورزی',3000,100,34900],['bundle_farm','برداشت پربار',10000,320,104900],['bundle_town','رونق روستا',32000,790,234900]
+ ['coins_1500','کیسهٔ سکه',1500,0,1900],['coins_9500','صندوق سکه',9500,0,9900],['coins_25000','گنج روستا',25000,0,21900],
+ ['gems_73','چند الماس',0,73,1900],['gems_410','یک مشت الماس',0,410,9900],['gems_950','کیسهٔ الماس',0,950,21900],['gems_2300','صندوق الماس',0,2300,49900],['gems_4900','گنج الماس',0,4900,99900],
+ ['bundle_start','شروع کشاورزی',3000,100,6900],['bundle_farm','برداشت پربار',10000,320,20900],['bundle_town','رونق روستا',32000,790,46900]
 ].map(([sku,name,coins,gems,price])=>({sku,name,coins,gems,price,group:sku.split('_')[0]}));
-const goldPass={sku:'gold_season',name:'بلیط طلایی جشن شالیزار',price:59900,coins:0,gems:0,group:'season'};
+const goldPass={sku:'gold_season',name:'بلیط طلایی جشن شالیزار',price:11900,coins:0,gems:0,group:'season'};
 packs.push(goldPass);
-const offers={coins:'سکه',gems:'الماس',bundle:'بسته‌های ویژه',daily:'هدیهٔ روزانه'};
+// Local animated sponsor card. Only foreground playback counts, and each
+// completed session can settle just once against the original village and job.
+const videoLimit=8,spotLength=6000;
+let spot=null;
+const remainingAds=()=>state.ads?.until>now()?Math.max(0,videoLimit-state.ads.used):videoLimit;
+const videoPrizes={coins:[8,60,'سکه'],gems:[85,2,'الماس'],wheat:[114,2,'گندم']};
+const adLabel=([,qty,label])=>fa(qty)+' '+label;
+const watchButton=(target,label)=>act('watch:'+target,'<i class="playIcon"></i>'+label,!remainingAds(),'watch');
+const timerAd=o=>gemCost(o)?watchButton('time:'+o.id,'تا ۵ دقیقه کمتر'):'';
+function videoHub(){
+ const cards=Object.entries(videoPrizes).map(([k,prize])=>'<article>'+icon(prize[0])+'<b>'+adLabel(prize)+'</b>'+watchButton(k,'تماشا')+'</article>').join('');
+ return '<div class="videoHub">'+cards+'</div><div class="adHint">تبلیغ داخلی ۶ ثانیه‌ای · '+(remainingAds()?fa(remainingAds())+' فرصت باقی‌مانده از '+fa(videoLimit):'تا نوبت بعد '+countdown(state.ads.until))+'</div>'
+}
+function stopSpot(){
+ if(spot)clearInterval(spot.clock);
+ spot=null
+}
+function startSpot(kind,id){
+ if(spot||!remainingAds())return;
+ const o=find(id),job=o&&(workshop(o.k)?o.queue[0]:o);
+ const prize=Object.prototype.hasOwnProperty.call(videoPrizes,kind)?videoPrizes[kind]:null;
+ let title=prize?adLabel(prize):'',item=null,qty=0;
+ if(kind==='time'&&job&&left(job.end)>60)title='کاهش زمان تا ۵ دقیقه';
+ if(kind==='feed'&&o&&livestock[o.k]&&!o.end&&!o.busy){
+  item=livestock[o.k].feed;if(state.bag[item]||!visibleGood(item))return;
+  qty=1;title='۱ '+goods[item][0]
+ }
+ if(kind==='wheat'){item=prize[0];qty=prize[1]}
+ if(!title||typeof title!=='string')return;
+ if(qty&&used()+qty>capacity()){toast('اول توی انبار جا باز کن.');return}
+ spot={kind,title,qty,item,job,end:job?.end,o,back:active,hand:handId,owner:state,elapsed:0,last:performance.now()};
+ show('spot');spot.clock=setInterval(playSpot,100)
+}
+function spotView(){
+ if(!spot)return '';
+ return '<div class="localSpot"><div class="scene">'+icon(101)+'<div><b>جشن شالیزار</b><span>مأموریت‌های روستا رو انجام بده و از مسیر رایگان جایزه بگیر.</span></div></div><progress max="'+spotLength+'" value="'+spot.elapsed+'"></progress><p>جایزهٔ تماشا · '+spot.title+'</p>'+act('collectAd','۶ ثانیه',true,'watch')+'</div>'
+}
+function playSpot(){
+ if(!spot)return;
+ const t=performance.now(),dt=t-spot.last;spot.last=t;
+ if(document.hidden||portrait()||!dialog.open||active!=='spot')return;
+ spot.elapsed+=Math.min(200,dt);
+ const p=$('.localSpot progress'),b=$('.localSpot button');if(!p||!b)return;
+ p.value=spot.elapsed;b.disabled=spot.elapsed<spotLength;
+ b.textContent=b.disabled?fa(Math.ceil((spotLength-spot.elapsed)/1000))+' ثانیه':'دریافت جایزه';
+ if(!b.disabled)clearInterval(spot.clock)
+}
+function returnFromSpot(){
+ const prev=spot;hide();
+ if(prev?.owner!==state)return;
+ if(prev.hand)openHand(find(prev.hand));else if(prev.back)show(prev.back)
+}
+function collectAd(){
+ const s=spot;
+ if(!s||s.owner!==state||!dialog.open||active!=='spot'||s.elapsed<spotLength||!remainingAds())return;
+ if(s.kind==='time'){
+  const job=workshop(s.o.k)?s.o.queue[0]:s.o;
+  if(job!==s.job||job.end!==s.end||!left(job.end)){returnFromSpot();toast('محصول آماده شده. فرصتی کم نشد.');return}
+  job.end=Math.max(now(),job.end-300000);if(workshop(s.o.k))settle(s.o)
+ }else if(s.qty){
+  if(used()+s.qty>capacity()){returnFromSpot();toast('انبار جا نداره.');return}
+  state.bag[s.item]=(state.bag[s.item]||0)+s.qty
+ }else if(s.kind==='gems'||s.kind==='coins')state[s.kind]+=videoPrizes[s.kind][1];
+ else return;
+ if(!state.ads||state.ads.until<=now())state.ads={until:now()+86400000,used:0};
+ state.ads.used++;tone(2);sync();returnFromSpot();toast('جایزه گرفتی · '+s.title)
+}
+const offers={video:'جایزهٔ تبلیغی',coins:'سکه',gems:'الماس',bundle:'بسته‌های ویژه',daily:'هدیهٔ روزانه'};
 const balance=()=>'<span class="balance">'+coin(state.coins)+'　'+fa(state.gems)+icon(85)+'</span>';
 const packItems=p=>[p.coins?coin(p.coins):'',p.gems?fa(p.gems)+icon(85):''].filter(Boolean).join(' + ');
 function storeView(group){
  const tabs='<div class="storeTabs">'+Object.entries(offers).map(([k,label])=>'<button class="'+(k===group?'chosen':'')+'" data-go="store:'+k+'">'+label+'</button>').join('')+balance()+'</div>';
+ if(group==='video')return tabs+videoHub();
  if(group==='daily')return tabs+dailyView();
- const cards=packs.filter(p=>p.group===group).map(p=>'<button class="pack" data-go="offer:'+p.sku+'"><strong>'+p.name+'</strong><div class="treasure">'+icon(p.group==='bundle'||p.price>=111900?101:p.gems?85:8)+(p.price>9900?icon(p.gems?85:8)+icon(p.coins?8:85):'')+'</div><b>'+packItems(p)+'</b><span>'+fa(p.price)+' تومان</span></button>').join('');
+ const cards=packs.filter(p=>p.group===group).map(p=>'<button class="pack" data-go="offer:'+p.sku+'"><strong>'+p.name+'</strong><div class="treasure">'+icon(p.group==='bundle'||p.price>=21900?101:p.gems?85:8)+(p.price>1900?icon(p.gems?85:8)+icon(p.coins?8:85):'')+'</div><b>'+packItems(p)+'</b><span>'+fa(p.price)+' تومان</span></button>').join('');
  return tabs+'<div class="packRow">'+cards+'</div><div class="storeFoot">'+(demo?'خرید آزمایشی فقط در این روستا انجام می‌شه.':'قیمت‌ها نمونه‌ان. پرداخت واقعی هنوز فعال نیست.')+' '+alt('exchange','تبدیل الماس به سکه')+'</div>'
 }
 let checkout=null;
@@ -1683,7 +1884,7 @@ function modelVillage(){
  for(let y=8;y<10;y++)for(let x=12;x<18;x++)add('tea',x,y,0);
  for(let x=12;x<16;x++)add(x%2?'grape':'apple',x,10,0);
  for(let x=19;x<=22;x++)add('grove',x,9,x<21?0:280);
- add('barn',11,10);add('barn',10,10);add('barn',23,15);
+ add('garden',19,10);add('barn',11,10);add('barn',10,10);add('barn',23,15);
  add('grocer',9,8);add('pink',17,10);add('pink',20,10);add('tree',9,12);add('flower',8,13);
  add('loom',8,10);add('tree',11,23);add('pink',14,23);add('pond',9,23);add('well',15,23);
  return s
@@ -1692,7 +1893,7 @@ const mainSave=state;
 let demo=false,practice=null;
 function resetView(){
  if(demo)focus(...iso(16.5,16.5),clamp(Math.min(W/1630,H/985),.35,1.3));
- else focus()
+ else if(state.objects.length<=12)focus(...iso(19,20),defaultZoom());else focus()
 }
 function switchVillage(){
  save();hide();stopTool();endPlacement();closeDock();flat=false;
@@ -1719,16 +1920,22 @@ function initFour(){
   state.freight[Math.max(0,route)]=state.shipment;delete state.shipment
  }
  for(const o of state.objects){
+  // Keep the paid parcel, planting, rank and absolute deadline of a v8 tree.
+  if(isTree(o.k)){o.seed=o.k;o.k='garden'}
+  if(o.k==='plot'&&isTree(o.seed))o.k='garden';
   if(seeds.includes(o.k)){
    if(o.end)o.seed=o.k;
    if(o.k==='tea'&&o.busy&&!o.up){o.seed=o.k;o.end=o.busy+delay(o,output(o))*1000}
    o.k='plot'
   }
  }
- // Previously sown fruit stays on its plot until the last harvest.
- // New saplings are standalone objects. Legacy paid jobs may finish once.
  // One starter kit. More rope comes exclusively from rewards.
  if(!state.seenPlans)state.seenPlans=groups.map(()=>lvl());
+ if(!state.newGoods){
+  const oldLevel=state.version!==9?[0,24,85,200,395,690,1090,1640,2390,3390,...levels.slice(10)].filter(x=>x<=state.xp).length:lvl();
+  state.newGoods=Object.keys(goods).filter(id=>goods[id][2]>oldLevel&&goods[id][2]<=lvl()).map(Number)
+ }
+ state.version=9;
  if(!state.kitIssued){
   state.kitIssued=true;
   if(used()+2<=capacity()){state.bag[127]=(state.bag[127]||0)+1;state.bag[128]=(state.bag[128]||0)+1}
@@ -1759,7 +1966,7 @@ function takeTray(o,j){
  if(!o.tray||o.tray[j]==null)return;
  if(used()>=capacity()){shopNote('انبار پُره. اول یک محصول بفروش.');return}
  const [n]=o.tray.splice(j,1);
- if(!source)rewardOrigin(o,n);else source.pic=n;
+ seeGood(n);if(!source)rewardOrigin(o,n);else source.pic=n;
  state.bag[n]=(state.bag[n]||0)+1;
  if(state.lesson)state.lesson.harvested=true;
  state.harvest++;record('item'+n);record('harvest');award(9);settle(o);tone(1);sync();return true
@@ -1788,7 +1995,7 @@ function shopNote(t){const note=$('#shopNote');if(note){note.textContent=t;note.
 function enqueue(o,n){
  settle(o);const err=canProduce(o,n);
  if(err){shopNote(err);return}
- take(goods[n][5]);o.queue.push({n,end:0});settle(o);tone(3);sync();render()
+ seeGood(n);take(goods[n][5]);o.queue.push({n,end:0});settle(o);tone(3);sync();render()
 }
 const slotCost=(o,t)=>2+2*(t==='in'?o.extraIn||0:o.extraOut||0);
 function extend(o,t){
@@ -1802,7 +2009,7 @@ function finishWork(o){
  if(!o.queue[0]?.end||state.gems<gemCost(o))return;
  state.gems-=gemCost(o);o.queue[0].end=now();settle(o);tone(2);render()
 }
-const signature=o=>[o.tray?.join(','),o.queue.map(q=>q.n+':'+q.end).join(','),gemCost(o),state.gems].join('|');
+const signature=o=>[o.tray?.join(','),o.queue.map(q=>q.n+':'+q.end).join(','),gemCost(o),state.gems,remainingAds()].join('|');
 function shopView(o){
  settle(o);const all=recipesOf(o);
  if(!all.length){
@@ -1815,17 +2022,18 @@ function shopView(o){
  const plus=(t,cap)=>cap>=6?'':'<button class="cell expand" data-go="slot:'+o.id+':'+t+'" aria-label="افزایش ظرفیت '+(t==='in'?'تولید':'آماده')+'" '+(state.gems<slotCost(o,t)?'disabled':'')+'><strong>+</strong><span>'+fa(slotCost(o,t))+icon(85)+'</span></button>';
  const upper=Array.from({length:capOut(o)},(_,i)=>o.tray[i]!=null?'<button class="cell finished" data-go="takeReady:'+o.id+':'+i+'" title="'+goods[o.tray[i]][0]+'">'+icon(o.tray[i])+'<b>✓</b></button>':'<div class="cell vacancy">·</div>').join('');
  const lower=Array.from({length:capIn(o)},(_,i)=>o.queue[i]?'<div class="cell occupied '+(!i&&running?'processing':'')+'" title="'+goods[o.queue[i].n][0]+'">'+icon(o.queue[i].n)+'<small>'+(!i&&running?'در حال تولید':'در انتظار')+'</small></div>':'<button data-drop="yes" data-go="put:'+o.id+'" class="cell vacant" aria-label="افزودن به صف">↓</button>').join('');
- const queueStatus=running?'<button class="timePay" data-go="fast:'+o.id+'" '+(state.gems<cost?'disabled':'')+'>'+timerFace(o,running,o.queue[0].n)+'</button>':o.tray.length===capOut(o)?'<b class="notice">ردیف بالا پُره. یک محصول بردار.</b>':'<span>محصول رو به مربع پایین بکش</span>';
+ const queueStatus=running?'<button class="timePay" data-go="fast:'+o.id+'" '+(state.gems<cost?'disabled':'')+'>'+timerFace(o,running,o.queue[0].n)+'</button>'+timerAd(o):o.tray.length===capOut(o)?'<b class="notice">ردیف بالا پُره. یک محصول بردار.</b>':'<span>محصول رو به مربع پایین بکش</span>';
  return '<div class="shopHead"><button data-go="workNext:'+o.id+':-1" aria-label="کارگاه قبلی">›</button>'+icon(defs[o.k][1])+'<div><strong>'+defs[o.k][0]+'</strong>'+small('رتبهٔ '+fa(o.rank))+'</div><div class="wallet">'+fa(state.gems)+icon(85)+'</div>'+alt('object:'+o.id,'مدیریت')+'<button data-go="workNext:'+o.id+':1" aria-label="کارگاه بعدی">‹</button></div>'+
  '<section class="shopFloor"><div class="shopLine"><label>آماده<small>برای دریافت بزن</small></label><div class="cells">'+upper+plus('out',capOut(o))+'</div></div>'+
  '<div class="statusLine">'+queueStatus+'</div><div class="shopLine"><label>تولید<small>به ترتیب صف</small></label><div class="cells" id="dropLine">'+lower+plus('in',capIn(o))+'</div></div></section>'+
  '<div class="choiceInfo"><div><strong>'+name+'</strong>'+small(time(delay(o,selected)))+'</div><div class="materials">'+Object.entries(req).map(([m,q])=>'<button class="material '+((state.bag[m]||0)<q?'missing':'')+'" data-drag="'+selected+'" title="'+goods[m][0]+'">'+icon(+m)+'<span>'+goods[m][0]+'<bdi dir="ltr">'+fa(state.bag[m]||0)+' / '+fa(q)+'</bdi></span></button>').join('')+'</div></div>'+
  '<div id="shopNote" class="'+(err?'warn':'')+'">'+(err||'محصول یا موادش رو بکش بالا، یا روی مربع خالی بزن.')+'</div>'+
- '<div class="recipeCards">'+all.map(n=>'<button data-drag="'+n+'" class="recipe '+(n===selected?'chosen ':'')+(lvl()<goods[n][2]?'locked':'')+'">'+icon(n)+'<span>'+goods[n][0]+'</span><small>'+(lvl()<goods[n][2]?'سطح '+fa(goods[n][2]):fa(goods[n][4])+' دقیقه')+'</small></button>').join('')+'</div>'
+ '<div class="recipeCards">'+all.map(n=>'<button data-drag="'+n+'" class="recipe '+newGood(n)+' '+(n===selected?'chosen ':'')+(lvl()<goods[n][2]?'locked':'')+'">'+icon(n)+'<span>'+goods[n][0]+'</span><small>'+(lvl()<goods[n][2]?'سطح '+fa(goods[n][2]):fa(goods[n][4])+' دقیقه')+'</small></button>').join('')+'</div>'
 }
 // Livestock and crops use targeted tools, with one debit per enclosure crossed.
 function handInfo(o){
- if((crop(o.k)||isTree(o.k))&&!ready(o))return {pic:output(o),title:goods[output(o)][0],hint:'تا برداشت',kind:'time'};
+ if(bed(o)&&!ready(o))return {pic:output(o),title:goods[output(o)][0],hint:'تا برداشت',kind:'time'};
+ if(garden(o))return o.seed==='grove'?{pic:128,title:'تبر باغبانی',hint:'روی تبریزی‌های رسیده بکش',kind:'wood'}:{pic:9,title:'سبد میوه',hint:'روی درخت‌های رسیده بکش',kind:'fruit'};
  if(crop(o.k))return {pic:110,title:'داس',hint:'روی ردیف محصول رسیده بکش',kind:'crop'};
  const k=livestock[o.k];
  if(!o.end)return {pic:k.feed,title:goods[k.feed][0]+' × '+fa(state.bag[k.feed]||0),hint:'یک واحد خوراک روی هر '+({cow:'گاو',goat:'بز',coop:'مرغدانی'}[o.k])+' بکش · '+time(delay(o,defs[o.k][7])),kind:'feed'};
@@ -1837,8 +2045,7 @@ function closeHand(){
 }
 function openHand(o){
  if(!o||o.busy)return;
- if(isTree(o.k)&&ready(o)){closeHand();return}
- if(crop(o.k)&&!o.end){openSeeds(null,o);return}
+ if(bed(o)&&!o.end){openSeeds(null,o);return}
  hide();closeDock();stopTool();flat=false;handId=o.id;
  const box=$('#hand');box.hidden=false;drawHand(o);
  let [x,y]=screen(...pos(o)),bottom=box.classList.contains('timed')?H-42:box.getBoundingClientRect().top-50;
@@ -1851,7 +2058,7 @@ function positionTime(){
  box.style.setProperty('--pin',clamp(x,half,W-half)+'px');
  box.style.setProperty('--above',clamp(y-box.offsetHeight-34*z,Math.min(84,H*.26),H-box.offsetHeight-14)+'px')
 }
-function handKey(o){return [o.id,o.end,ready(o),state.bag[livestock[o.k]?.feed],gemCost(o),state.gems].join('|')}
+function handKey(o){return [o.id,o.end,ready(o),state.bag[livestock[o.k]?.feed],gemCost(o),state.gems,remainingAds()].join('|')}
 function drawHand(o){
  const a=handInfo(o),timed=a.kind==='time',cost=gemCost(o);
  handStamp=handKey(o);
@@ -1859,12 +2066,13 @@ function drawHand(o){
  $('#hand').innerHTML='<button data-go="unhand" class="handClose" aria-label="بستن ابزار">×</button>'+
  '<div class="toolCopy"><b>'+a.title+'</b><small>'+a.hint+'</small></div>'+
  (timed?'<button data-go="handSpeed:'+o.id+'" class="timePay" '+(state.gems<cost?'disabled':'')+'>'+timerFace(o,o.end,a.pic)+'</button>':'<button class="toolDisc" data-hand="'+o.id+'" title="'+a.hint+'">'+icon(a.pic)+'</button>')+
+ (timed?timerAd(o):a.kind==='feed'&&!state.bag[a.pic]?watchButton('feed:'+o.id,'۱ '+goods[a.pic][0]):'')+
  '<button class="handAdmin" data-go="object:'+o.id+'">مدیریت</button>';
  if(timed){positionTime();updateTimer(o)}
 }
 function handTarget(px,py,type){
  const [x,y]=fromScreen(px,py),[u,v]=uniso(x,y),direct=at(Math.floor(u),Math.floor(v));
- const fits=o=>o&&!o.busy&&(type.kind==='crop'?crop(o.k):o.k===type.k);
+ const fits=o=>o&&!o.busy&&(type.kind==='crop'?crop(o.k):type.kind==='wood'||type.kind==='fruit'?garden(o)&&(o.seed==='grove')===(type.kind==='wood'):o.k===type.k);
  if(fits(direct))return direct;
  const label=badges.find(b=>fits(b.o)&&Math.hypot(b.sx-px,b.sy-py)<18);
  if(label)return label.o;
@@ -1877,7 +2085,7 @@ function applyHand(o,d){
   if(o.end)return;
   const n=livestock[o.k].feed;if(!state.bag[n]){d.error='خوراک تموم شده. '+goods[n][0]+' بکار.';return}
   if(state.lesson)state.lesson.fed=true;
-  rewardOrigin(o);state.bag[n]--;o.end=now()+delay(o,defs[o.k][7])*1000;tone(3);sync()
+  rewardOrigin(o);seeGood(output(o));state.bag[n]--;o.end=now()+delay(o,defs[o.k][7])*1000;tone(3);sync()
  }else{
   if(!ready(o))return;
   if(!harvest(o)){d.error='انبار جا نداره.';return}
@@ -1916,7 +2124,7 @@ function beginPull(e){
   info.innerHTML=goods[n][0]+' · '+time(delay(o,n))+small('در انبار '+fa(state.bag[n]||0))+loot(req);
   dialog.append(info)
  }
- const spec=seed?{kind:'seed',seed,pic:seed==='harvest'?110:defs[seed][7],visited:new Set()}:source.dataset.hand?handInfo(o):{kind:'recipe',pic:+source.dataset.drag};
+ const spec=seed?{kind:'seed',seed,pic:seed==='harvest'?110:seedPic(seed),visited:new Set()}:source.dataset.hand?handInfo(o):{kind:'recipe',pic:+source.dataset.drag};
  const float=document.createElement('span');float.className='floatingItem';float.hidden=true;float.innerHTML=icon(spec.pic);(dialog.open?dialog:document.body).append(float);
  pulling={...spec,k:o?.k,o,x:e.clientX,y:e.clientY,id:e.pointerId,float,total:0,touched:new Set(),source};
  $('#coach').hidden=true;source.setPointerCapture(e.pointerId)
@@ -1960,7 +2168,7 @@ function endPull(e){
   if(d.total)tone(1);
   else if(!d.error)toast('ابزار رو روی هدف آماده بکش.');
   if(d.error)toast(d.error);
-  if((d.kind==='crop'&&!ready(d.o))||(state.lesson&&d.kind==='feed'&&d.total))closeHand();else drawHand(d.o);
+  if((bed(d.o)&&!ready(d.o))||(state.lesson&&d.kind==='feed'&&d.total))closeHand();else drawHand(d.o);
   sync()
  }
 }
@@ -1984,7 +2192,8 @@ function leave(i,sale){
  const [,req]=jobs[v.order];
  if(sale&&!enough(req))return;
  if(sale){
-  source={point:screen(...journey(i)[0])};take(req);state.coins+=reward(req);state.sales++;record('sales');
+  const origin=journey(i)[0];
+  source={point:origin?screen(...origin):middle($('footer [data-go=orders]'))};take(req);state.coins+=reward(req);state.sales++;record('sales');
   if(state.sales%5===0){state.bag[127]=(state.bag[127]||0)+1;toast('پاداش پنج سفارش · یک طناب گرفتی.')}
   tone(2)
  }
@@ -1997,6 +2206,7 @@ function leave(i,sale){
 function journey(id){
  const roads=state.objects.filter(o=>o.k==='path');
  const first=roads[demo?[2,9][id]:[0,4][id]]||roads[id]||roads[0]||state.objects.find(o=>o.k==='market');
+ if(!first)return [];
  let path=[first];
  for(let j=0;j<4;j++){
   const prev=path.at(-1),next=roads.find(o=>!path.includes(o)&&Math.abs(o.x-prev.x)+Math.abs(o.y-prev.y)===1);
@@ -2008,7 +2218,7 @@ function visitorPhase(v){return v.depart?(now()-v.depart<walkMS?'out':'away'):no
 function drawCustomers(){
  state.visits.forEach((v,id)=>{
   const phase=visitorPhase(v);if(phase==='away')return;
-  const walking=phase!=='here',road=journey(id);
+  const walking=phase!=='here',road=journey(id);if(!road.length)return;
   const a=phase==='out'?now()-v.depart:phase==='in'?v.arrive-now():0;
   const f=clamp(a/walkMS,0,1),t=f*(road.length-1),j=Math.floor(t),u=t-j,[x0,y0]=road[j],[x1,y1]=road[j+1]||road[j];
   const [x,y]=screen(x0+(x1-x0)*u,y0+(y1-y0)*u);
@@ -2023,7 +2233,7 @@ function drawCustomers(){
   }
   const req=jobs[v.order][1],ok=enough(req),pic=+Object.keys(req)[0];
   const by=foot-h-r;
-  const blockedByField=hits.some(p=>crop(p.o.k)&&Math.abs(p.x-x0)/64+Math.abs(p.y-(y0+(by-y)/z))/34<1+r/(34*z));
+  const blockedByField=hits.some(p=>bed(p.o)&&Math.abs(p.x-x0)/64+Math.abs(p.y-(y0+(by-y)/z))/34<1+r/(34*z));
   if(blockedByField){customerHits.push({id,x,y:y-h*.3,r:Math.max(12,r),h:0});return}
   ctx.save();ctx.translate(x,by);ctx.fillStyle=ok?'#e1ffdc':'#fff8df';ctx.strokeStyle=ok?'#179853':'#ac4829';ctx.lineWidth=2.2;
   ctx.beginPath();ctx.roundRect(-r*1.14,-r,r*2.28,r*2,r*.76);ctx.fill();ctx.stroke();
@@ -2062,14 +2272,14 @@ function explain(key){
  if(key==='127')return 'طناب رو از جایزهٔ فصل یا هر پنج فروش به مشتری می‌گیری.';
  if(goods[key]){
   const [name,value,,k,t,req]=goods[key],feed=livestock[k]?.feed;
-  const source=seeds.includes(k)?'کاشت روی مزرعه با '+fa(seedPrice[k])+' سکه':defs[k][0];
+  const source=isTree(k)?'کاشت نهال در باغ با '+fa(seedCost(k))+' سکه':seeds.includes(k)?'کاشت روی مزرعه با '+fa(seedCost(k))+' سکه':defs[k][0];
   const materials=req?Object.entries(req).map(([m,q])=>fa(q)+' '+goods[m][0]).join(' و '):feed!=null?'یک '+goods[feed][0]:'';
   return name+' · '+source+' · '+time(t*60)+(materials?'<br>مواد لازم · '+materials:'')+' · فروش '+coin(value)
  }
  const [name,,,lv,cost,t,,n]=defs[key];
  const role=benefit(key)||(workshop(key)?'مواد رو به مربع پایین بکش و محصول رو از ردیف بالا بگیر.':
   key==='plot'?'بعد از برداشت هر بذر بازشده رو می‌تونی روی همین قطعه بکاری.':
-  key==='grove'?'هر درخت سه چوب می‌ده و برای برداشت بعدی دوباره کاشته می‌شه.':
+  key==='garden'?'نهال بکار. باغ بعد از برداشت چوب یا تعویض درخت سر جاش می‌مونه.':
   n!=null?'محصول اینجا '+goods[n][0]+' است.':key==='path'?'مشتری‌ها روی این مسیر حرکت می‌کنن.':'برای زیبایی روستا');
  return name+' · سطح '+fa(lv)+' · '+coin(cost)+(t?' · '+time(t*60):'')+'<br>'+role
 }
@@ -2082,7 +2292,7 @@ function bookView(arg){
 }
 const levelGems=l=>1+Math.floor(l/10);
 function discoveries(l){
- const places=Object.entries(defs).filter(([k,a])=>!seeds.includes(k)&&a[3]===l).map(([k,a])=>[a[1],a[0],k]);
+ const places=Object.entries(defs).filter(([k,a])=>!seeds.includes(k)&&!isTree(k)&&a[3]===l).map(([k,a])=>[a[1],a[0],k]);
  if(lots.some(id=>regionCost(id).lv===l))places.push([29,'زمین تازه','land']);
  if([4,7,13].includes(l))places.push([30,l===4?'کاروان':'مسیر تازه','road']);
  const products=Object.entries(goods).filter(([n,v])=>v[2]===l).map(([n,v])=>[+n,v[0],n]);
@@ -2113,7 +2323,7 @@ function updateDetails(){
  }
  if(handId){
   const o=find(handId);
-  if(!o||(isTree(o.k)&&ready(o)))closeHand();else{
+  if(!o||(bed(o)&&!o.end))closeHand();else{
    if(handKey(o)!==handStamp)drawHand(o);
    const ct=$('#hand [data-until]');if(ct){ct.textContent=clock(left(o.end));updateTimer(o)}
   }
@@ -2137,7 +2347,7 @@ function guidePlayer(){
  }else if(handId){
   const obj=find(handId);if(!obj)return;
   const a=handInfo(obj);
-  label=a.kind==='time'?'صبر کن یا با دکمهٔ ساعت زودتر تمومش کن.':a.kind==='feed'?goods[livestock[obj.k].feed][0]+' رو روی '+defs[obj.k][0]+' بکش.':a.kind==='take'?a.hint:'داس رو از پایین روی خوشه‌های رسیده بکش.';
+  label=a.kind==='time'?'صبر کن یا با دکمهٔ ساعت زودتر تمومش کن.':a.kind==='feed'?goods[livestock[obj.k].feed][0]+' رو روی '+defs[obj.k][0]+' بکش.':a.kind==='take'?a.hint:'ابزار پایین رو روی محصول رسیده بکش.';
   button=$('#hand .toolDisc')||$('#hand .timePay')
  }else if(!$('#seeds').hidden){
   label=lesson.planted?'کاشت انجام شد. «تمام» رو بزن.':'کیسهٔ گندم رو روی خاک خالی بکش.';
@@ -2149,10 +2359,10 @@ function guidePlayer(){
  }else if(!lesson.planted&&empty){
   label='حالا روی قطعهٔ خالی بزن و گندم بکار.';point=screen(...pos(empty))
  }else if(!lesson.fed&&coop&&state.bag[114]){
-  label='روی مرغدانی بزن تا به مرغ‌ها گندم بدی.';point=screen(...pos(coop));rad*=1.35
- }else if(!lesson.built){
+  label='روی مرغدانی بزن تا به مرغ گندم بدی.';point=screen(...pos(coop));rad*=1.35
+ }else if(!lesson.built&&count('plot')<limit('plot')){
   label='با چکش، از بخش کشاورزی یک مزرعه بساز.';button=$('footer [data-go="build"]')
- }else if(!state.name){
+ }else if(!state.name&&lesson.built){
   label='روی نام روستا بزن و براش اسم انتخاب کن.';button=$('#player')
  }else{delete state.lesson;save();return}
  if(button)point=middle(button);

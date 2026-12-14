@@ -1,4 +1,5 @@
 """Regression tests for the landscape game. Run with Playwright and Chromium."""
+from legacy import LEGACY
 import http.server
 import os
 from pathlib import Path
@@ -51,6 +52,7 @@ with sync_playwright() as pw:
         assert not errors,errors
     try:
         load()
+        ev(LEGACY)
         check("count('plot')===9 && groups[0].list.filter(crop).length===1 && seeds.every(k=>!groups[0].list.includes(k))")
         check("at(19,20).seed==='wheat' && at(21,21).k==='plot' && !at(21,21).seed")
         tap(19,20)
@@ -107,7 +109,7 @@ with sync_playwright() as pw:
         act('finishTool')
         ev("focus(...pos(at(11,17)),1)")
         page.wait_for_timeout(120)
-        for xy,feed,prod,minutes in [((11,17),115,82,30),((11,18),116,117,45),((13,20),114,3,20)]:
+        for xy,feed,prod,minutes in [((11,17),115,82,8),((11,18),116,117,11),((13,20),114,3,5)]:
             x,y=xy
             ev(f"focus(...pos(at({x},{y})),1);window.an=at({x},{y});window.beforeXP=state.xp;window.feedBefore=state.bag[{feed}];window.before=state.bag[{prod}]")
             page.wait_for_timeout(100)
@@ -164,7 +166,7 @@ with sync_playwright() as pw:
         act('layer')
         ev("run('demo')")
         check("!demo && state.coins===266 && state.gems===7")
-        ev("newPlacement('plot',null,100,100);ghost.x=23;ghost.y=23;commit()")
+        ev("state.xp=levels[4];resetCounters();newPlacement('plot',null,100,100);ghost.x=23;ghost.y=23;commit()")
         check("at(23,23).k==='plot' && !at(23,23).end && state.coins===238")
         ev("state.xp=levels[11];state.coins=3000;state.bag={};window.field=at(23,23);stopTool()")
         for seed in ev("seeds"):

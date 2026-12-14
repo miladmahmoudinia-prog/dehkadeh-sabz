@@ -1,5 +1,6 @@
 """Economy, timed orchards, season entitlement, save migration and land checks."""
 import os
+from legacy import LEGACY
 import http.server
 import threading
 from pathlib import Path
@@ -30,6 +31,7 @@ with sync_playwright() as pw:
 
     page.goto(f"http://127.0.0.1:{server.server_port}/"+os.getenv("GAME_PAGE", "GilehJa-Bazaar.html"))
     ready()
+    ev(LEGACY)
     check("seeds.filter(k=>defs[k][3]===1).join()==='wheat' && goods[114][4]===3 && goods[0][4]===5")
     check("seeds.every(k=>defs[k][3]===goods[defs[k][7]][2] && seedPrice[k]<2*goods[defs[k][7]][1])")
     check("Object.values(goods).every(g=>!g[5]||Math.max(defs[g[3]][3],orderLevel(g[5]))<=g[2])")
@@ -78,11 +80,12 @@ with sync_playwright() as pw:
     check("!demo && !state.event.gold && state.event.score===10 && state.coins===cash+100")
     ev("""state.xp=levels[9];state.coins=2000;resetCounters();
     window.place=(k,x,y)=>{ghost={k,x,y};commit()};
-    place('grove',23,23);place('apple',23,22);
+    place('garden',23,23);place('garden',23,22);
+    plant(at(23,23),'grove');plant(at(23,22),'apple');
     window.tree1=at(23,23);window.tree2=at(23,22)""")
-    check("left(tree1.end)===720 && left(tree2.end)===1920 && state.xp===levels[9]")
+    check("left(tree1.end)===360 && left(tree2.end)===660 && state.xp===levels[9]")
     ev("tree1.end=tree2.end=now()-1;harvest(tree1);harvest(tree1);harvest(tree2)")
-    check("!at(23,23) && state.bag[26]===3 && state.bag[133]===2 && tree2.mature && left(tree2.end)>1915")
+    check("garden(at(23,23)) && !tree1.seed && state.bag[26]===3 && state.bag[133]===2 && tree2.mature && left(tree2.end)>655")
     ev("place('saw',16,22)")  # Occupied by the original coop
     check("!count('saw')")
     ev("state.land.push(64);place('saw',16,24);window.saw=at(16,24);window.beforeXP=state.xp;saw.busy=now()-1;tick();openShop(saw)")

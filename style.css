@@ -127,11 +127,6 @@ dialog{max-width:min(95vw,500px)}
 #content .row small{line-height:1.65}
 #content .row .action{font-size:14px}
 .action.alt{background:linear-gradient(#439988,#1c685f);box-shadow:0 0 0 1px #286d56,0 3px #155044}
-.zones{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:5px;background:#1f574b;border-radius:14px;direction:ltr;margin:8px 0 15px}
-.zones button{aspect-ratio:1.4;border-radius:8px;background:#407667;color:#aed29f;position:relative;font-size:13px;line-height:1.45;direction:rtl}
-.zones .mine{background:#bce07d;color:#2d4d19}
-.zones .next{background:#ffe5a6;color:#894811}
-.zones .pending{background:#84e2cf;color:#165348}
 #content .cards button{line-height:1.5}
 #content .loot span{font-size:13px}
 #content .loot i{font-size:22px}
@@ -244,19 +239,6 @@ dialog.wide{max-width:min(95vw,960px);width:95vw}
 .meter em{position:absolute;inset:0 0 0 auto;background:linear-gradient(#83ce56,#4f8e22)}
 .meter b{font-size:12px;position:relative;display:block;color:white;text-shadow:0 1px 3px #162817}
 .complete{opacity:.76}
-.tracks{display:flex;border-radius:17px;overflow:hidden;direction:rtl;background:linear-gradient(#814326,#a76c2f 49%,#256758 50%,#104942);color:white}
-.tracks aside,.rail>div{display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;align-items:center;gap:7px;padding:10px 5px}
-.tracks aside{flex:none;width:130px;display:flex;flex-direction:column;border-left:1px solid #ffe6af78;justify-content:space-evenly;background:#1b2b2442}
-.tracks aside strong{font-size:18px;color:#ffe9b0}
-.tracks aside .action{font-size:13px;padding:3px 6px}
-.rail{display:flex;overflow-x:auto;scrollbar-color:#edbd6c #17443b;scroll-snap-type:x proximity}
-.rail>div{flex:0 0 146px;scroll-snap-align:start}
-.rail>div>b{background:#ffe5a9;color:#5e3517;border-radius:22px;padding:2px 14px;box-shadow:0 2px #764722}
-.rail>div>b.passed{background:#9df4a2;color:#225c38}
-.rail b i.art{font-size:23px;margin-right:3px}
-.gift{width:100%;padding:8px 3px;background:#fff0cd18;border-radius:14px}
-.gift>div{gap:4px;margin-bottom:6px}
-.gift>div .art{font-size:26px}
 .footnote{font-size:13px;padding:10px 0 0}
 @media(max-width:850px){
  .ledger{gap:7px}.ledger button{gap:3px;padding:0 8px}
@@ -289,8 +271,6 @@ dialog.wide{max-width:min(95vw,960px);width:95vw}
  .eTabs button,.points{font-size:13px;padding:4px;gap:3px}
  .eTabs i.art{font-size:25px}
  #eventClock{margin:auto}
- .tracks aside{width:85px}
- .rail>div{flex-basis:132px}
  .trade{font-size:14px}
  #season button{font-size:10px}
 }
@@ -310,9 +290,7 @@ dialog.wide{max-width:min(95vw,960px);width:95vw}
  .missions article{padding:6px;font-size:13px;gap:3px}
  .missions article>i{font-size:36px}
  .gift{padding:1px 3px}.gift>div{margin:0;font-size:14px}.gift>div .art{font-size:22px}
- .tracks aside,.rail>div{gap:3px;padding:4px}
  .footnote{font-size:11px;padding-top:6px}
- .rail>div>b{font-size:13px}
  #shelf .card>i{font-size:31px}
  #shelf .card>i:is(.a90,.a91,.a92,.a63,.a65){height:26px;width:42px;margin-block:3px}
  #shelf{min-width:min(90vw,540px)}
@@ -732,7 +710,6 @@ footer .badge span,#goal span,#goal b{display:none}
 #panel .packRow{background:#18223a;border-radius:7px}
 #panel .pack{background:radial-gradient(ellipse,#afd5ff,#6393dc 63%,#557dc3);border:3px solid #495a7b;border-radius:7px}
 #panel .pack span{background:#435a89}
-#panel .tracks{background:linear-gradient(#ab2544,#5d1057 60%)}
 #panel[data-page=bag],#panel[data-page=bag] .inside{background:#10182085;border:0;box-shadow:none}
 #panel[data-page=bag] #content{color:white;padding-block:0;overflow:hidden}
 #panel .cards{grid-template-columns:repeat(auto-fit,minmax(clamp(78px,11vw,120px),1fr));height:57dvh;overflow-y:auto;gap:8px;margin:0;padding:9px}
@@ -785,3 +762,79 @@ footer .badge span,#goal span,#goal b{display:none}
 #feedback [data-mirror] :is(i,svg){font-size:1.55em;width:1em;height:1em;fill:white;stroke:#354261}
 #feedback [data-mirror=xp]{width:calc(var(--r)*2.8)!important;left:var(--edge)!important}
 #panel :is(.a75,.a77){clip-path:inset(5% 0 0)}
+
+/* A single inline purchase target, pinned to the staked lot. */
+#lot{position:absolute;z-index:6;transform:translate(-50%,-50%);display:flex;direction:ltr;align-items:center;gap:8px;font-size:clamp(15px,3.8dvh,23px);border:3px solid #394663;border-radius:32px;background:#eef2ff;color:#34405d;padding:2px;box-shadow:0 3px 6px #101e3194}
+#lot>span,#lot>strong{display:flex;align-items:center;gap:3px;white-space:nowrap;direction:rtl}
+#lot>span.short{color:#b62518}
+#lot .art{font-size:1.75em}
+#lot button{border:2px solid #3c4761;width:clamp(40px,8dvh,54px);aspect-ratio:1;border-radius:50%;background:#c9d5ea;color:#960f0e;font:900 29px/1 Arial}
+#lot button[data-go^=buy]{background:linear-gradient(#c0fb5a,#50ae24);color:white;border-color:#287229;text-shadow:0 2px #286114}
+#lot>span:last-child{padding-left:6px;margin-right:8px}
+#panel .catalog{grid-template-columns:repeat(6,1fr);gap:1vw}
+#panel .catalog i{font-size:min(24dvh,11vw,139px)}
+#panel .catalog strong{font-size:clamp(13px,2.4vw,27px)}
+#panel .catalog small{font-size:clamp(10px,1.5vw,16px)}
+
+/* Season screen. Time and current medal balance stay fixed while milestones scroll. */
+#panel:is([data-page=prizes],[data-page=festival]){width:91vw;max-width:1450px;--unit:min(1dvh,.53vw,8px)}
+#panel:is([data-page=prizes],[data-page=festival]) .head{padding:0;height:0;z-index:2}
+#panel:is([data-page=prizes],[data-page=festival]) h1{font-size:0}
+#panel:is([data-page=prizes],[data-page=festival]) #content{padding:1.2dvh 1.4vw 1dvh;max-height:92dvh;overflow:hidden}
+.seasonTop{display:flex;direction:ltr;align-items:center;justify-content:space-between;font-size:clamp(12px,calc(3.8 * var(--unit)),26px);height:13dvh;max-height:100px;padding:0 6% 1.3dvh 1%}
+.seasonTop :is(span,nav,button),.seasonTop #eventClock{display:flex;align-items:center;justify-content:center;gap:.45em;line-height:1.5;white-space:nowrap}
+.seasonTop button,.seasonTop span,.seasonTop #eventClock{font-weight:900;padding:.18em .6em;border:3px solid #35435e;border-radius:.5em;color:white;background:#566788;box-shadow:0 2px 3px #16213770;text-shadow:0 2px 2px #1a2c46}
+.seasonTop button.current{background:#e8ecf7;color:#364369;text-shadow:none}
+.seasonTop #eventClock{direction:rtl;margin:0;font-size:.95em}
+.seasonTop span{min-width:10%}
+.seasonTop i.art{font-size:1.7em}
+#panel .missions{background:#10182f;gap:1.5dvh;padding:3dvh 1vw;border-radius:10px;height:66dvh;max-height:66dvh;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start}
+#panel .missions article{display:grid;grid-template-columns:1fr auto;background:#1a2261;color:white;border-radius:8px;box-shadow:0 2px 4px #0e1125;min-height:22dvh;font-size:clamp(12px,min(2vw,3.5dvh),24px);padding:1.5dvh 1vw;gap:1dvh;direction:ltr}
+#panel .missions strong{direction:rtl}
+#panel .missions .art{font-size:min(10dvh,6vw)}
+#panel .missions .action{background:linear-gradient(#66cfff,#1261be);border-color:#82b5ff;color:white;min-width:0;font-size:1em;padding:0 .4em}
+#panel .missions .action:not(:disabled){background:linear-gradient(#a2ec39,#50a80c);border-color:#4d9418}
+#panel .missions .action .art{font-size:1.5em}
+#panel .meter{background:#080b30}
+#panel .meter b{line-height:19px}
+.seasonTrack{height:min(64dvh,530px);background:linear-gradient(#951641,#b12b3b 17%,#831359 44%,#5a0b55 51%,#670e56);display:flex;overflow:hidden;border-radius:10px;color:white;direction:ltr;box-shadow:inset 0 2px 9px #4905368a;text-shadow:0 2px 2px #350d30}
+.seasonTrack aside{display:flex;flex-direction:column;justify-content:center;align-items:center;width:18%;flex:none;border-right:2px solid #e6d9fc91;margin-block:1.4dvh;direction:rtl;line-height:1.3}
+.ticket{font-size:calc(6 * var(--unit));display:inline-flex;justify-content:center;align-items:center;vertical-align:middle;background:linear-gradient(90deg,#f6f7f8,#cccfcc,#fff);color:#51636b;text-shadow:0 1px white;border:2px dashed #aaa;border-radius:6px;transform:rotate(-15deg);width:2.65em;height:1.28em;box-shadow:0 3px 3px #2c113894;margin:.24em 0;outline:1px solid #aeb8bf;outline-offset:-.18em}
+.ticket.premium{color:#d27808;background:linear-gradient(125deg,#ffc12b,#fff164,#ffa70b);border-color:#ed8e0b;outline-color:#da8116;transform:rotate(-33deg);margin:.4em 0}
+#panel[data-page=offer] .ticket{font-size:38px;margin-block:25px}
+.seasonTrack aside strong,.seasonTrack aside b{font-size:calc(5.2 * var(--unit));color:#ffcb27}
+.seasonTrack aside b{color:white;font-size:calc(6 * var(--unit))}
+.seasonTrack aside button{border:2px solid #47890a;border-radius:12px;background:linear-gradient(#96ef16,#5bc400 59%,#7adb00);color:white;font-weight:900;text-shadow:0 2px 3px #24440d;box-shadow:0 3px #334d0d;font-size:calc(4.05 * var(--unit));padding:.35em .4em;margin:.2em 0 7dvh}
+.rail{flex:1;display:flex;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#d496b7 transparent;scroll-snap-type:x proximity}
+.step{position:relative;display:grid;flex:0 0 calc(27 * var(--unit));grid-template-rows:1fr 24% 1fr;place-items:center;scroll-snap-align:start}
+.step:before{content:'';position:absolute;inset:48.2% 0 auto;height:3.6%;background:#93728d;box-shadow:inset 0 2px #c099b8,0 3px #410e3a}
+.step.reached:before{background:#9cd429;box-shadow:inset 0 2px #cfff3a,0 3px #410e3a}
+.step>b{position:relative;display:grid;place-items:center;font-size:calc(4.7 * var(--unit));color:white;height:1.94em;aspect-ratio:1}
+.step>b:before{content:'';position:absolute;inset:0;transform:rotate(45deg);background:linear-gradient(120deg,#b6bccb,#787f9a);border-radius:24%;box-shadow:2px 2px 2px #320e39}
+.step.reached>b:before{background:linear-gradient(120deg,#bcfa32,#55b607)}
+.step>b span{position:relative}
+.step>b .art{position:absolute;font-size:1.05em;left:79%;top:18%}
+.bonusTile{position:relative;width:76%;height:87%;border-radius:25%;background:radial-gradient(#ffe785,#ffad20 73%);border:calc(.75 * var(--unit)) solid #f28212;box-shadow:0 3px #9d421a,0 5px 6px #390e364d,inset 0 2px #fff3ad73;color:white;font-size:calc(3.9 * var(--unit));font-weight:900;text-shadow:0 2px 3px #4e291c;opacity:1}
+.bonusTile.free{background:radial-gradient(#479db7,#16637c);border-color:#104360;box-shadow:0 3px #102e4c}
+.bonusTile .art{display:block;font-size:calc(11 * var(--unit));margin:auto;filter:drop-shadow(0 3px 2px #47152c66)}
+.bonusTile strong{display:block;line-height:1}
+.bonusTile em{position:absolute;right:-10%;bottom:0;font-style:normal;line-height:1}
+.bonusTile:disabled:not(.claimed) em{width:1.28em;height:1.14em;border:2px solid #653524;border-radius:24%;background:linear-gradient(#ffd85a,#f08719);box-shadow:0 2px #8f3519;transform:rotate(10deg)}
+.bonusTile:disabled:not(.claimed) em:before{content:'';position:absolute;bottom:100%;left:10%;width:80%;height:80%;border:.19em solid #fff;border-bottom:0;border-radius:1em 1em 0 0;box-shadow:0 -1px 2px #341437}
+.bonusTile:disabled:not(.claimed) em:after{content:'';position:absolute;inset:21% 39%;border-radius:50%;background:#6e311e}
+.bonusTile.claimable{border-color:#a6f24a;box-shadow:0 0 12px #cbfc53}
+.bonusTile.claimable em{background:#66bb12;border-radius:7px;bottom:-9%;padding:.2em .5em;font-size:.76em}
+.bonusTile.claimed em{font:bold 2em/1 Arial;color:#9fff12;top:0;text-shadow:1px 2px #225731}
+#seasonNote{font-size:clamp(11px,3dvh,20px);color:#23354f;line-height:1.7}
+#panel[data-page=offer]{width:min(90vw,660px);max-width:90vw}
+#panel[data-page=offer] #content{padding:1dvh 2vw 3dvh;max-height:76dvh}
+#panel[data-page=offer] .ticket{font-size:min(7dvh,40px);margin:3dvh 0 4dvh}
+#panel[data-page=offer] #content p{font-size:clamp(12px,3.8dvh,17px);margin-bottom:1.6dvh;line-height:1.55}
+#panel[data-page=offer] .action{font-size:clamp(12px,3.6dvh,17px);padding:1.2dvh 1.5vw}
+#lot>span{font-size:1.14em}
+@media (max-width:670px){
+ .seasonTop{font-size:clamp(10px,1.9vw,13px);padding-right:7%}
+ .seasonTop button,.seasonTop span,.seasonTop #eventClock{padding:.12em .3em}
+ #panel .catalog button{padding-inline:1px}
+ #panel .catalog small{font-size:1.5vw}
+}

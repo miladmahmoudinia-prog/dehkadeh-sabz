@@ -39,6 +39,8 @@ with sync_playwright() as pw:
       } finally {state.objects=orig;resetView();paint()}
     }""")
     assert ev("""() => {
+      // Preserve coverage for a save containing tomatoes planted before level gating.
+      at(19,22).seed=at(19,23).seed='tomato';
       harvest(at(19,22));harvest(at(19,23));
       return state.bag[93]===4 && JSON.parse(localStorage.getItem(key)).xp===8 &&
        shown.stock===7 && shown.xp===0 && flights.length===4 &&
@@ -46,13 +48,13 @@ with sync_playwright() as pw:
     }""")
     page.wait_for_function("flights.length===0")
     assert ev("shown.stock===11 && shown.xp===8 && $('#stock').textContent===fa(11)+' / '+fa(98)")
-    ev("harvest(at(19,20));harvest(at(20,20));show('customer:0')")
+    ev("state.xp=14;resetCounters();harvest(at(19,20));harvest(at(20,20));harvest(at(20,23));show('customer:0')")
     page.locator('[data-go="deliver:0"]').tap()
-    assert ev("state.xp===30 && state.coins===438 && displayLevel===1 && shown.coins===280")
+    assert ev("state.xp===26 && state.coins===421 && displayLevel===1 && shown.coins===280")
     page.wait_for_function("displayLevel===2 && !flights.length")
-    assert ev("""shown.stock===used() && shown.coins===438 && shown.xp===30 &&
-        $('.xp small').textContent===fa(6)+' / '+fa(61) &&
-        Math.abs(parseFloat($('#level').style.getPropertyValue('--arc'))-600/61)<.01""")
+    assert ev("""shown.stock===used() && shown.coins===421 && shown.xp===26 &&
+        $('.xp small').textContent===fa(2)+' / '+fa(61) &&
+        Math.abs(parseFloat($('#level').style.getPropertyValue('--arc'))-200/61)<.01""")
     # Inventory sale with the dialog still open, then a save switch mid-animation.
     ev("show('item:93')")
     page.locator('[data-go="sell:93"]').tap()
@@ -60,7 +62,7 @@ with sync_playwright() as pw:
     page.wait_for_function("!flights.length")
     assert ev("shown.stock===used() && shown.coins===state.coins && shown.xp===state.xp")
     ev("hide();plant(at(19,22),'wheat');switchVillage()")
-    assert ev("!flights.length && !feedback.children.length && shown.coins===state.coins && displayLevel===8")
+    assert ev("!flights.length && !feedback.children.length && shown.coins===state.coins && displayLevel===10")
     page.emulate_media(reduced_motion="reduce")
     ev("harvest(at(17,18))")
     assert ev("!flights.length && shown.stock===used() && shown.xp===state.xp")

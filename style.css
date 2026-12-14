@@ -310,7 +310,7 @@ dialog.wide{max-width:min(95vw,960px);width:95vw}
 .toolCopy{text-align:right;line-height:1.8}
 .toolCopy small{display:block;color:#ffdd91}
 .handClose{border-radius:50%;background:#c55331;width:32px;height:32px;font:bold 24px/1 Arial;border:2px solid #ffe4a0;flex:none}
-.handAdmin{font-size:13px;border-bottom:1px solid #ffdb77}
+.handOption{font-size:13px;border-bottom:1px solid #ffdb77}
 .floatingItem{position:fixed;pointer-events:none;translate:-50% -72%;z-index:55;font-size:62px;line-height:1;filter:drop-shadow(0 6px 6px #23170580)}
 dialog.factory{width:min(720px,96vw);max-width:96vw;--sz:clamp(47px,min(7.5vw,10dvh),74px)}
 .factory .inside{background:linear-gradient(#fff9dc,#fcecc4)}
@@ -483,7 +483,7 @@ header{direction:ltr}
 #hand .toolDisc{background:none;box-shadow:none;border:0;font-size:clamp(44px,13dvh,85px)}
 #hand .toolCopy{position:absolute;right:57%;text-align:left}
 #hand.timed .toolCopy{position:static}
-#hand .handAdmin{position:absolute;left:8%}
+#hand .handOption{position:absolute;left:8%}
 #hand .handClose{position:absolute;right:4%}
 .storeTabs,.balance,.packRow,.storeFoot{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
 .balance{direction:ltr;font-size:clamp(12px,1.5vw,19px);color:#205547}
@@ -737,11 +737,11 @@ footer .badge span,#goal span,#goal b{display:none}
 #panel.factory .shopHead .wallet{background:var(--hud)}
 #panel.factory .choiceInfo,#panel.factory #shopNote,.factory .recipeCards,#hand,#seeds,#panel.buyer .trade{background:#060d16c7;color:white}
 #panel .recipe.chosen{border-color:#dee9ff;background:#92adc62e}
-#panel.buyer .trade .tip,.toolCopy small,#hand .handAdmin{color:#f2f6ff}
+#panel.buyer .trade .tip,.toolCopy small,#hand .handOption{color:#f2f6ff}
 #panel.buyer .trade h3{color:white}
 #hand.timed{width:max-content;max-width:92vw;height:auto;min-height:0;left:var(--pin,50%);top:var(--above,33%);translate:-50% 0;bottom:auto;padding:6px 10px;gap:10px;font-size:clamp(12px,2.5dvh,18px)}
 #hand.timed:after{content:'';position:absolute;top:100%;border:10px solid transparent;border-top-color:#435472;left:calc(50% - 10px)}
-#hand.timed :is(.handClose,.handAdmin){position:static;color:var(--night)}
+#hand.timed :is(.handClose,.handOption){position:static;color:var(--night)}
 #hand.timed .toolCopy small{display:none}
 #hand.timed .timePay,#panel.factory .timePay{background:#f4f7fc;color:#37445c;border:2px solid #556584;text-shadow:none;font-weight:900;gap:7px}
 #hand.timed .timePay bdi,#panel.factory .timePay bdi{direction:ltr;font-size:1.2em}
@@ -855,7 +855,7 @@ footer .badge span,#goal span,#goal b{display:none}
 #seeds .seedRow button{direction:rtl}
 #hand.timed{background:none;border:0;box-shadow:none;padding:0;gap:6px;flex-direction:row-reverse}
 #hand.timed:after,#hand.timed .toolCopy{display:none}
-#hand.timed .handAdmin{border-radius:1em;padding:.45em .65em;background:#435474e6;color:white;font-size:clamp(10px,2.7dvh,15px)}
+#hand.timed .handOption{border-radius:1em;padding:.45em .65em;background:#435474e6;color:white;font-size:clamp(10px,2.7dvh,15px)}
 #hand.timed .timePay,#panel.factory .timePay{position:relative;display:flex;flex-direction:row;align-items:center;isolation:isolate;direction:ltr;border:3px solid #3a4764;box-shadow:0 3px 4px #0e162a77;border-radius:6px 24px 24px 6px;padding:0 0 0 .45em;height:2.5em;gap:.45em;font-size:clamp(12px,3.4dvh,20px)}
 .timeFill{position:absolute;inset:0 auto 0 0;z-index:-1;background:linear-gradient(#b8ee4f,#77c524);border-radius:3px 0 0 3px;transition:width .6s linear}
 #hand.timed .timePay span,#panel.factory .timePay span{margin-right:-.5em;display:flex;gap:.12em;justify-content:center;align-items:center;min-width:3.45em;height:3.45em;padding:0 .32em;border:3px solid #414f6b;background:linear-gradient(#fff,#d5def2);border-radius:50%;color:#304362;box-shadow:0 2px 3px #17243b8a}
@@ -1043,3 +1043,43 @@ footer .novel:after{left:-.4em;right:auto;top:0;rotate:-18deg}
 .marketLinks{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
 .marketLinks .art{font-size:2em}
 #panel[data-page=water] .row [data-until]{margin-inline:8px;display:inline-block}
+
+/* Warehouse, one-step upgrade requirements and unit sales */
+#panel:is([data-page=bag],[data-page=carry]):not(.factory,.buyer),
+#panel:is([data-page=bag],[data-page=carry]):not(.factory,.buyer) .inside{background:#091322ad;border:0;box-shadow:none}
+#panel:is([data-page=bag],[data-page=carry]) #content{color:white;overflow:hidden;padding-block:0}
+#panel .cards{align-content:start;grid-template-columns:repeat(auto-fill,minmax(clamp(80px,11vw,120px),1fr));height:55dvh;padding:14px 6px;touch-action:pan-y}
+#panel .stockCard{min-height:16dvh}
+#panel .cards .emptyBin{grid-column:1/-1;align-self:center;color:#fff;padding-top:16dvh}
+#panel .binControls{font-size:clamp(12px,3.3dvh,20px);gap:1.75vw}
+#panel .binControls .action,.binBack .action{min-width:0;font-size:clamp(11px,3.3dvh,19px);padding:1.25dvh 1.3vw}
+#panel:is([data-page=item],[data-page=retrieve],[data-page=improve],[data-page=storage]){width:min(610px,89vw);max-width:89vw}
+#panel:is([data-page=item],[data-page=retrieve],[data-page=improve],[data-page=storage]) #content{max-height:76dvh;padding:0 2vw 2dvh;overflow-y:auto}
+.tradeCard,.upgradeView{background:#eff3fc;border:3px solid #415170;border-radius:12px;padding:2dvh 1.8vw;color:#283852;text-align:center;line-height:1.5;font-size:clamp(14px,3.9dvh,21px)}
+.tradeProduct,.qtyLine,.tradeActions,.costs,.binBack{display:flex;align-items:center;justify-content:center;gap:1.5vw}
+.tradeProduct{background:#dce4f2;border-radius:8px;padding:1.1dvh;gap:1em}
+.tradeProduct>i{font-size:clamp(46px,15dvh,90px)}
+.tradeProduct small{display:block;color:#526383;font-size:.88em}
+.tradeProduct small i{font-size:1.4em;vertical-align:middle}
+.qtyLine{margin:1.6dvh 0 .4dvh;gap:10px}
+.qtyLine output{font-size:1.32em;min-width:4em;line-height:1.35;font-variant-numeric:tabular-nums}
+#panel .qtyLine .action{padding:0;min-width:0;font:900 clamp(22px,6dvh,30px)/1 Arial;border-radius:50%;width:clamp(35px,10.5dvh,50px);aspect-ratio:1}
+#units{width:80%;height:6dvh;display:block;margin:auto;accent-color:#14785a;touch-action:none}
+.saleMath{color:#516583;font-size:.85em;margin:.4dvh auto 1.6dvh}
+#panel .tradeActions .action,#panel .upgradeView .action{padding:1dvh 1.7vw;margin:0;font-size:clamp(12px,3.85dvh,20px)}
+#panel .tradeActions [data-go^=sell],#panel .upgradeView [data-go^=upgrade]{color:white;background:linear-gradient(#1b9b77,#096e51);border-color:#185741;box-shadow:0 2px #124737}
+#panel .tradeActions i{font-size:1.4em}
+.costs{gap:.65em;margin:1.8dvh auto}
+.costUnit{flex:1;background:#dae3f2;border-radius:8px;padding:1dvh 3px;font-size:.84em}
+.costUnit i,.costUnit bdi{display:block;margin:auto}
+.costUnit i{font-size:clamp(34px,12dvh,75px)}
+.costUnit .met{color:#0a684d}.costUnit .short{color:#b31d15}
+#panel #content .upgradeView p{font-size:.87em;color:#364866;margin:.6dvh 0 1.8dvh}
+.binBack{margin-top:1.5dvh}
+#hand .handOption{background:#415372;border:1px solid #899bb8;border-radius:20px;min-width:0;padding:4px 11px;text-shadow:none}
+#panel.factory .statusLine .action{padding:.35dvh 1.1vw;font-size:clamp(11px,3dvh,17px)}
+#hand:not(.timed) .handOption{left:2.5%;font-size:clamp(11px,3.2dvh,17px)}
+#hand:not(.timed) .toolCopy{max-width:28vw;right:57%;line-height:1.35}
+#hand:not(.timed) .watch{position:absolute;right:16%}
+#confirm small{color:#394967}
+@media (max-width:690px){#confirm .action{padding:5px 8px;min-width:0}#confirm{gap:6px}}

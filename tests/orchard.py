@@ -106,7 +106,6 @@ with sync_playwright() as pw:
     ev("window.beforeFruit=state.coins;plant(at(20,21),'orange')")
     check("state.coins===beforeFruit-15 && left(at(20,21).end)>2395")
     ev("stopTool();openHand(at(20,21))")
-    act('object:'+str(ev("handId")))
     tree=str(ev("at(20,21).id"))
     act('uproot:'+tree)
     act('clearTree:'+tree)

@@ -115,7 +115,8 @@ with sync_playwright() as pw:
         ev(f"state.bag[{n}]=1;openHand(site)")
         page.locator('.toolDisc').tap()
         check(f"left(site.end)>0 && !state.bag[{n}]")
-        ev("site.end=1;refresh()")
+        check("!handId")
+        ev("site.end=1;refresh();openHand(site)")
         page.locator('.toolDisc').tap()
         check(f"state.bag[{out}]===2 && !site.end && handInfo(site).kind==='feed'")
         ev("stopTool();tick()")
@@ -151,7 +152,7 @@ with sync_playwright() as pw:
     # A full v10 save keeps all goods and already acquired lots across the river.
     ev("switchVillage();state.version=10;delete state.water;state.land.push(46);state.bag={114:399};save()")
     load()
-    check("state.version===11 && state.land.includes(46) && !state.water.bridge && used()===399 && used()>capacity()")
+    check("state.version===12 && state.land.includes(46) && !state.water.bridge && used()+carryCount()===399 && capacity()-used()===4")
     browser.close()
 server.shutdown()
 print("PASS stable camera, swipe strips, one-tile coops, warehouse, bridge, fishing, manual stations and shipping")

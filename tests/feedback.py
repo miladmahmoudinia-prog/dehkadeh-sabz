@@ -52,9 +52,9 @@ with sync_playwright() as pw:
     assert ev("shown.stock===11 && shown.xp===8 && $('#stock').textContent===fa(11)+' / '+fa(98)")
     ev("state.xp=2;resetCounters();harvest(at(19,20));harvest(at(20,20));harvest(at(20,23));show('customer:0')")
     page.locator('[data-go="deliver:0"]').tap()
-    assert ev("state.xp===14 && state.coins===421 && displayLevel===1 && shown.coins===280")
+    assert ev("state.xp===14 && state.coins===339 && displayLevel===1 && shown.coins===280")
     page.wait_for_function("displayLevel===2 && !flights.length")
-    assert ev("""shown.stock===used() && shown.coins===421 && shown.xp===14 &&
+    assert ev("""shown.stock===used() && shown.coins===339 && shown.xp===14 &&
         $('.xp small').textContent===fa(2)+' / '+fa(30) &&
         Math.abs(parseFloat($('#level').style.getPropertyValue('--arc'))-200/30)<.01""")
     # Inventory sale with the dialog still open, then a save switch mid-animation.

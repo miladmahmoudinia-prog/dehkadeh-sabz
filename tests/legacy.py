@@ -17,6 +17,8 @@ function legacyStart(){
  add('path',23,20);add('flower',21,23);add('well',16,17);
  return s
 }
-Object.assign(state,legacyStart(),{kitIssued:false});
+Object.assign(state,legacyStart(),{kitIssued:true,gems:8});
+state.bag[127]=state.bag[128]=1;
+Math.random=()=>.95;
 initFour();resetCounters();resetView();sync();paint()
 }"""

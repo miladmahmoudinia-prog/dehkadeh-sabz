@@ -1,7 +1,7 @@
 'use strict';
 const $=s=>document.querySelector(s), fa=n=>n.toLocaleString('fa-IR'), clamp=(v,l,h)=>Math.max(l,Math.min(v,h));
 const img=[...$('#assets').children],canvas=$('#world'),ctx=canvas.getContext('2d',{alpha:false}),dialog=$('#panel');
-let key='gilehja-bazaar-4';const now=()=>Date.now(),left=t=>Math.max(0,Math.ceil(((t||0)-now())/1000));
+let key=cloud.playerKey;const now=()=>Date.now(),left=t=>Math.max(0,Math.ceil(((t||0)-now())/1000));
 function time(s){
  if(s>=3600)return fa(Math.floor(s/3600))+' ساعت'+(s%3600>=60?' و '+fa(Math.floor(s%3600/60))+' دقیقه':'');
  if(s>=60)return fa(Math.floor(s/60))+' دقیقه'+(s%60?' و '+fa(s%60)+' ثانیه':'');
@@ -152,7 +152,7 @@ function fresh(){
  return s
 }
 let state=fresh(),saved=true;
-try{const data=JSON.parse(localStorage.getItem(key)||localStorage.getItem('gilehja-town-3'));if(data?.land&&data.objects)state=data}catch{saved=false}
+try{const data=cloud.initial||JSON.parse(localStorage.getItem(key)||localStorage.getItem('gilehja-town-3'));if(data?.land&&data.objects)state=data}catch{saved=false}
 const cycle=14*86400000;
 function initFestival(){
  if(!state.event||state.event.until<=now()){
@@ -269,7 +269,7 @@ function storageView(){
  return (options.length?upgradeView(options[0]):intro(barns.length?'ظرفیت فعلی · '+fa(capacity())+' واحد':'برای افزایش ظرفیت، اولین انبار رو بساز.'))+pending+'<div class="binBack">'+build+alt('bag','انبار')+'</div>'
 }
 
-function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{saved=false}}
+function save(){try{cloud.local(key,JSON.stringify(state))}catch{saved=false}}
 let messageTimer,audio;
 function toast(text){
  const m=$('#message');m.textContent=text;m.className='on';
@@ -1170,11 +1170,13 @@ function hud(){
 function hide(){
  returnShop=0;
  if(active==='spot')stopSpot();
+ if(active==='account'||active==='ranking')cloud.close();
  if(active==='profile'&&state.lesson?.built){delete state.lesson;save()}
  if(dialog.open&&active==='promotion:'+state.promotions?.[0]){state.promotions.shift();save()}
  checkout=null;if(feedback.parentNode===dialog){feedback.querySelectorAll('[data-mirror]').forEach(e=>e.remove());document.body.append(feedback)}if(dialog.open)dialog.close();active='';requestDraw()
 }
 function show(route){
+ if(route==='profile'&&cloud.online)route='account';
  if(route==='bag'&&active.startsWith('shop:'))returnShop=+active.split(':')[1];
  if(/^(item|retrieve):/.test(route)){
   const [page,id]=route.split(':');
@@ -1273,12 +1275,13 @@ function render(){
  case 'level':case 'promotion':
   title=kind==='level'?'اطلاعات سطح بعدی':'ارتقای سطح';
   body=levelView(kind==='promotion'?i:0);break;
+ case 'account':case 'ranking':title=kind==='account'?'حساب آنلاین':'رتبه‌بندی روستاها';body=cloud.view();break;
  case 'profile':
   title='نام روستا';
   body=icon(40,'hero')+'<label class="naming">اسم روستات رو انتخاب کن<input id="villageName" maxlength="14" autocomplete="off" dir="auto" placeholder="گیله‌جا"></label>'+act('name','تأیید')+' '+alt('close','بعداً');break;
  case 'help':
   title='راهنمای گیله‌جا';
-  body=act('book','راهنمای تصویری')+' '+(demo?'':alt('profile','نام روستا')+' '+alt('learn','آموزش روی نقشه'))+'<div class="switcher">'+icon(75)+'<div>'+act('demo',demo?'برگشت به مزرعهٔ من':'روستای آزمایشی سطح ۱۵')+small('ذخیرهٔ این دو روستا جداست.')+'</div></div>'+row(111,'خوراک و برداشت',small('روی دام یا کشت بزن. خوراک یا ابزار پایین صفحه رو روی یک ردیف بکش. بعد از هر برداشت، دوباره خوراک بده.'))+row(78,'کارگاه',small('کارت محصول رو به جای خالی ردیف پایین بکش. روی محصول آماده در ردیف بالا بزن تا به انبار بره. علامت + برای افزودن جاست.'))+row(84,'جشن شالیزار',small('در بخش مأموریت‌ها نشان بگیر. جایزه‌ها رو تا پایان جشن دریافت کن. بلیط طلایی با پرداخت تومانی برای همین فصل فعاله.'))+row(70,'سفارش اهالی',small('مشتری روی سنگ‌فرش منتظره. روی حبابش بزن. تیک سبز یعنی موجودی کافیه.'))+row(0,'برداشت و کشت گروهی',small('دکمهٔ خوشه رو بزن، برداشت یا بذر رو انتخاب کن و روی چند قطعه بکش.'))+row(29,'گردش در دره',small('با انگشت روی نقشه بکش و با دو انگشت زوم کن. دکمهٔ خانه تو رو به مرکز روستا برمی‌گردونه.'))+
+  body=act('book','راهنمای تصویری')+' '+(demo?'':alt('account','حساب آنلاین')+' '+(cloud.online?'':alt('profile','نام روستا'))+' '+alt('learn','آموزش روی نقشه'))+'<div class="switcher">'+icon(75)+'<div>'+act('demo',demo?'برگشت به مزرعهٔ من':'روستای آزمایشی سطح ۱۵')+small('ذخیرهٔ این دو روستا جداست.')+'</div></div>'+row(111,'خوراک و برداشت',small('روی دام یا کشت بزن. خوراک یا ابزار پایین صفحه رو روی یک ردیف بکش. بعد از هر برداشت، دوباره خوراک بده.'))+row(78,'کارگاه',small('کارت محصول رو به جای خالی ردیف پایین بکش. روی محصول آماده در ردیف بالا بزن تا به انبار بره. علامت + برای افزودن جاست.'))+row(84,'جشن شالیزار',small('در بخش مأموریت‌ها نشان بگیر. جایزه‌ها رو تا پایان جشن دریافت کن. بلیط طلایی با پرداخت تومانی برای همین فصل فعاله.'))+row(70,'سفارش اهالی',small('مشتری روی سنگ‌فرش منتظره. روی حبابش بزن. تیک سبز یعنی موجودی کافیه.'))+row(0,'برداشت و کشت گروهی',small('دکمهٔ خوشه رو بزن، برداشت یا بذر رو انتخاب کن و روی چند قطعه بکش.'))+row(29,'گردش در دره',small('با انگشت روی نقشه بکش و با دو انگشت زوم کن. دکمهٔ خانه تو رو به مرکز روستا برمی‌گردونه.'))+
    row(28,'ساخت و کاشت',small('کارت رو روی زمین بکش یا انتخاب کن و روی زمین بزن. جای سبز آزاده. بعد از تأیید سکه کم می‌شه. برای جابه‌جایی روی سازه نگه دار.'))+
    row(0,'برداشت و تولید',small('برای برداشت روی محصول آماده بزن. قطعهٔ خالی رو لمس کن و کیسهٔ بذر رو روی اون بکش. هزینه برای هر قطعه جدا حساب می‌شه. مرغ، گاو و بز برای هر نوبت خوراک می‌خوان.'))+
    row(182,'رودخانه و خزر',small('پل رو از سطح ۶ تعمیر کن. سطح ۸ با گندم طعمه بنداز یا استخر بساز. از سطح ۱۳ با کشتی بار بفرست.'),act('water','رودخانه'))+
@@ -1475,6 +1478,7 @@ function run(route){
  let [go,arg,extra]=route.split(':'),i=+arg,o=find(i);
  switch(go){
  case 'works':case 'castLine':case 'catchFish':case 'shore':case 'sail':case 'unload':waterAction(go,arg);break;
+ case 'cloud':return cloud.run(arg);
  case 'close':if(active==='spot')return returnFromSpot();hide();break;
  case 'watch':return startSpot(arg,+extra);
  case 'collectAd':return collectAd();
@@ -1684,9 +1688,9 @@ async function start(){
  const splash=$('#splash'),beginTime=performance.now();
  $('#retry').onclick=()=>location.reload();
  let count=0,timer;
- const loaded=()=>showProgress(Math.floor(++count*94/(img.length+Object.keys(marks).length+1)));
+ const loaded=()=>showProgress(Math.floor(++count*94/(img.length+Object.keys(marks).length+2)));
  try{
-  const images=[...img,...Object.values(marks)].map(a=>a.decode().then(loaded));
+  const images=[$('.valley'),...img,...Object.values(marks)].map(a=>a.decode().then(loaded));
   const font=document.fonts.load('900 24px Vazir').then(loaded);
   await Promise.race([Promise.all([...images,font]),new Promise((_,reject)=>{
    timer=setTimeout(()=>reject(new Error('Asset loading timed out')),45000)
@@ -1698,7 +1702,7 @@ async function start(){
   await sleep(Math.max(200,1450-(performance.now()-beginTime)));
   booted=true;$('#farm').inert=false;splash.classList.add('done');
   setTimeout(()=>splash.remove(),350);
-  refresh();setInterval(refresh,1000);
+  refresh();setInterval(refresh,1000);cloud.start();
   if(!saved)toast('ذخیره‌سازی در این مرورگر در دسترس نیست.')
  }catch(error){
   console.error(error);
@@ -2117,7 +2121,7 @@ function resetView(){
 }
 function switchVillage(){
  save();hide();stopTool();endPlacement();closeDock();flat=false;
- demo=!demo;key=demo?'gilehja-trial-4':'gilehja-bazaar-4';
+ demo=!demo;key=demo?'gilehja-trial-4':cloud.playerKey;cloud.badge();
  if(demo&&!practice){
   try{practice=JSON.parse(localStorage.getItem(key))}catch{}
   if(!practice?.objects)practice=modelVillage()

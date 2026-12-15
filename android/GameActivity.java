@@ -14,13 +14,19 @@ import android.webkit.WebViewClient;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 
-// The APK has no Internet permission. A stable local origin supports DOM storage.
+// A stable local origin keeps existing village saves accessible offline.
 public final class GameActivity extends Activity {
     private static final String ORIGIN = "https://appassets.androidplatform.net/";
+    private String api = "";
     private WebView game;
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
+        try (java.io.InputStream in = getAssets().open("cloud-config.js");
+             java.util.Scanner cfg = new java.util.Scanner(in, "UTF-8")) {
+            String url = cfg.findWithinHorizon("https://[a-z0-9]+[.]supabase[.]co", 0);
+            if (url != null) api = url;
+        } catch (IOException ignored) { /* guest only */ }
         game = new WebView(this);
         game.setBackgroundColor(0xff184d47);
         WebSettings settings = game.getSettings();
@@ -35,6 +41,10 @@ public final class GameActivity extends Activity {
 
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 String url = request.getUrl().toString();
+                if (!api.isEmpty() && !request.isForMainFrame() &&
+                    (url.startsWith(api + "/auth/v1/") || url.startsWith(api + "/rest/v1/rpc/gj_"))) {
+                    return null;
+                }
                 if (url.startsWith(ORIGIN)) {
                     String path = url.substring(ORIGIN.length());
                     String type = mediaType(path);
@@ -57,7 +67,7 @@ public final class GameActivity extends Activity {
         switch (path) {
             case "index.html": return "text/html";
             case "style.css": return "text/css";
-            case "game.js": return "text/javascript";
+            case "vendor/auth.js": case "cloud-config.js": case "cloud.js": case "game.js": return "text/javascript";
             case "font.ttf": return "font/ttf";
             case "manifest.webmanifest": return "application/manifest+json";
             default: return path.matches("art/[a-z]+[.]webp") ? "image/webp" : null;

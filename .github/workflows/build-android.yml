@@ -17,16 +17,22 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Configure optional public game backend
+        env:
+          GJ_SUPABASE_URL: ${{ vars.GJ_SUPABASE_URL }}
+          GJ_SUPABASE_PUBLISHABLE_KEY: ${{ vars.GJ_SUPABASE_PUBLISHABLE_KEY }}
+        run: python3 supabase/configure.py
       - name: Check and bundle game
         run: |
           node --check game.js
+          node --check cloud.js
           python3 bundle.py
       - name: Prepare Android SDK
         run: |
           if [ ! -x "$ANDROID_HOME/build-tools/35.0.0/aapt2" ] || [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ]; then
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
           fi
-      - name: Assemble and verify offline APK
+      - name: Assemble and verify APK
         run: bash android/build.sh
       - uses: actions/upload-artifact@v4
         with:

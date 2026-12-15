@@ -7,5 +7,13 @@
   "display": "fullscreen",
   "orientation": "landscape",
   "theme_color": "#184d47",
-  "background_color": "#184d47"
+  "background_color": "#184d47",
+  "icons": [
+    {
+      "src": "art/launcher.webp",
+      "type": "image/webp",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ]
 }

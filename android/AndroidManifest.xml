@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="ir.dehkadehsabz.gilehja" android:versionCode="13" android:versionName="12.0">
+    package="ir.dehkadehsabz.gilehja" android:versionCode="14" android:versionName="13.0">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <uses-permission android:name="android.permission.INTERNET"/>
     <uses-feature android:name="android.hardware.screen.landscape" android:required="true"/>
     <application android:allowBackup="false" android:usesCleartextTraffic="false"
         android:label="گیله‌جا" android:icon="@drawable/icon" android:theme="@style/GameTheme"

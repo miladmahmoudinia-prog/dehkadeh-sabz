@@ -5,37 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#184d47">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="data:,"><title>گیله‌جا | بازار گیلان</title>
+<link rel="icon" href="art/launcher.webp"><title>گیله‌جا | بازار گیلان</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <section id="splash" aria-label="بارگذاری گیله‌جا">
-  <svg class="valley" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs>
-      <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#75c5ca"/><stop offset=".45" stop-color="#ffeba8"/><stop offset="1" stop-color="#e7b46b"/></linearGradient>
-      <linearGradient id="field" x2="0" y2="1"><stop stop-color="#bfcd52"/><stop offset="1" stop-color="#336c40"/></linearGradient>
-      <linearGradient id="river" x2="0" y2="1"><stop stop-color="#fff5c3"/><stop offset="1" stop-color="#54b0ad"/></linearGradient>
-      <radialGradient id="dawn"><stop stop-color="#fffcca"/><stop offset="1" stop-color="#ffe692" stop-opacity="0"/></radialGradient>
-      <g id="fir"><path d="M-5 0v-24h10V0zM0-136l-25 64 12-4-25 46 14-4-24 27q42 14 95 0L25-36l14 5-27-48 12 6z"/><path fill="#fff49c" opacity=".14" d="M0-135L-25-72l12-4-25 46 14-4-24 27q20 7 47 6l-12-19 10-2-9-24 10-4-8-28z"/></g>
-      <g id="copse"><use href="#fir" transform="translate(-60 1) scale(.7)"/><use href="#fir" transform="translate(-24 -8) scale(1.13)"/><use href="#fir" x="30"/><use href="#fir" transform="translate(68 2) scale(.61)"/></g>
-      <g id="bird"><path d="M0 0q11-5 17 6 4-11 17-11-11 3-16 17Q10 1 0 0" fill="#326060"/></g>
-    </defs>
-    <path fill="url(#sky)" d="M0 0h1200v560H0z"/>
-    <circle cx="856" cy="210" r="290" fill="url(#dawn)"/><circle cx="856" cy="210" r="70" fill="#fffdcb"/>
-    <path fill="#fffae7" opacity=".69" d="M50 132q30-26 82-22 52-63 116-3 19-4 44 14l99 11zm810-23q55-14 92-11 31-41 86-8 39-9 85 17z"/>
-    <use href="#bird" transform="translate(795 123) scale(.75)"/><use href="#bird" x="840" y="106"/><use href="#bird" transform="translate(893 138) scale(.56)"/>
-    <path fill="#81b5a3" d="M0 154l142 78 187-72 99 57 77-25 106 54 46-7 90 43 90-18 159-78 93 23 111-53v405H0z"/>
-    <path fill="#509988" d="M0 199q78-18 208 32t148 15q80-37 195 30t182 24q143-59 201-53t99-24q94-47 167-30v370H0z"/>
-    <path fill="#337e6b" d="M0 217q147-2 303 61t285 45q193-22 269-20t343-79v336H0z"/>
-    <g fill="#367864"><use href="#copse" transform="translate(286 295) scale(.48)"/><use href="#copse" transform="translate(940 310) scale(.6)"/><use href="#copse" transform="translate(1010 294) scale(.85)"/></g>
-    <path fill="url(#field)" d="M0 294q330 44 585 32t615-62v296H0z"/>
-    <path fill="url(#river)" d="M657 324q-165 24 126 36t-16 72q-59 24 172 128H489q-22-116 212-146t5-50q-229-22-49-40"/>
-    <path fill="#82a942" d="M0 291q439 32 509 95T0 510zm1200 25q-197 15-301 103t301 54"/>
-    <path fill="none" stroke="#dcdd5c" stroke-width="8" d="M0 307q443 24 499 82M0 336q373 0 462 81m738-76q-184 23-271 79m271-43q-183 18-205 66"/>
-    <g fill="#226450"><use href="#copse" transform="translate(156 348) scale(1.36)"/><use href="#copse" transform="translate(340 356) scale(.8)"/><use href="#copse" transform="translate(1130 343) scale(1.47)"/></g>
-    <path fill="#246243" d="M0 371q213 0 501 141t699-141v189H0z"/>
-    <g fill="#10463e"><use href="#copse" transform="translate(32 476) scale(2.8)"/><use href="#copse" transform="translate(258 520) scale(1.42)"/><use href="#copse" transform="translate(1160 523) scale(2.9)"/><use href="#copse" transform="translate(943 574) scale(1.45)"/><path d="M0 435q445 128 656 110t544-113v128H0z"/></g>
-  </svg>
+  <img class="valley" alt="" src="art/valley.webp" fetchpriority="high">
   <div class="branding"><h1>گیله‌جا</h1><p>بازار گیلان</p></div>
   <div class="loadingBox" role="status">
     <div><span id="loadText">در حال آماده‌سازی روستا…</span><b id="percent">۰٪</b></div>
@@ -56,6 +31,7 @@
 <canvas id="world" aria-label="نقشهٔ جشن شالیزار"></canvas><canvas id="motion" aria-hidden="true"></canvas>
 <header id="hud">
 <button id="player" data-go="level" aria-label="پیشرفت مزرعه"><b id="level"></b><span>گیله‌جا</span><div class="xp"><em></em><small></small></div></button>
+<button id="account" data-go="account">حساب آنلاین</button>
 <div class="ledger">
 <button data-go="people" aria-label="جمعیت"><svg viewBox="0 0 32 24"><circle cx="7" cy="8" r="5"/><circle cx="25" cy="8" r="5"/><path d="M1 21Q1 8 11 13L21 13Q31 8 31 21Z"/><circle cx="16" cy="7" r="6"/><path d="M6 23Q6 12 16 12Q26 12 26 23Z"/></svg><b id="population"></b></button>
 <button data-go="bag" aria-label="انبار"><svg viewBox="0 0 32 28"><path d="M4 26V11L16 4 28 11V26Z"/><path d="M9 26V14H23V26M9 18H23M9 22H23M1 10L16 1 31 10V13L16 5 1 13Z"/></svg><b id="stock" dir="ltr"></b></button>
@@ -90,5 +66,8 @@
 <div class="head"><button id="close" data-go="close" aria-label="بستن">×</button><h1 id="heading"></h1></div>
 <div id="content"></div></div></dialog>
 <div id="message" role="status"></div>
+<script src="cloud-config.js"></script>
+<script src="vendor/auth.js"></script>
+<script src="cloud.js"></script>
 <script src="game.js"></script>
 </body></html>

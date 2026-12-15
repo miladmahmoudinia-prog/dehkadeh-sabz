@@ -8,7 +8,7 @@ PLATFORM="$SDK/platforms/android-35/android.jar"
 mkdir -p build
 out=$(mktemp -d "$PWD/build/apk.XXXXXX")
 mkdir -p "$out"/{assets,classes,dex}
-cp -R index.html style.css game.js art manifest.webmanifest font.ttf OFL.txt "$out/assets/"
+cp -R index.html style.css game.js cloud-config.js cloud.js vendor art manifest.webmanifest font.ttf OFL.txt "$out/assets/"
 "$TOOLS/aapt2" compile --dir android/res -o "$out/resources.zip"
 "$TOOLS/aapt2" link -I "$PLATFORM" --manifest android/AndroidManifest.xml -A "$out/assets" \
     -o "$out/base.apk" "$out/resources.zip"

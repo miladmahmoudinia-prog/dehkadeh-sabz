@@ -67,7 +67,7 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or None)
     a=page(browser)
     a.set_viewport_size({'width':640,'height':320})
-    a.evaluate('delete state.lesson; state.xp=21;sync()')
+    a.evaluate('delete state.lesson; state.xp=21;state.objects[0].x=17.625;sync()')
     login(a,1)
     create(a,name)
     a.wait_for_function("document.querySelector('#account').textContent.includes('رتبه')")
@@ -104,6 +104,7 @@ with sync_playwright() as pw:
     with c.expect_navigation():tap(c,'restore')
     ready(c)
     assert c.evaluate('state.xp')==21
+    assert c.evaluate('state.objects[0].x')==17.625
     a.evaluate('state.coins+=17;sync()')
     popup(a)
     tap(a,'save')

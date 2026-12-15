@@ -69,12 +69,14 @@ const cloud=(()=>{
    return data
   }finally{clearTimeout(timeout)}
  }
+ // Accept both original whole cells and the finer placement grid.
+ const coordinate=v=>Number.isFinite(v)&&v>=0&&v<40&&Number.isInteger(v*8);
  function check(r){
   const s=r?.save;
   if(!s||!Number.isInteger(r.rev)||s.version!==12||typeof s.name!=='string'||s.trialSequence||
      !Array.isArray(s.land)||!Array.isArray(s.objects)||!s.bag||!s.event||!Array.isArray(s.visits)||
      !s.visits.every(v=>Number.isInteger(v.order)&&jobs[v.order])||
-     !s.objects.every(o=>Object.hasOwn(defs,o.k)&&Number.isInteger(o.id)&&Number.isInteger(o.x)&&Number.isInteger(o.y)&&Array.isArray(o.queue))||
+     !s.objects.every(o=>Object.hasOwn(defs,o.k)&&Number.isInteger(o.id)&&coordinate(o.x)&&coordinate(o.y)&&Array.isArray(o.queue))||
      /[<>]/.test(JSON.stringify(s)))err('invalid_save');
   return r
  }

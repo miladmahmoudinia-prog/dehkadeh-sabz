@@ -18,6 +18,7 @@ function legacyStart(){
  return s
 }
 Object.assign(state,legacyStart(),{kitIssued:true,gems:8});
+delete state.store; delete state.progression;
 state.bag[127]=state.bag[128]=1;
 Math.random=()=>.95;
 initFour();resetCounters();resetView();sync();paint()

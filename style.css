@@ -1,7 +1,7 @@
 @font-face{font-family:Vazir;src:url(font.ttf);font-weight:100 900;font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--ink:#562e19;--gold:#ffce6c;--paper:#fff3cb;--u:clamp(39px,5.1vw,83px);--edge:clamp(12px,1.8vw,35px);--shadow:0 3px 0 #763d1b,0 6px 12px #2c1b1080}
-body{margin:0;overflow:hidden;background:#184d47;color:var(--ink);font:700 16px/1.6 Vazir,Tahoma,sans-serif;user-select:none}
+body{margin:0;overflow:hidden;background:#132336;color:var(--ink);font:700 16px/1.6 Vazir,Tahoma,sans-serif;user-select:none}
 button{border:none;background:none;cursor:pointer;font:inherit;color:inherit;padding:0;touch-action:manipulation;transition:scale .16s,filter .16s}
 button:hover{filter:brightness(1.07)}
 button:active{scale:.95}
@@ -77,7 +77,7 @@ h1{font-size:22px;margin:0;font-weight:900}
 :root{--u:clamp(46px,min(5.2vw,9.3dvh),78px);--edge:clamp(12px,1.55vw,24px)}
 [hidden]{display:none!important}
 #farm,#world{position:absolute;inset:0;width:100%;height:100dvh;overflow:hidden}
-#world{touch-action:none;cursor:grab;background:#8fb445;outline:0}
+#world{touch-action:none;cursor:grab;background:#132336;outline:0}
 #world:active{cursor:grabbing}
 #farm:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 9vmin #18381460;pointer-events:none}
 #views{position:absolute;left:max(var(--edge),env(safe-area-inset-left));top:46%;transform:translateY(-50%);display:grid;gap:11px;z-index:2}
@@ -186,7 +186,7 @@ header{align-items:flex-start}
 #season em{font-size:.87em;font-style:normal;color:#ffdd88;direction:ltr}
 #farmtools{position:absolute;z-index:2;right:var(--edge);bottom:calc(var(--edge) + var(--u)*1.8);display:grid;gap:13px}
 #farmtools .art{font-size:1.47em}
-#farm:has(#dock:not([hidden])) #farmtools,#farm:has(#confirm:not([hidden])) #farmtools,#farm:has(#seeds:not([hidden])) #farmtools{display:none}
+#farm:has(#dock:not([hidden])) #farmtools,#farm:has(#confirm:not([hidden])) #farmtools{display:none}
 #seeds{position:absolute;z-index:5;bottom:max(9px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;width:min(610px,97vw);background:#123d37f2;color:#fff1ce;box-shadow:var(--shadow);border:2px solid #facc7f;padding:9px 12px;border-radius:22px}
 .seedTop,.seedRow,.catalogInfo,.navigate,.eTabs,.gift>div,.points{display:flex;align-items:center;justify-content:center;gap:10px}
 .seedTop{justify-content:space-between;font-size:15px}
@@ -305,7 +305,6 @@ dialog.wide{max-width:min(95vw,960px);width:95vw}
 #seeds .seedTop strong{margin-inline:6px}
 
 #hand{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;z-index:6;display:flex;align-items:center;justify-content:center;gap:14px;background:linear-gradient(180deg,#266c5df7,#113d35f7);border:2px solid #ffda84;border-radius:22px;box-shadow:var(--shadow);color:#fff3ca;max-width:96vw;padding:9px 16px;width:max-content}
-#farm:has(#hand:not([hidden])) footer,#farm:has(#hand:not([hidden])) #farmtools{display:none}
 #hand .toolDisc{position:relative;font-size:64px;width:1.13em;height:1.13em;line-height:1;background:#ffe69d;border:2px solid white;box-shadow:0 3px #ab713b;border-radius:50%;touch-action:none;cursor:grab;flex:none}
 .toolCopy{text-align:right;line-height:1.8}
 .toolCopy small{display:block;color:#ffdd91}
@@ -592,7 +591,6 @@ header{direction:ltr}
 #panel.buyer #content .tip{color:#ffe49d}
 #panel.buyer .person i{bottom:8dvh}
 #panel.factory .shopHead .wallet{background:#0b241fee;padding:1px 12px;border-radius:22px}
-#farm:has(#seeds:not([hidden])) #views,#farm:has(#hand:not([hidden])) #views{visibility:hidden}
 .seedRow .moreSeed{background:#ffdf9422;color:#fff4cd;border:1px solid #ffeb91;max-width:60px;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:center}
 .moreSeed b{font:900 34px/.85 Arial;direction:ltr}
 @media (orientation:landscape) and (max-width:725px){
@@ -660,7 +658,7 @@ footer .badge i.art.a28,footer .badge i.art.a10{background-color:transparent;box
 footer .badge span,#goal span,#goal b{display:none}
 #goal{position:fixed;inset:calc(var(--edge) + var(--r)*1.09) auto auto calc(var(--edge) + var(--r)*1.88);translate:none;line-height:1;border-radius:50%;min-height:0;width:calc(var(--r)*.81);height:calc(var(--r)*.81);padding:0;justify-content:center}
 #goal .art{display:block;font-size:calc(var(--r)*.72)}
-#farm:has(:is(#hand,#seeds,#dock,#confirm):not([hidden])) :is(#season,#goal,#views){visibility:hidden}
+#farm:has(:is(#dock,#confirm):not([hidden])) :is(#season,#goal,#views){visibility:hidden}
 #message{top:auto;bottom:21%;padding:5px 15px;border-radius:7px;background:#1f2c42e8;color:white;font-size:clamp(12px,2.65dvh,18px)}
 @media(max-height:345px){
  #views,#farmtools{gap:4px}#views button.round{width:26px;height:26px}
@@ -1003,7 +1001,7 @@ footer .novel:after{left:-.4em;right:auto;top:0;rotate:-18deg}
 #panel .localSpot .scene i.art{font-size:min(25dvh,23vw,182px)}
 #panel .localSpot progress{display:block}
 #panel .localSpot p{line-height:1.55}
-#farm:has(:is(#hand,#seeds,#dock,#confirm):not([hidden])) #hud .ledger button[data-go="store:video"],body:has(#panel[open]) #hud .ledger button[data-go="store:video"]{visibility:hidden}
+#farm:has(:is(#dock,#confirm):not([hidden])) #hud .ledger button[data-go="store:video"],body:has(#panel[open]) #hud .ledger button[data-go="store:video"]{visibility:hidden}
 #panel .planArrow:disabled{opacity:.42}
 #panel .storeTabs button[data-go="store:video"]{padding:.24em .55em}
 #panel .videoHub .watch:disabled,#hand .watch:disabled{opacity:.55}
@@ -1036,8 +1034,6 @@ footer .novel:after{left:-.4em;right:auto;top:0;rotate:-18deg}
 .railArrow{position:absolute;top:50%;translate:0 -50%;width:clamp(22px,4.4vw,48px);aspect-ratio:1/1;display:grid;place-items:center;z-index:3;left:.2vw;background:#344563ce;box-shadow:0 2px 4px #0005;color:#fff;border-radius:50%;border:1.5px solid #d0dbf0}
 .railArrow:nth-child(2){left:auto;right:.2vw}
 .railArrow:disabled{opacity:.27}
-#seeds.highBar,#hand.highBar:not(.timed){top:0;bottom:auto;z-index:15}
-#seeds.highBar #seedInfo{bottom:auto;top:100%}
 .factory .shopHead button[data-go^=workNext]{direction:ltr}
 #panel .cards button.depleted{opacity:.78}
 #panel .cards button.depleted b{background:#565f74}
@@ -1086,7 +1082,7 @@ footer .novel:after{left:-.4em;right:auto;top:0;rotate:-18deg}
 @media (max-width:690px){#confirm .action{padding:5px 8px;min-width:0}#confirm{gap:6px}}
 
 #hud #account{position:fixed;left:32vw;top:calc(var(--edge) + var(--r)*.64);min-width:6.5em;padding:.1em .62em;font-size:clamp(11px,calc(var(--r)*.19),19px);border-radius:.7em;line-height:1.75;pointer-events:auto;background:linear-gradient(#216f70,#13575a);color:#fff8df;border:1px solid #163f45}
-#account[hidden],#farm:has(:is(#hand,#seeds,#dock,#confirm):not([hidden])) #hud #account{display:none}
+#account[hidden],#farm:has(:is(#dock,#confirm):not([hidden])) #hud #account{display:none}
 @media(max-width:600px){#hud #account{left:37vw}}
 #panel .net{max-width:560px;margin:auto;font-size:clamp(13px,3.8vh,19px);line-height:1.8}
 #panel .net p{margin:0 auto .48em}
@@ -1108,3 +1104,67 @@ footer .novel:after{left:-.4em;right:auto;top:0;rotate:-18deg}
  #coach #lessonLine{left:46%;max-width:41vw;white-space:normal;line-height:1.45;gap:.45em;font-size:clamp(11px,1.8vw,13px)}
  #coach #lessonLine button{white-space:nowrap}
 }
+
+/* Map controls remain interactive above the tool strip. */
+#farm:has(:is(#hand,#seeds,#property):not([hidden])) :is(footer,#views,#farmtools){z-index:10}
+#farm #seeds{padding-inline:calc(var(--r)*1.12)}
+#farm #hand,#farm #property{
+ position:absolute;display:flex;align-items:center;justify-content:center;top:auto;bottom:0;left:0;translate:none;
+ width:100%;max-width:none;gap:1.55vw;min-height:20dvh;height:auto;padding:2dvh calc(var(--r)*1.1);
+ color:white;background:linear-gradient(#0b1c21bd,#0d181af2);text-align:center;
+ font-size:clamp(12px,min(2vw,4dvh),24px);z-index:6;border:0;border-radius:0
+}
+#farm #hand .toolCopy,#farm #hand .handOption,#farm #hand .watch{
+ position:static;translate:none;max-width:27vw;white-space:normal;background-color:transparent
+}
+#farm #hand .toolCopy{background:none;line-height:1.4;padding:0}
+#farm #hand .handClose{display:none}
+#farm #hand.timed{font-size:clamp(10px,min(1.7vw,3.55dvh),18px);gap:.8vw}
+#farm #hand.timed .toolCopy{max-width:16vw}
+#property small{display:block;color:#ffdf91}
+#property .upgradeArrow{border-radius:50%;min-width:2em;padding:0;width:2em;height:2em;background:#d9ffea;border:3px solid #21b985;color:#047858;font:900 1.65em Arial}
+#property .alt{background:none;box-shadow:none;border:0;color:white}
+#property bdi{direction:ltr}
+#farm footer .a190{font-size:.77em;filter:drop-shadow(0 2px 2px #1e364949)}
+#farm .inaugurate,#panel .inaugurate{outline:3px solid #ffc756;background:linear-gradient(155deg,#128b85,#09545c);position:relative}
+.inaugurate:after{content:"";position:absolute;inset:38% -3px auto;height:17%;background:linear-gradient(#ffee94,#ffb51c);transform:rotate(-8deg);pointer-events:none}
+#panel .inaugurate:after{top:89%;transform:none}
+#panel .requirements,#farm .requirements{display:inline-block;background:#223454;color:white;padding:.1em .45em;border-radius:.45em;line-height:1.45;text-shadow:none;white-space:nowrap;direction:ltr}
+#panel .requirements>span,#farm .requirements>span{display:inline;background:none;font:inherit;color:white;padding:0}
+#panel .requirements .deficit,#farm .requirements .deficit,#seeds .deficit{color:#ff7373!important}
+.deficit,#dock #shelf .card span.short,#panel .deficit,#lot .short{color:#d61a23!important;font-weight:900}
+#panel .gemPay:disabled,#property .gemPay:disabled,#panel .cell.expand:disabled span,
+#panel .timePay:disabled span,#farm .timePay:disabled span,#lot .lotGem:disabled,
+#panel [data-go=rushStore]:disabled{color:#d91924!important;opacity:1;background:#fff2e9;text-shadow:none}
+#panel .timePay:disabled,#farm .timePay:disabled,#panel .cell.expand:disabled{opacity:1;filter:none}
+#panel .missions{grid-template-columns:none;grid-auto-flow:column;grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-columns:max(29vw,190px);overflow-x:auto;overflow-y:hidden;touch-action:pan-x;scroll-snap-type:x proximity;direction:ltr}
+#panel .missions article{direction:rtl;scroll-snap-align:start}
+#panel[data-page=cart] .station{overflow:hidden;border:3px solid #354969;border-radius:12px;background:#546576;direction:ltr}
+.track{height:23.7dvh;display:flex;align-items:center;position:relative;overflow:hidden;background:linear-gradient(#eef7ff9e,#fdf5db38 63%,#608f39aa),url("art/valley.webp") 50% 56%/cover;border-bottom:3px solid #2e3930}
+.track:before{content:"";position:absolute;inset:auto 0 3% 0;height:6%;border-block:2px solid #423832;background:repeating-linear-gradient(90deg,#816243 0 2%,#463627 2% 2.8%)}
+.track.locked{justify-content:center;filter:saturate(.6)}
+.track aside,.track.locked b{direction:rtl;line-height:1.5;border-radius:8px;background:#182e46e0;border:1px solid #d5efea;color:white;font-size:clamp(11px,3.4dvh,23px);padding:.35em .6em}
+.track aside{position:absolute;right:1%;width:17%}
+.track aside bdi{direction:ltr}
+#panel .track .action{padding:0 .23em;min-width:auto;font-size:.95em}
+.train{width:80%;height:100%;display:flex;align-items:end;gap:1%;padding:0 1% 1.3dvh}
+.train.away{visibility:hidden}
+.train.leaving{animation:depart 2s ease-in both}
+.train.returning{animation:returnRail 1.3s ease-out both}
+.engine{position:relative;width:24%;height:90%}
+.engine svg{position:absolute;width:100%;height:auto;max-height:100%;inset:auto 0 0;overflow:visible}
+.engine i{position:absolute;left:25%;bottom:77%;height:2dvh;width:2dvh;background:#f8edd2;border-radius:100%;box-shadow:1.7dvh -.7dvh .2dvh .5dvh #fff7,4dvh -1.5dvh .3dvh .9dvh #fff6;animation:steam 1.7s infinite}
+#panel .freight{position:relative;display:flex;align-items:flex-start;justify-content:center;gap:2%;width:18%;height:96%;color:#24304d;font-size:clamp(11px,3.5dvh,24px);padding:0;background:none;border:0;opacity:1;box-shadow:none;filter:none}
+.freight:before{content:"";position:absolute;inset:53% 0 15%;border-radius:3px;border:2px solid #40281c;box-shadow:inset 0 2px #ffe2aa,0 3px #33261c;background:repeating-linear-gradient(90deg,#593327 0 6%,transparent 6% 23%),linear-gradient(#dd985f,#86452c)}
+.freight.loaded:before{background:repeating-linear-gradient(90deg,#12483f 0 6%,transparent 6% 23%),linear-gradient(#44b89c,#105645)}
+.freight:after{content:"";position:absolute;inset:76% 10% 0;background:radial-gradient(circle closest-side,#e0bd7d 25%,#32404d 32% 75%,#172333 80% 98%,transparent) 0 center/50% 100%}
+#panel .freight .art{font-size:min(10.5dvh,6vw);filter:drop-shadow(0 1px 2px #30201499)}
+#panel .freight b{margin-top:5%;border-radius:5px;padding:0 .25em;background:#fffdeb}
+#panel .freight.loaded b{color:#fff;background:#168457}
+@keyframes steam{to{transform:translate(24px,-12px) scale(1.5);opacity:0}}
+@keyframes depart{to{transform:translateX(-105%)}}
+@keyframes returnRail{from{transform:translateX(135%)}}
+@media(prefers-reduced-motion:reduce){.train.leaving,.train.returning,.engine i{animation:none}.train.leaving{visibility:hidden}}
+#farm #seeds.applying{opacity:0;pointer-events:none}
+.track .onRail{position:absolute;left:40%;translate:-50% -50%;top:46%;font-size:clamp(12px,3.8dvh,20px);color:white;background:#143446e8;padding:.15em 1em;border-radius:20px;animation:railSign 2.2s ease both}
+@keyframes railSign{0%,75%{opacity:0}100%{opacity:1}}

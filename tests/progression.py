@@ -35,7 +35,7 @@ with sync_playwright() as pw:
     check("seeds.filter(k=>defs[k][3]===1).join()==='wheat' && goods[114][4]===3 && goods[0][4]===5")
     check("seeds.every(k=>defs[k][3]===goods[defs[k][7]][2] && seedPrice[k]<2*goods[defs[k][7]][1])")
     check("Object.values(goods).every(g=>!g[5]||Math.max(defs[g[3]][3],orderLevel(g[5]))<=g[2])")
-    check("routes.every(([,req,,level])=>orderLevel(req)<=level)")
+    check("passages.every(([,level,req])=>orderLevel(req)<=level)")
     check("frontier().length===8 && new Set(frontier().map(i=>regionCost(i).lv)).size===8")
     check("new Set(lots.map(i=>regionCost(i).lv)).size===50")
     check("""lots.every(i=>core.includes(i)||lots.some(j=>regionCost(j).lv<regionCost(i).lv &&
@@ -78,23 +78,23 @@ with sync_playwright() as pw:
     check("!state.event.gold && state.trialSequence===1")
     ev("switchVillage()")
     check("!demo && !state.event.gold && state.event.score===10 && state.coins===cash && state.bag[127]===2")
-    ev("""state.xp=levels[9];state.coins=2000;resetCounters();
+    ev("""state.xp=levels[30];at(19,18).rank=2;state.coins=2000;resetCounters();
     window.place=(k,x,y)=>{ghost={k,x,y};commit()};
     place('garden',23,23);place('garden',23,22);
     plant(at(23,23),'grove');plant(at(23,22),'apple');
     window.tree1=at(23,23);window.tree2=at(23,22)""")
-    check("left(tree1.end)===1800 && left(tree2.end)===3000 && state.xp===levels[9]")
+    check("left(tree1.end)===1800 && left(tree2.end)===3000 && state.xp===levels[30]")
     ev("tree1.end=tree2.end=now()-1;harvest(tree1);harvest(tree1);harvest(tree2)")
     check("garden(at(23,23)) && !tree1.seed && state.bag[26]===3 && state.bag[133]===2 && !tree2.seed && !tree2.end")
     ev("place('saw',16,21)")  # Occupied by the original coop
     check("!count('saw')")
-    ev("state.land.push(64);place('saw',16,24);window.saw=at(16,24);window.beforeXP=state.xp;saw.busy=now()-1;tick();openShop(saw)")
+    ev("state.land.push(64);place('saw',16,24);window.saw=at(16,24);window.beforeXP=state.xp;saw.busy=now()-1;tick();tap({o:saw});openShop(saw)")
     check("state.xp===beforeXP && recipesOf(saw).join()=== '99,100,136' && !!canProduce(saw,127)")
     ev("enqueue(saw,99);saw.queue[0].end=now()-1;tick()")
     check("state.bag[26]===1 && state.xp===beforeXP && saw.tray[0]===99")
-    ev("takeTray(saw,0);hide();window.barn=at(21,17);barn.rank=2;state.bag[99]++;state.bag[27]=2;window.beforeXP=state.xp;run('upgrade:'+barn.id)")
-    check("barn.busy && !state.bag[99] && state.xp===beforeXP")
-    ev("barn.busy=now()-1;tick();run('upgrade:'+barn.id)")
+    ev("takeTray(saw,0);hide();window.barn=state.store;barn.rank=2;state.bag[187]=state.bag[188]=3;window.beforeXP=state.xp;run('upgrade:'+barn.id)")
+    check("barn.busy && !state.bag[187] && !state.bag[188] && state.xp===beforeXP")
+    ev("barn.busy=now()-1;tick();run('upgrade:'+barn.id);run('openStore')")
     check("barn.rank===3 && !barn.busy && state.xp===beforeXP")
     # Old 8x8 lots and in-flight purchases must survive migration exactly once.
     ev("""delete state.lotSize;state.land=[12];state.clearing={17:now()+999999};

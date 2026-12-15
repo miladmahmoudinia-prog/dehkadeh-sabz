@@ -1,6 +1,12 @@
 package ir.dehkadehsabz.gilehja;
 
 import android.app.Activity;
+import android.graphics.Bitmap;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.PixelCopy;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -19,6 +25,9 @@ public final class GameActivity extends Activity {
     private static final String ORIGIN = "https://appassets.androidplatform.net/";
     private String api = "";
     private WebView game;
+    private ImageView snapshot;
+    private long revision;
+    private boolean paused;
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -28,7 +37,7 @@ public final class GameActivity extends Activity {
             if (url != null) api = url;
         } catch (IOException ignored) { /* guest only */ }
         game = new WebView(this);
-        game.setBackgroundColor(0xff184d47);
+        game.setBackgroundColor(0xff132336);
         WebSettings settings = game.getSettings();
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
@@ -59,7 +68,13 @@ public final class GameActivity extends Activity {
                     new ByteArrayInputStream(new byte[0]));
             }
         });
-        setContentView(game);
+        FrameLayout layout = new FrameLayout(this);
+        layout.addView(game);
+        snapshot = new ImageView(this);
+        snapshot.setScaleType(ImageView.ScaleType.FIT_XY);
+        snapshot.setVisibility(View.GONE);
+        layout.addView(snapshot, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(layout);
         game.loadUrl(ORIGIN + "index.html");
     }
 
@@ -91,7 +106,57 @@ public final class GameActivity extends Activity {
         }
     }
 
-    @Override protected void onPause() { game.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); game.onResume(); }
-    @Override protected void onDestroy() { game.destroy(); super.onDestroy(); }
+    // Retain the last composited frame in RAM while the WebView surface is recreated.
+    @Override protected void onPause() {
+        paused = true;
+        final long id = ++revision;
+        int w = game.getWidth(), h = game.getHeight();
+        if (w > 0 && h > 0 && !isFinishing() && snapshot.getVisibility() != View.VISIBLE) {
+            float scale = Math.min(1f, 1280f / Math.max(w, h));
+            try {
+                Bitmap frame = Bitmap.createBitmap(Math.round(w * scale), Math.round(h * scale),
+                        Bitmap.Config.ARGB_8888);
+                PixelCopy.request(getWindow(), frame, result -> {
+                    if (result == PixelCopy.SUCCESS && id == revision && paused && !isDestroyed()) {
+                        snapshot.setImageBitmap(frame);
+                        snapshot.setVisibility(View.VISIBLE);
+                    }
+                }, new Handler(Looper.getMainLooper()));
+            } catch (IllegalArgumentException | IllegalStateException ignored) {
+                // Some devices already detached the window during task switching.
+            }
+        }
+        game.onPause();
+        super.onPause();
+    }
+
+    private void reveal(long id) {
+        if (id != revision || paused || isDestroyed()) return;
+        snapshot.setVisibility(View.GONE);
+        snapshot.setImageDrawable(null);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        game.onResume();
+        if (!paused) return;
+        paused = false;
+        final long id = ++revision;
+        game.postDelayed(() -> reveal(id), 1800);
+        game.evaluateJavascript("window.resumeVillage && window.resumeVillage()", result -> {
+            if (id != revision || paused || isDestroyed()) return;
+            game.postVisualStateCallback(id, new WebView.VisualStateCallback() {
+                @Override public void onComplete(long requestId) {
+                    game.postOnAnimation(() -> game.postOnAnimation(() -> reveal(requestId)));
+                }
+            });
+        });
+    }
+
+    @Override protected void onDestroy() {
+        ++revision;
+        snapshot.setImageDrawable(null);
+        game.destroy();
+        super.onDestroy();
+    }
 }

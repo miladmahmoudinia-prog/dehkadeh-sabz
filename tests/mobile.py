@@ -23,6 +23,7 @@ with sync_playwright() as pw:
     mobile.wait_for_function("document.querySelector('#progress').value > 0")
     mobile.screenshot(path="build/start.jpg", quality=94)
     mobile.wait_for_function("booted && !document.getElementById('splash')")
+    mobile.evaluate("if(active==='daily'){hide();guidePlayer()}")
     assert mobile.evaluate("readyArt && !turn.open && !document.querySelector('#farm').inert")
     mobile.screenshot(path="build/landscape.jpg", quality=92)
     mobile.locator('[data-go="help"]').tap()

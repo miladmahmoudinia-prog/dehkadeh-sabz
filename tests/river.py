@@ -23,6 +23,7 @@ with sync_playwright() as pw:
     def load():
         page.goto(url)
         page.wait_for_function('booted && !document.getElementById("splash")')
+        page.evaluate("if(active==='daily'){hide();guidePlayer()}")
         ev("window.place11=(k,x,y)=>{ghost={k,x,y};commit();stopTool()};void 0")
     def target(x,y):
         return ev(f'screen(...pos(at({x},{y})))')
@@ -48,7 +49,7 @@ with sync_playwright() as pw:
         page.locator('[data-go="'+route+'"]:visible').last.tap()
         page.wait_for_timeout(100)
     def check(code):
-        assert ev(code),code
+        assert ev(code),(code,ev("[active,seedMode,at(19,20)?.seed,state.coins,state.promotions,seedTarget?.id,pulling?.kind]"))
         assert not errors,errors
     load()
     act("skipLesson")
@@ -67,8 +68,8 @@ with sync_playwright() as pw:
     swipe('[data-seed=wheat]',target(19,20))
     check("cam()===initial && at(19,20).seed==='wheat'")
     ev("""stopTool();
-        place11('coop',18,20);place11('cottage',17,21);
-        at(17,21).busy=1;tick();tap({o:at(17,21)});at(17,21).rank=2;place11('garden',20,21);place11('barn',18,21);endPlacement()""")
+        place11('cottage',17,21);
+        at(17,21).busy=1;tick();tap({o:at(17,21)});at(17,21).rank=2;place11('coop',18,20);place11('garden',20,21);place11('barn',18,21);endPlacement()""")
     check("at(18,20).k==='coop' && people()===14 && capacity()===24")
     ev("window.storehouse=state.store;tick()")
     check("!at(18,21) && capacity()===24")
@@ -84,7 +85,7 @@ with sync_playwright() as pw:
     check("cam()===c2 && at(20,21).seed==='olive'")
     ev("stopTool();at(20,21).end=1;openHand(at(20,21))")
     page.locator('.toolDisc').tap()
-    check("cam()===c2 && !at(20,21).seed && state.bag[170]===2")
+    check("cam()===c2 && !at(20,21).seed && state.bag[170]===1")
     ev("openDock(0)")
     start=mid('#buildList [data-kind=cow]')
     swipe(start,[start[0]-205,start[1]])

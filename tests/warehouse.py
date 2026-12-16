@@ -20,6 +20,7 @@ with sync_playwright() as pw:
     def load():
         page.goto(f"http://127.0.0.1:{server.server_port}/"+os.getenv("GAME_PAGE", "index.html"))
         page.wait_for_function("booted && !document.getElementById('splash')")
+        page.evaluate("if(active==='daily'){hide();guidePlayer()}")
 
     def check(code):
         assert not errors, errors
@@ -66,10 +67,10 @@ with sync_playwright() as pw:
     ev("switchVillage()")
     check("state.bag[22]===2 && state.bag[133]===6 && carryCount()===95 && used()===144")
     ev("""window.b=state.store;b.rank=2;state.bag={187:3,188:1};show('storage');window.before=state.coins""")
-    check("dialog.querySelector('.requirements .deficit') && $('[data-go^=upgrade]').disabled && !dialog.innerText.includes('مدیریت')")
+    check("dialog.querySelector('.requirements .deficit') && !$('[data-go^=upgrade]').disabled && !dialog.innerText.includes('مدیریت')")
     ev("run('upgrade:'+b.id)")
     check("!b.busy && state.coins===before && state.bag[187]===3")
-    ev("state.bag[188]=3;render()")
+    ev("run('backSupplies');state.bag[188]=3;render()")
     tap("upgrade:"+str(ev("b.id")))
     check("active==='storage' && b.up && left(b.busy)>1190 && state.coins===before && !used()")
     ev("b.busy=1;tick();show('storage')")

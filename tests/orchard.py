@@ -23,6 +23,7 @@ with sync_playwright() as pw:
     def load():
         page.goto(url)
         page.wait_for_function('booted && !document.getElementById("splash")')
+        page.evaluate("if(active==='daily'){hide();guidePlayer()}")
     def target(x,y):
         return ev(f'screen(...pos(at({x},{y})))')
     def tap(x,y):
@@ -52,8 +53,8 @@ with sync_playwright() as pw:
     load()
     check("count('plot')===1 && count('coop')===1 && at(17,20).solo && !count('garden')")
     check("!known('garden') && !!canBuy('garden') && !choicesFor({k:'garden'}).length")
-    check("goods[3][4]===5 && goods[82][4]===8 && goods[117][4]===11")
-    check("[false,true].every(tree=>Object.values(goods).filter(g=>g[4] && isTree(g[3])===tree).every(g=>Object.values(goods).every(h=>!h[4]||isTree(h[3])!==tree||g[1]>=h[1]||g[4]<=h[4])))")
+    check("goods[3][4]===3 && goods[82][4]===5 && goods[117][4]===11")
+    check("[false,true].every(tree=>Object.values(goods).filter(g=>g[4] && !animalPen(g[3]) && isTree(g[3])===tree).every(g=>Object.values(goods).every(h=>!h[4]||animalPen(h[3])||isTree(h[3])!==tree||g[1]>=h[1]||g[4]<=h[4])))")
     check("packs[0].price===1900 && goldPass.price===11900 && Math.max(...packs.map(p=>p.price))===99900")
     act('skipLesson')
     for w,h in [(1000,543),(1280,576),(844,390),(568,320),(640,320)]:
@@ -94,7 +95,7 @@ with sync_playwright() as pw:
     tap(20,21)
     check("handInfo(find(handId)).kind==='wood'")
     swipe('.toolDisc',target(20,21))
-    check("state.bag[26]===3 && !at(20,21).seed && garden(at(20,21))")
+    check("state.bag[26]===1 && !at(20,21).seed && garden(at(20,21))")
     ev("state.xp=levels[17];resetCounters();stopTool()")
     tap(20,21)
     check("choicesFor(seedTarget).join()==='grove,orange'")
@@ -102,7 +103,7 @@ with sync_playwright() as pw:
     ev("stopTool();at(20,21).end=now()-1;refresh()")
     tap(20,21)
     swipe('.toolDisc',target(20,21))
-    check("state.bag[4]===2 && garden(at(20,21)) && !at(20,21).seed && !at(20,21).end")
+    check("state.bag[4]===1 && garden(at(20,21)) && !at(20,21).seed && !at(20,21).end")
     ev("window.beforeFruit=state.coins;plant(at(20,21),'orange')")
     check("state.coins===beforeFruit-15 && left(at(20,21).end)>2395")
     ev("stopTool();openHand(at(20,21))")

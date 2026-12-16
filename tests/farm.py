@@ -24,6 +24,7 @@ with sync_playwright() as pw:
     def load():
         page.goto(url)
         page.wait_for_function('booted && !document.getElementById("splash")')
+        page.evaluate("if(active==='daily'){hide();guidePlayer()}")
     def target(x,y):
         return ev(f'screen(...pos(at({x},{y})))')
     def tap(x,y):
@@ -48,7 +49,7 @@ with sync_playwright() as pw:
         page.locator('[data-go="'+route+'"]:visible').last.tap()
         page.wait_for_timeout(100)
     def check(code):
-        assert ev(code),code
+        assert ev(code),(code,ev("[active,seedMode,at(19,20)?.seed,state.coins,state.promotions,seedTarget?.id,pulling?.kind]"))
         assert not errors,errors
     try:
         load()
@@ -63,7 +64,7 @@ with sync_playwright() as pw:
         check("!document.querySelector('[data-seed=tomato]') && !plant(at(19,20),'tomato')")
         ev("state.xp=levels[2];resetCounters();openSeeds(null,at(19,20))")
         swipe('[data-seed=tomato]',target(19,20),target(20,20),target(19,20))
-        check("state.coins===268 && at(19,20).seed==='tomato' && at(20,20).seed==='tomato' && state.event.log.sow===2")
+        check("state.coins===293 && at(19,20).seed==='tomato' && at(20,20).seed==='tomato' && state.event.log.sow===2")
         check("!$('.moreSeed') && !$('.seedRow .locked') && Array.from(document.querySelectorAll('[data-seed]'),e=>e.dataset.seed).join()==='wheat,rice,tomato'")
         check("$('#seeds').hidden")
         tap(19,20)
@@ -75,19 +76,19 @@ with sync_playwright() as pw:
         tap(19,20)
         page.locator("[data-seed=wheat]").tap()
         tap(19,20)
-        check("at(19,20).seed==='wheat' && state.coins===266")
+        check("at(19,20).seed==='wheat' && state.coins===291")
         ev("stopTool();at(20,20).k='tomato';delete at(20,20).seed;save()")
         load()
-        check("at(19,20).seed==='wheat' && at(20,20).seed==='tomato' && at(20,20).k==='plot' && state.coins===266")
-        check("!plant(at(19,20),'rice') && !plant(at(21,21),'onion') && !plant(at(19,18),'rice') && state.coins===266")
+        check("at(19,20).seed==='wheat' && at(20,20).seed==='tomato' && at(20,20).k==='plot' && state.coins===291")
+        check("!plant(at(19,20),'rice') && !plant(at(21,21),'onion') && !plant(at(19,18),'rice') && state.coins===291")
         act("store:coins")
         act('offer:coins_1500')
-        check("!checkout && !document.querySelector('[data-go^=confirmPack]') && state.coins===266")
+        check("!checkout && !document.querySelector('[data-go^=confirmPack]') && state.coins===291")
         act('tryStore:coins_1500')
         check("demo && state.coins===3840")
         act('confirmPack:coins_1500')
         ev("run('confirmPack:coins_1500')")
-        check("demo && state.coins===5340 && mainSave.coins===266 && state.trialSequence===1")
+        check("demo && state.coins===5340 && mainSave.coins===291 && state.trialSequence===1")
         act('store:gems')
         act('offer:gems_73')
         act('store:gems')
@@ -98,7 +99,7 @@ with sync_playwright() as pw:
         act('store:daily')
         act('dailyClaim')
         ev("run('dailyClaim')")
-        check("state.gems===89 && state.coins===5350")
+        check("state.gems===90 && state.coins===5340")
         act('close')
         ev("state.coins=39;focus(...pos(at(19,19)),Math.min(.83,H/515))")
         page.wait_for_timeout(160)
@@ -107,9 +108,9 @@ with sync_playwright() as pw:
         check("state.coins===7 && at(17,19).seed==='potato' && at(18,19).seed==='potato' && !at(19,19).seed")
         check("!plant(at(19,19),'potato') && state.coins===7")
         check("$('#seeds').hidden")
-        ev("focus(...pos(at(11,17)),1)")
+        ev("if(active==='supplies')hide();focus(...pos(at(11,17)),1)")
         page.wait_for_timeout(120)
-        for xy,feed,prod,minutes in [((11,17),115,82,8),((11,18),116,117,11),((13,20),114,3,5)]:
+        for xy,feed,prod,minutes in [((11,17),115,82,5),((11,18),116,117,11),((13,20),114,3,3)]:
             x,y=xy
             ev(f"focus(...pos(at({x},{y})),1);window.an=at({x},{y});window.beforeXP=state.xp;window.feedBefore=state.bag[{feed}];window.before=state.bag[{prod}]")
             page.wait_for_timeout(100)
@@ -121,7 +122,7 @@ with sync_playwright() as pw:
             page.locator("#hand .timePay").tap()
             check("ready(an)")
             swipe('.toolDisc',target(x,y))
-            check(f"state.xp>beforeXP && !an.end && state.bag[{prod}]===before+2")
+            check(f"state.xp>beforeXP && !an.end && state.bag[{prod}]===before+1")
             check("!handId && $('#hand').hidden")
         ev("focus(...pos(at(19,14)),.88);window.dairy=at(19,14);window.milk=state.bag[82]")
         page.wait_for_timeout(100)
@@ -143,7 +144,7 @@ with sync_playwright() as pw:
         ev("window.total=used();show('customer:0')")
         act("swap:0")
         check("state.visits[0].depart && used()===total && visitorPhase(state.visits[0])==='out'")
-        ev("state.coins=4000;window.home1=at(19,11);window.population0=people();run('upgrade:'+home1.id)")
+        ev("state.coins=4000;state.bag[191]=3;state.bag[189]=4;window.home1=at(19,11);window.population0=people();run('upgrade:'+home1.id)")
         check("home1.busy && people()===population0")
         ev("home1.busy=now()-1;tick()")
         check("opening(home1) && people()===population0")
@@ -171,9 +172,9 @@ with sync_playwright() as pw:
         check("at(18,10)?.id===plantId && !at(17,10) && state.coins===cash")
         act('layer')
         ev("run('demo')")
-        check("!demo && state.coins===266 && state.gems===7")
-        ev("state.xp=levels[15];resetCounters();newPlacement('plot',null,100,100);ghost.x=23;ghost.y=23;commit()")
-        check("at(23,23).k==='plot' && !at(23,23).end && state.coins===238")
+        check("!demo && state.coins===291 && state.gems===7")
+        ev("state.xp=levels[15];at(19,18).rank=2;resetCounters();newPlacement('plot',null,100,100);ghost.x=23;ghost.y=23;commit()")
+        check("at(23,23).k==='plot' && !at(23,23).end && state.coins===263")
         ev("state.xp=levels[35];state.coins=3000;state.bag={};window.field=at(23,23);stopTool()")
         for seed in ev("seeds"):
             check(f"(()=>{{const old=state.coins;const n=defs['{seed}'][7];return plant(field,'{seed}') && state.coins===old-seedPrice['{seed}'] && output(field)===n && !plant(field,'rice')}})()")

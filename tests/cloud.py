@@ -40,6 +40,7 @@ password=secrets.token_hex(14)
 errors=[]
 def ready(p):
     p.wait_for_function("(typeof booted!=='undefined' && booted && !document.querySelector('#splash'))")
+    p.evaluate("if(active==='daily'){hide();guidePlayer()}")
 def tap(p,go):
     p.locator('[data-go="cloud:'+go+'"]').tap()
 def popup(p):

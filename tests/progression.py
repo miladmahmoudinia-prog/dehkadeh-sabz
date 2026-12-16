@@ -28,11 +28,12 @@ with sync_playwright() as pw:
 
     def ready():
         page.wait_for_function("booted && !document.getElementById('splash')")
+        page.evaluate("if(active==='daily'){hide();guidePlayer()}")
 
     page.goto(f"http://127.0.0.1:{server.server_port}/"+os.getenv("GAME_PAGE", "GilehJa-Bazaar.html"))
     ready()
     ev(LEGACY)
-    check("seeds.filter(k=>defs[k][3]===1).join()==='wheat' && goods[114][4]===3 && goods[0][4]===5")
+    check("seeds.filter(k=>defs[k][3]===1).join()==='wheat' && goods[114][4]===2 && goods[0][4]===3")
     check("seeds.every(k=>defs[k][3]===goods[defs[k][7]][2] && seedPrice[k]<2*goods[defs[k][7]][1])")
     check("Object.values(goods).every(g=>!g[5]||Math.max(defs[g[3]][3],orderLevel(g[5]))<=g[2])")
     check("passages.every(([,level,req])=>orderLevel(req)<=level)")
@@ -43,15 +44,15 @@ with sync_playwright() as pw:
     tap("map")
     check("!dialog.open && selectedLot===64 && !$('#lot [data-go^=buy]')")
     ev("run('buy:64');run('cancelLot');state.sales=4;leave(0,true);sync()")
-    check("state.xp===0 && state.land.length===4 && state.sales===5 && state.bag[127]===1")
+    check("state.xp===4 && state.land.length===4 && state.sales===5 && state.bag[127]===1")
     ev("""for(let i=0;i<30;i++){
       const v=state.visits[i%2];v.arrive=now()-100;v.depart=now()-40000;visitTick();
-      if(orderLevel(jobs[v.order][1])>1)throw Error('locked order')
+      if(orderLevel(jobs[v.order][1])>lvl())throw Error('locked order')
     }
     harvest(at(19,22));harvest(at(19,23));show('festival')""")
     tap('mission:0')
     ev("run('mission:0')")
-    check("state.event.score===10 && state.xp===8")
+    check("state.event.score===10 && state.xp===12")
     tap("prizes")
     ev("window.cash=state.coins;window.gems0=state.gems")
     tap("prize:0:free")
@@ -78,19 +79,19 @@ with sync_playwright() as pw:
     check("!state.event.gold && state.trialSequence===1")
     ev("switchVillage()")
     check("!demo && !state.event.gold && state.event.score===10 && state.coins===cash && state.bag[127]===2")
-    ev("""state.xp=levels[30];at(19,18).rank=2;state.coins=2000;resetCounters();
+    ev("""state.xp=levels[30];at(19,18).rank=3;state.coins=2000;resetCounters();
     window.place=(k,x,y)=>{ghost={k,x,y};commit()};
     place('garden',23,23);place('garden',23,22);
     plant(at(23,23),'grove');plant(at(23,22),'apple');
     window.tree1=at(23,23);window.tree2=at(23,22)""")
     check("left(tree1.end)===1800 && left(tree2.end)===3000 && state.xp===levels[30]")
     ev("tree1.end=tree2.end=now()-1;harvest(tree1);harvest(tree1);harvest(tree2)")
-    check("garden(at(23,23)) && !tree1.seed && state.bag[26]===3 && state.bag[133]===2 && !tree2.seed && !tree2.end")
+    check("garden(at(23,23)) && !tree1.seed && state.bag[26]===1 && state.bag[133]===1 && !tree2.seed && !tree2.end")
     ev("place('saw',16,21)")  # Occupied by the original coop
     check("!count('saw')")
     ev("state.land.push(64);place('saw',16,24);window.saw=at(16,24);window.beforeXP=state.xp;saw.busy=now()-1;tick();tap({o:saw});openShop(saw)")
     check("state.xp===beforeXP && recipesOf(saw).join()=== '99,100,136' && !!canProduce(saw,127)")
-    ev("enqueue(saw,99);saw.queue[0].end=now()-1;tick()")
+    ev("state.bag[26]+=2;enqueue(saw,99);saw.queue[0].end=now()-1;tick()")
     check("state.bag[26]===1 && state.xp===beforeXP && saw.tray[0]===99")
     ev("takeTray(saw,0);hide();window.barn=state.store;barn.rank=2;state.bag[187]=state.bag[188]=3;window.beforeXP=state.xp;run('upgrade:'+barn.id)")
     check("barn.busy && !state.bag[187] && !state.bag[188] && state.xp===beforeXP")

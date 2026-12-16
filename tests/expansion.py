@@ -22,6 +22,7 @@ with sync_playwright() as pw:
     def load():
         page.goto(url)
         page.wait_for_function('booted && !document.getElementById("splash")')
+        page.evaluate("if(active==='daily'){hide();guidePlayer()}")
     def act(route):
         page.locator('[data-go="'+route+'"]:visible').last.tap()
         page.wait_for_timeout(100)
@@ -69,7 +70,7 @@ with sync_playwright() as pw:
     ev("Math.random=()=>.99;state.bag[114]+=capacity()-used();for(let i=0;i<60;i++)findSupply(1)")
     check("used()===capacity() && state.findProgress===60 && state.bag[128]===1")
     ev("state.bag[114]--;findSupply(1)")
-    check("used()===capacity() && state.findProgress===0 && state.bag[189]===1 && state.xp===levels[2]")
+    check("used()===capacity() && state.findProgress===0 && state.bag[191]===1 && state.xp===levels[2]")
     ev("""state.xp=levels[29];state.coins=1500;state.bag={114:4};state.objects.push({k:'cottage',x:16,y:17,rank:2,id:++state.uid,queue:[]});state.visits=[];tick();
         for(const v of state.visits)v.arrive=now()-10;
         ghost={k:'garden',x:20,y:21};commit();stopTool();window.treeBed=at(20,21);treeBed.rank=2""")

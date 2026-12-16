@@ -19,6 +19,7 @@ with sync_playwright() as pw:
     def load():
         page.goto(f"http://127.0.0.1:{server.server_port}/"+os.getenv("GAME_PAGE", "index.html"))
         page.wait_for_function("booted && !document.getElementById('splash')")
+        page.evaluate("if(active==='daily'){hide();guidePlayer()}")
 
     def check(code):
         assert not errors, errors
@@ -29,7 +30,7 @@ with sync_playwright() as pw:
 
     load()
     ev("run('skipLesson');state.sound=false")
-    check("capacity()===24 && !count('barn') && !groups.some(g=>g.list.includes('barn'))")
+    check("capacity()===24 && count('barn')===1 && !groups.some(g=>g.list.includes('barn'))")
     check("state.visits.length>=4 && availableSeeds().join()==='wheat' && !state.trains.length")
     check("!$('#goal') && $('#farmtools').children.length===2 && !$('[data-go=finishTool]')")
     check("levels.slice(2).every((v,i)=>v-levels[i+1]>levels[i+1]-levels[i])")

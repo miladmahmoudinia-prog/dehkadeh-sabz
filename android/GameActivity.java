@@ -1,6 +1,8 @@
 package ir.dehkadehsabz.gilehja;
 
 import android.app.Activity;
+import android.graphics.Rect;
+import android.widget.FrameLayout;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -60,7 +62,21 @@ public final class GameActivity extends Activity {
                     new ByteArrayInputStream(new byte[0]));
             }
         });
-        setContentView(game);
+        // Immersive WebViews can ignore adjustResize. Account only for keyboard
+        // overlap that the system has not already removed from the game area.
+        FrameLayout root = new FrameLayout(this);
+        root.addView(game);
+        setContentView(root);
+        Rect visible = new Rect();
+        int[] location = new int[2];
+        int minKeyboard = Math.round(70 * getResources().getDisplayMetrics().density);
+        root.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
+            root.getWindowVisibleDisplayFrame(visible);
+            root.getLocationOnScreen(location);
+            int overlap = location[1] + root.getHeight() - visible.bottom;
+            int bottom = overlap > minKeyboard && overlap < root.getHeight() ? overlap : 0;
+            if (root.getPaddingBottom() != bottom) root.setPadding(0, 0, 0, bottom);
+        });
         game.loadUrl(ORIGIN + "index.html");
     }
 

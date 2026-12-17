@@ -136,7 +136,7 @@ const cloud=(()=>{
  function view(){
   const btn=(k,v,alt=false)=>act('cloud:'+k,v,busy,alt?'alt':'');
   const back=btn('back','برگشت',true),logout=btn('logout','خروج از حساب',true);
-  const name='<input dir="auto" maxlength="14" id="onlineName" placeholder="نام یکتای روستا" value="'+esc(state.name)+'">';
+  const name='<input dir="auto" autocomplete="off" enterkeyhint="done" maxlength="14" id="onlineName" placeholder="نام یکتای روستا" value="'+esc(state.name)+'">';
   const note='<div class="netNote" role="status">'+esc(busy?'در حال اتصال…':notice)+'</div>';
   const wrap=html=>'<section class="net">'+html+note+'</section>';
   if(!configured)return wrap('اتصال به سرور هنوز فعال نشده. بازی روی همین دستگاه ذخیره می‌شه.');

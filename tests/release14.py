@@ -44,7 +44,7 @@ with sync_playwright() as pw:
     check("state.trains.length===1 && state.trains[0].cars.every(c=>localProduct(c.n))")
     ev("state.coins=0;askBuild('grocer')")
     check("active==='population:grocer' && $('.requirements .deficit') && $('.requirements').dir==='ltr'")
-    ev("""hide();state.objects.push({id:++state.uid,k:'cottage',x:16,y:17,queue:[],rank:1});
+    ev("""hide();state.objects.push({id:++state.uid,k:'cottage',x:16,y:17,queue:[],rank:2});
           state.gems=80;state.coins=2;askBuild('grocer');window.fee=buildGems('grocer')""")
     check("active==='shortage:grocer' && fee>1")
     tap('payBuild:grocer')
@@ -89,7 +89,7 @@ with sync_playwright() as pw:
           }""")
     check("state.event.score===500 && !missions.some(visibleMission)")
     ev("""hide();state.land.push(64);state.visits[0].walkSeed=.999;
-          state.visits[0].guide=false;planWalks();""")
+          state.visits[0].guide=false;delete state.visits[0].spot;planWalks();""")
     check("walks.every(w=>w.every(p=>owned(...uniso(...p)))) && walks.some(w=>w.some(p=>zone(...uniso(...p))===64))")
     check("!dialog.open")
     browser.close()

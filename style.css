@@ -1233,3 +1233,41 @@ footer .novel:after{left:-.4em;right:auto;top:0;rotate:-18deg}
 #panel[data-page=profile][data-small] :is(.hero,.head),#panel[data-page=account][data-small] .head{display:none}
 #panel:is([data-page=profile],[data-page=account])[data-small] #content{max-height:calc(var(--view-h) - 18px);padding:10px 12px}
 #panel[data-page=account][data-small] .net input{margin:.12em auto}
+
+/* Product details are transient, outside the queue hit area. */
+#panel.factory #recipeInfo.recipeStock{bottom:20%;display:flex;align-items:center;justify-content:center;gap:1em;padding:.35em 1em;max-width:96vw;min-width:max-content;background:#fff9e9;line-height:1.35;box-shadow:0 3px 8px #08112266}
+#panel.factory #recipeInfo.recipeStock:after{display:none}
+#recipeInfo.recipeStock .loot{margin:0;gap:.45em}
+#recipeInfo.recipeStock .loot span{padding:0}
+#recipeInfo.feedStock{bottom:29%;font-size:clamp(12px,3.8dvh,21px)}
+#recipeInfo.feedStock>.art{font-size:1.8em}
+#panel.factory .cell.expand span,#panel.factory .cell.expand span .art{background-color:transparent;border:none;box-shadow:none;padding:0}
+#panel.factory .cell.expand span{display:inline-flex;align-items:center;gap:.18em}
+#panel.factory .cell.expand span i.a85{clip-path:polygon(5% 38%,27% 14%,72% 14%,97% 38%,51% 87%);font-size:1.6em}
+#panel.factory:has(.recipeStock) #shopNote{visibility:hidden}
+#lot button.lotHelp .art{font-size:1.65em}
+.railWindow{position:relative;overflow:hidden;border-radius:12px}
+.railShade{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,28,44,.61);padding:1dvh}
+#panel .waybill{border:3px solid #48627e;background:linear-gradient(#fffef9,#f2ecdb);padding:2dvh 1vw;border-radius:14px;width:min(68vw,480px);max-height:70dvh;overflow:auto;line-height:1.4;color:#26405e;font-size:clamp(12px,3.65dvh,21px);box-shadow:0 4px 14px #0f182780}
+#panel .waybill h2{color:#146655;font-size:1.23em;margin:0}
+#panel .waybill button{font-size:1em;padding:.32em 1em;min-height:0}
+.routeLabel{font-size:.92em}
+.manifestItem{display:flex;align-items:center;justify-content:center;gap:1em;margin:1.5dvh 1vw;background:#e2eee4;border-radius:10px;padding:.2em}
+#panel .manifestItem .art{font-size:min(11dvh,62px)}
+#panel .waybill .tip,#panel .waybill p{margin:1dvh auto;font-size:.95em}
+#panel .honors{display:flex;align-items:stretch;gap:1.5vw;overflow:auto;scroll-snap-type:x proximity;padding:1dvh 1vw 3dvh;touch-action:pan-x;direction:rtl}
+#panel .honors article{flex:0 0 clamp(126px,19vw,196px);display:flex;flex-direction:column;align-items:center;justify-content:space-between;scroll-snap-align:start;gap:1.15dvh;padding:0 .6em 2dvh;background:linear-gradient(transparent 22%,#fffdf4 22%,#eee6d0);border-radius:16px;box-shadow:0 4px 0 #344b61;line-height:1.4;color:#223a53;font-size:clamp(11px,min(3.55dvh,1.9vw),18px);font-weight:800}
+#panel .stars{font:900 1.65em/1 Arial;color:#4f627d;display:flex;gap:.16em;direction:ltr}
+#panel .stars .lit{color:#ffdc52;text-shadow:0 2px #a3540e,0 0 6px #fff3a0}
+#panel .seal{background:radial-gradient(#a5cf8b,#267660);border:3px solid #fff9db;box-shadow:0 0 0 2px #87633d,0 3px 5px #27334e66;border-radius:50%;padding:.28em}
+#panel .honors .seal .art{font-size:min(11.6dvh,7vw,68px)}
+#panel .honors h3,#panel .honors p{margin:0;line-height:1.55}
+#panel .honors h3{font-size:1.14em}
+#panel .honors p{min-height:3.1em;font-size:.93em}
+#panel .honors button,#panel .honors article>b{min-height:2em;padding:.2em .5em;font-size:1em;display:flex;align-items:center;gap:.4em}
+#panel .honors button{background:#187450;color:white;border:2px solid #135040}
+#panel .honors .art{font-size:1.6em}
+.ribbonMeter{direction:ltr;width:96%;height:1.55em;background:#273957;border:2px solid #263553;border-radius:1em;position:relative;overflow:hidden}
+.ribbonMeter>div{height:100%;background:linear-gradient(#d5f883,#4ba42d)}
+.ribbonMeter bdi{position:absolute;inset:0;color:white;text-shadow:0 1px 3px #162540,0 -1px 3px #162540;font-size:.88em}
+i.art.a117{filter:grayscale(1) brightness(.29) contrast(1.15)}

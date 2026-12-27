@@ -73,7 +73,7 @@ with sync_playwright() as pw:
       resetCounters();openHand(a);run('handSpeed:'+a.id)""")
     check("ready(a)&&handId===b.id&&!ready(b)&&state.gems===38")
     ev("run('handSpeed:'+b.id)")
-    check("!handId&&ready(b)&&!ready(c)&&state.gems===38")
+    check("handId===b.id&&!!$('.toolDisc')&&ready(b)&&!ready(c)&&state.gems===38")
     ev("""window.shop={id:++state.uid,k:'cafe',x:16,y:16,rank:1,queue:[],tray:[172,172]};
       state.objects.push(shop);state.bag={171:4,175:2};openShop(shop);enqueue(shop,172);enqueue(shop,172)""")
     check("left(shop.queue[0].end)===1560 && !shop.queue[1].end")
@@ -90,7 +90,7 @@ with sync_playwright() as pw:
     check("!$('#recipeInfo')")
     card.hover()
     page.mouse.down()
-    page.wait_for_timeout(450)
+    page.wait_for_timeout(110)
     check("!$('#recipeInfo')")
     page.wait_for_timeout(650)
     check("!!$('#recipeInfo')")

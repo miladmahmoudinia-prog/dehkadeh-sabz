@@ -41,7 +41,7 @@ with sync_playwright() as pw:
     follow()
     check("handId===at(19,20).id")
     follow()
-    check("state.lesson.harvested && state.xp===4")
+    check("state.lesson.harvested && state.xp===3")
     follow()
     check("active==='customer:0'")
     press("deliver:0")
@@ -54,7 +54,7 @@ with sync_playwright() as pw:
     check("seedMode==='wheat'")
     page.touchscreen.tap(*ev('screen(...pos(seedTarget))'))
     page.wait_for_timeout(220)
-    check("state.lesson.planted && state.coins===222")
+    check("state.lesson.planted && state.coins===229")
     check("$('#seeds').hidden")
     follow()
     check("find(handId)?.k==='coop'")
@@ -71,9 +71,9 @@ with sync_playwright() as pw:
     check("!state.lesson && $('#player span').textContent==='گیلان' && $('#coach').hidden")
 
     page.wait_for_function("active==='promotion:2'")
-    check("state.gems===3 && state.coins===222 && state.promotions.join()==='2'")
+    check("state.gems===3 && state.coins===229 && state.promotions.join()==='2'")
     load()
-    check("active==='promotion:2' && state.gems===3 && state.coins===222")
+    check("active==='promotion:2' && state.gems===3 && state.coins===229")
     press("close")
     load()
     check("!state.promotions.length && !dialog.open && state.gems===3 && availableSeeds().length===2")
@@ -94,7 +94,7 @@ with sync_playwright() as pw:
     page.locator('#hand .timePay').tap()
     check("state.gems===3 && ready(at(19,20))")
     ev("closeHand();harvest(at(19,20))")
-    check("state.xp===12 && !state.promotions.length")
+    check("state.xp===11 && !state.promotions.length")
     ev("""for(let level=1;level<=50;level++){
       state.xp=levels[level-1];resetCounters();stopTool();openSeeds();
       const names=()=>Array.from(document.querySelectorAll('[data-seed]'),el=>el.dataset.seed);

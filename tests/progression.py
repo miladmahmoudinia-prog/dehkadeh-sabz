@@ -34,25 +34,25 @@ with sync_playwright() as pw:
     ready()
     ev(LEGACY)
     check("seeds.filter(k=>defs[k][3]===1).join()==='wheat' && goods[114][4]===2 && goods[0][4]===3")
-    check("seeds.every(k=>defs[k][3]===goods[defs[k][7]][2] && seedPrice[k]<2*goods[defs[k][7]][1])")
+    check("seeds.every(k=>defs[k][3]===goods[defs[k][7]][2] && seedPrice[k]<goods[defs[k][7]][1])")
     check("Object.values(goods).every(g=>!g[5]||Math.max(defs[g[3]][3],orderLevel(g[5]))<=g[2])")
     check("passages.every(([,level,req])=>orderLevel(req)<=level)")
-    check("frontier().length===8 && new Set(frontier().map(i=>regionCost(i).lv)).size===8")
-    check("new Set(lots.map(i=>regionCost(i).lv)).size===50")
-    check("""lots.every(i=>core.includes(i)||lots.some(j=>regionCost(j).lv<regionCost(i).lv &&
+    check("frontier().length===96 && new Set(frontier().map(i=>regionCost(i).lv)).size===1")
+    check("new Set(lots.map(i=>regionCost(i).cost)).size>=25")
+    check("""lots.every(i=>core.includes(i)||lots.some(j=>ring(j)<ring(i) &&
       Math.abs(i%10-j%10)+Math.abs(Math.floor(i/10)-Math.floor(j/10))===1))""")
     tap("map")
     check("!dialog.open && selectedLot===64 && !$('#lot [data-go^=buy]')")
     ev("run('buy:64');run('cancelLot');state.sales=4;leave(0,true);sync()")
-    check("state.xp===4 && state.land.length===4 && state.sales===5 && state.bag[127]===1")
+    check("state.xp===5 && state.land.length===4 && state.sales===5 && state.bag[127]===1")
     ev("""for(let i=0;i<30;i++){
       const v=state.visits[i%2];v.arrive=now()-100;v.depart=now()-40000;visitTick();
       if(orderLevel(jobs[v.order][1])>lvl())throw Error('locked order')
     }
-    harvest(at(19,22));harvest(at(19,23));show('festival')""")
+    harvest(at(19,22));harvest(at(19,23));harvest(at(19,20));harvest(at(20,20));show('festival')""")
     tap('mission:0')
     ev("run('mission:0')")
-    check("state.event.score===10 && state.xp===12")
+    check("state.event.score===10 && state.xp===17")
     tap("prizes")
     ev("window.cash=state.coins;window.gems0=state.gems")
     tap("prize:0:free")
@@ -79,9 +79,10 @@ with sync_playwright() as pw:
     check("!state.event.gold && state.trialSequence===1")
     ev("switchVillage()")
     check("!demo && !state.event.gold && state.event.score===10 && state.coins===cash && state.bag[127]===2")
-    ev("""state.xp=levels[30];at(19,18).rank=3;state.coins=2000;resetCounters();
+    ev("""state.xp=levels[30];at(19,18).rank=4;at(20,18).rank=4;state.coins=4000;resetCounters();
     window.place=(k,x,y)=>{ghost={k,x,y};commit()};
     place('garden',23,23);place('garden',23,22);
+    for(const bed of [at(23,23),at(23,22)]){bed.busy=1;inaugurate(bed)}
     plant(at(23,23),'grove');plant(at(23,22),'apple');
     window.tree1=at(23,23);window.tree2=at(23,22)""")
     check("left(tree1.end)===1800 && left(tree2.end)===3000 && state.xp===levels[30]")
